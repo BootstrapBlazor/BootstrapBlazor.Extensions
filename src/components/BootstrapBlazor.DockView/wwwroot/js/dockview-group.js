@@ -370,7 +370,12 @@ const addActionEvent = group => {
             // 与 core 同口径：仅 tab 本身聚焦时响应，避免误伤输入框
             if (e.target !== e.delegateTarget) return
             if (e.key !== 'Delete' && e.key !== 'Backspace') return
-            if (!isLocked(group)) return
+            const panel = group.panels.find(p => p.view?.tab?.element && e.delegateTarget.contains(p.view.tab.element))
+            // showClose=false 与隐藏的 ×、peek close 同口径，键盘也不许关
+            const closable = panel
+                ? (panel.params.showClose ?? group.api.accessor.params.options.showClose ?? true) !== false
+                : true
+            if (closable && !isLocked(group)) return
             e.preventDefault()
             e.stopPropagation()
         }]
