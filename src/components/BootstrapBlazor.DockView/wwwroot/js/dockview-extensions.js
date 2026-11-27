@@ -64,16 +64,14 @@ DockviewComponent.prototype.removeGroup = function (...args) {
 }
 
 const closePanel = DockviewGroupPanelModel.prototype.closePanel;
+// 锁只约束用户入口；程序化关闭（toggleComponent/postLayoutInit）不按 group.locked 拦，避免残留面板
 DockviewGroupPanelModel.prototype.closePanel = function (panel, triggerVisibleChangedCallback = true, moveToTemplate = true) {
-    if (!panel.group?.locked) {
-        closePanel.call(this, panel);
-        if (triggerVisibleChangedCallback) {
-            this.accessor._panelVisibleChanged?.fire({ key: panel.params.key, status: false });
-        }
-        // locked groups keep panels intact — guard moveToTemplate too
-        if (moveToTemplate) {
-            movePanelContentToTemplate(panel, true);
-        }
+    closePanel.call(this, panel);
+    if (triggerVisibleChangedCallback) {
+        this.accessor._panelVisibleChanged?.fire({ key: panel.params.key, status: false });
+    }
+    if (moveToTemplate) {
+        movePanelContentToTemplate(panel, true);
     }
 }
 
