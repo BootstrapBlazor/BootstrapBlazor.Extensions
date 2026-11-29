@@ -68,6 +68,7 @@ const initDockviewFromConfig = (dockview, options) => {
             loadLayout(dockview, layout);
             dockview.params.invisiblePanels = invisiblePanels || [];
             dockview.params.floatingGroups = layout.floatingGroups || []
+            reconcileComponentLock(dockview, options, config.lockState)
         }
         catch (error) {
             console.error('Invalid localStorage JSON string:', error);
@@ -389,7 +390,9 @@ const saveConfig = dockview => {
     }
     const json = JSON.stringify({
         layout: gridJson,
-        invisiblePanels: dockview.params.invisiblePanels
+        invisiblePanels: dockview.params.invisiblePanels,
+        // 存档时的组件锁（undefined 会被省略）
+        lockState: dockview.params.options.lock
     });
 
     if (dockview.params.options.enableLocalStorage) {
@@ -405,6 +408,26 @@ export const getInvisiblePanels = localStorageKey => {
     const storedStr = localStorage.getItem(localStorageKey);
     return storedStr ? JSON.parse(storedStr)?.invisiblePanels ?? [] : [];
 }
+
+// lockState 与当前 lock 不同才重算：非显式 isLock 面板（含 invisiblePanels）取 componentLock，
+// 组 locked = 全局锁或显式 isLock=true；旧存档无 lockState 不处理（需手动点一次全局锁定统一）。
+const reconcileComponentLock = (dockview, options, savedLockState) => {
+    if (typeof options.lock !== 'boolean'
+        || typeof savedLockState !== 'boolean'
+        || savedLockState === options.lock) return;
+    const explicitKeys = new Set(getPanelsFromOptions(options)
+        .filter(p => p.params.isLock != null)
+        .map(p => p.params.key));
+    const apply = panel => {
+        if (!explicitKeys.has(panel.params.key)) panel.params.isLock = options.lock;
+    };
+    dockview.panels.forEach(apply);
+    dockview.params.invisiblePanels?.forEach(apply);
+    dockview.groups.forEach(group => {
+        const explicitLocked = group.panels.some(p => p.params.isLock === true);
+        group.locked = options.lock || explicitLocked ? 'no-drop-target' : false;
+    });
+};
 
 /**
  * @param {Object} layout
