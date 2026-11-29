@@ -218,11 +218,17 @@ const initDockview = (dockview, options, template) => {
     }
 
     dockview.reset = options => {
+        const previousOptions = dockview.params.options;
+        dockview.params.options = { ...options, renderer: options.renderer || 'onlyWhenVisible' };
+        // reset 也用于公共 Reset(options)：主题变化必须在这里应用，否则后续 update 会跳过。
+        if (previousOptions?.theme !== dockview.params.options.theme) {
+            dockview.switchTheme(dockview.params.options.theme);
+        }
         dockview.params.inited = false;
         dockview.params.reset = true;
         dockview.params.layoutSeq++;
         try {
-            dockview.init(options);
+            dockview.init(dockview.params.options);
         }
         finally {
             dockview.params.reset = false;
@@ -230,8 +236,7 @@ const initDockview = (dockview, options, template) => {
     }
 
     dockview.switchLayout = options => {
-        dockview.params.options = { ...options, renderer: options.renderer || 'onlyWhenVisible' };
-        dockview.reset(dockview.params.options);
+        dockview.reset(options);
     }
 
     dockview.onDidRemovePanel(onRemovePanel);
