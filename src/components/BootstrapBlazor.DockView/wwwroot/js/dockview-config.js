@@ -644,7 +644,6 @@ const _insertIntoLeafWithSibling = (node, siblingId, newPanelId) => {
 
 
 const _createIndependentLeaf = (layout, optionPanel, optionPanels, localIdByKey) => {
-    const optionIndex = optionPanels.findIndex(p => p.params.key === optionPanel.params.key);
     const parentId = optionPanel.params.parentId;
     const siblingsInOptions = optionPanels.filter(p =>
         p.params.parentId === parentId &&

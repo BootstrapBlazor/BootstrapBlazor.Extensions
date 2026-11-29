@@ -181,7 +181,7 @@ const postLayoutInit = dockview => {
 }
 
 const initDockview = (dockview, options, template) => {
-    dockview.params = { panels: [], options, template, layoutSeq: 0 };
+    dockview.params = { options, template };
     dockview.init = function (options) {
         initDockviewFromConfig(this, options);
         postLayoutInit(this);
@@ -226,7 +226,6 @@ const initDockview = (dockview, options, template) => {
         }
         dockview.params.inited = false;
         dockview.params.reset = true;
-        dockview.params.layoutSeq++;
         try {
             dockview.init(dockview.params.options);
         }

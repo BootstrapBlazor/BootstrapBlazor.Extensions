@@ -340,7 +340,8 @@ const getMaximizeState = (group) => {
     const type = group.model.location.type
     return type === 'grid'
         ? group.api.isMaximized()
-        : (type === 'floating' ? group.activePanel?.params.isMaximized : false)
+        // 浮窗最大化状态由 rect 记录，不是 panel.params.isMaximized
+        : (type === 'floating' ? group.getParams().rect?.isMaximized === true : false)
 }
 
 const showFloat = (dockview, group) => {
