@@ -188,7 +188,9 @@ const initDockview = (dockview, options, template) => {
     }
 
     dockview.switchTheme = theme => {
-        const themeName = `dockview-theme-${theme}`;
+        if (!theme) return;
+        // C# 完整类名 / document 短名都接受
+        const themeName = theme.startsWith('dockview-theme-') ? theme : `dockview-theme-${theme}`;
         if (dockview.options.theme.className !== themeName) {
             dockview.options.theme.className = themeName;
             dockview.updateTheme();
@@ -203,7 +205,7 @@ const initDockview = (dockview, options, template) => {
             toggleGroupLock(dockview, options);
         }
         if (oldOptions.theme !== options.theme) {
-            dockview.updateTheme();
+            dockview.switchTheme(options.theme);
         }
 
         if (options.layoutConfig) {
