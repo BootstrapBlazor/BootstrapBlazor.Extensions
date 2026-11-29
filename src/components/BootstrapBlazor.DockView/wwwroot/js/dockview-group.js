@@ -355,12 +355,18 @@ const getFloatState = group => group.model.location.type === 'floating';
 const addActionEvent = group => {
     const actionContainer = group.header.element.querySelector('.dv-right-actions-container');
 
+    const panelOfTab = tab => tab && group.panels.find(p => p.view?.tab?.element && tab.contains(p.view.tab.element))
+    const isClosable = panel => panel
+        ? (panel.params.showClose ?? group.api.accessor.params.options.showClose ?? true) !== false
+        : true
+
     // core 的 tab 关闭（× / Delete·Backspace）直接 panel.api.close()，无 locked 守卫，捕获阶段拦；
     // × 排除 C# 标题栏的 .bb-dockview-item-title-icon；EventHandler 注册表不自动清理，off 挂到 group disposables
     const header = group.header.element
     const guards = [
         ['click', '.dv-default-tab-action:not(.bb-dockview-item-title-icon)', e => {
-            if (!isLocked(group)) return
+            const panel = panelOfTab(e.delegateTarget.closest('.dv-tab'))
+            if (isClosable(panel) && !isLocked(group)) return
             e.preventDefault()
             e.stopPropagation()
         }],
@@ -368,12 +374,7 @@ const addActionEvent = group => {
             // 与 core 同口径：仅 tab 本身聚焦时响应，避免误伤输入框
             if (e.target !== e.delegateTarget) return
             if (e.key !== 'Delete' && e.key !== 'Backspace') return
-            const panel = group.panels.find(p => p.view?.tab?.element && e.delegateTarget.contains(p.view.tab.element))
-            // showClose=false 与隐藏的 ×、peek close 同口径，键盘也不许关
-            const closable = panel
-                ? (panel.params.showClose ?? group.api.accessor.params.options.showClose ?? true) !== false
-                : true
-            if (closable && !isLocked(group)) return
+            if (isClosable(panelOfTab(e.delegateTarget)) && !isLocked(group)) return
             e.preventDefault()
             e.stopPropagation()
         }]

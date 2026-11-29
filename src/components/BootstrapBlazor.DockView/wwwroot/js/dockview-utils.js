@@ -1,7 +1,7 @@
 import { DockviewComponent } from "./dockview-core.esm.js"
 import { DockviewPanelContent } from "./dockview-content.js"
 import { onAddGroup, addGroupWithPanel, toggleLock, observeFloatingGroupLocationChange, observeOverlayChange, onMaximizedGroupChange, refreshActionStates } from "./dockview-group.js"
-import { onAddPanel, onRemovePanel, getPanelsFromOptions, findContentFromPanels, syncLoadTabs } from "./dockview-panel.js"
+import { onAddPanel, onRemovePanel, getPanelsFromOptions, findContentFromPanels, syncLoadTabs, updateCloseButton } from "./dockview-panel.js"
 import { initDockviewFromConfig, saveConfig } from './dockview-config.js'
 import { syncHiddenSash } from './dockview-extensions.js'
 import './dockview-autohide.js'
@@ -316,6 +316,7 @@ const toggleComponent = (dockview, options) => {
                 ...pan.params,
                 ...p.params
             }
+            updateCloseButton(pan)
         }
     })
 

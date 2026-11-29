@@ -98,6 +98,7 @@ const updateCloseButton = panel => {
     const showClose = panel.params.showClose ?? panel.accessor.params.options.showClose;
     const tabEle = panel.view.tab.element
     if (showClose) {
+        tabEle.classList.remove('dv-tab-on')
         const closeButton = panel.view.tab._content.nextElementSibling;
         if (closeButton) {
             const closeIcon = getIcon('close', false);
@@ -192,4 +193,4 @@ export const movePanelContentToTemplate = (panel, titleMenu = false) => {
     }
 }
 
-export { onAddPanel, observePanelActiveChange, onRemovePanel, getPanelsFromOptions, findContentFromPanels, deleteInvisiblePanel, normalizeRenderer, syncLoadTabs };
+export { onAddPanel, observePanelActiveChange, onRemovePanel, getPanelsFromOptions, findContentFromPanels, deleteInvisiblePanel, normalizeRenderer, syncLoadTabs, updateCloseButton };
