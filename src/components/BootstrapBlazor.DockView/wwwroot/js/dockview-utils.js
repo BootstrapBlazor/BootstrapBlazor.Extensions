@@ -333,6 +333,9 @@ const toggleComponent = (dockview, options) => {
             }
         }
     })
+
+    // Show*/showClose 只改面板参数无 mutation，这里统一重算
+    refreshActionStates(dockview)
 }
 
 const toggleGroupLock = (dockview, options) => {

@@ -237,28 +237,28 @@ const resetActionStates = (group, actionContainer) => {
     const noOrigin = group.model.location.type == 'floating' && !findOriginGroup(group)
     actionContainer.classList.toggle('bb-no-origin', noOrigin)
     // bb-show-lock only gates the button; apply the lock STATE regardless so a locked group stays locked when showLock=false.
-    if (showLock(dockview, group)) {
-        actionContainer.classList.add('bb-show-lock');
-    }
+    actionContainer.classList.toggle('bb-show-lock', !!showLock(dockview, group))
     if (isLocked(group)) {
         toggleLock(group, actionContainer, true, false)
     }
     // 边缘组必须始终留一个"取消钉住"的入口，否则面板可能被永久钉死在侧边
-    if (isEdge || (showPin(dockview, group) && showFloat(dockview, group) && !noOrigin)) {
-        actionContainer.classList.add('bb-show-pin');
+    const showPinButton = isEdge || !!(showPin(dockview, group) && showFloat(dockview, group) && !noOrigin)
+    actionContainer.classList.toggle('bb-show-pin', showPinButton)
+    if (showPinButton) {
         // toggle 而非 add：组在网格/浮窗/边条之间迁移时会带着旧类，必须清掉
         actionContainer.classList.toggle('bb-pin', getPinState(group));
         // 与 canPin 同口径（锁定 / 钉起后无网格组）
         toggleIconDisabled(actionContainer, '.bb-dockview-control-icon-pin, .bb-dockview-control-icon-pushpin', !canPin(group))
     }
-    if (!isEdge && showMaximize(dockview, group)) {
-        actionContainer.classList.add('bb-show-maximize');
-        if (getMaximizeState(group)) {
-            setGroupMaximizeClass(group, true);
-        }
+    // 已最大化/浮起时保留退出入口，避免隐藏后无法恢复
+    const showMaxButton = !isEdge && (!!showMaximize(dockview, group) || !!getMaximizeState(group))
+    actionContainer.classList.toggle('bb-show-maximize', showMaxButton)
+    if (showMaxButton && getMaximizeState(group)) {
+        setGroupMaximizeClass(group, true);
     }
-    if (!isEdge && showFloat(dockview, group)) {
-        actionContainer.classList.add('bb-show-float');
+    const showFloatButton = !isEdge && (!!showFloat(dockview, group) || getFloatState(group))
+    actionContainer.classList.toggle('bb-show-float', showFloatButton)
+    if (showFloatButton) {
         if (getFloatState(group)) {
             actionContainer.classList.add('bb-float');
             // 与其它结构操作同一锁定口径
@@ -267,9 +267,7 @@ const resetActionStates = (group, actionContainer) => {
         // 与 canFloat 同口径
         toggleIconDisabled(actionContainer, '.bb-dockview-control-icon-float', !canFloat(group))
     }
-    if (showUp(group) && !getUpState(group)) {
-        actionContainer.classList.add('bb-up')
-    }
+    actionContainer.classList.toggle('bb-up', showUp(group) && !getUpState(group))
 }
 
 // Re-render action buttons after an empty placeholder gains a panel (its actions were deferred while empty).
@@ -634,6 +632,8 @@ const toggleFull = (group, maximize) => {
     finally {
         dockview.params.maximizing = false;
     }
+    // 最大化/还原后按当前 Show 选项重算入口
+    refreshActionStates(dockview)
 }
 
 const float = group => {
