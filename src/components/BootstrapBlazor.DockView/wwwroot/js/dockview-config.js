@@ -375,7 +375,7 @@ const saveConfig = dockview => {
                 })
             }
             else {
-                fg.position.width = group.params.currentPosition.width || 500
+                fg.position.width = group.params.currentPosition?.width || 500
             }
             if (fg.position.height > 0) {
                 group.panels.forEach(panel => {
@@ -384,7 +384,7 @@ const saveConfig = dockview => {
                 })
             }
             else {
-                fg.position.height = group.params.currentPosition.height || 350
+                fg.position.height = group.params.currentPosition?.height || 350
             }
         })
     }

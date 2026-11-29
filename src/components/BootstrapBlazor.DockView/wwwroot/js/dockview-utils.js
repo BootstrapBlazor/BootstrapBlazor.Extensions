@@ -264,7 +264,7 @@ const initDockview = (dockview, options, template) => {
     })
 
     dockview.gridview.onDidChange(event => {
-        dockview._groupSizeChanged.fire()
+        dockview._groupSizeChanged?.fire()
         saveConfig(dockview)
     })
 
