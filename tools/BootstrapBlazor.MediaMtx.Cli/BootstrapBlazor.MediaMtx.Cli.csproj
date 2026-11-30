@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks />
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Version>11.0.0</Version>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>bb-mediamtx</ToolCommandName>
+    <RollForward>Major</RollForward>
+    <RootNamespace>BootstrapBlazor.MediaMtx.Cli</RootNamespace>
+    <Description>Downloads and verifies MediaMTX from GitHub and copies tools to application build and publish directories.</Description>
+    <PackageTags>BootstrapBlazor MediaMTX CLI</PackageTags>
+    <PackageReadmeFile>readme.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <SupportedPlatform Remove="browser" />
+    <None Include="readme.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+</Project>
