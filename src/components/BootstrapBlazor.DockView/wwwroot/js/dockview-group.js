@@ -4,16 +4,8 @@ import { saveConfig } from "./dockview-config.js"
 import { markFirstVisibleElement } from "./dockview-utils.js"
 import EventHandler from '../../BootstrapBlazor/modules/event-handler.js'
 
-const onAddGroup = group => {
-    Object.defineProperties(group, {
-        type: {
-            get() { return this.model.location.type }
-        },
-        params: {
-            get() { return JSON.parse(JSON.stringify(group.activePanel?.params || {})) }
-        }
-    })
-
+// wrapper 自建浮窗组不会触发 onDidAddGroup，需与 core 组共用此初始化。
+const initGroup = group => {
     const dockview = group.api.accessor;
 
     group.header.onDrop(() => {
@@ -29,6 +21,8 @@ const onAddGroup = group => {
     // edge 组的 tab 点击拦截由 dockview-autohide.js 的模块负责（onDidAddGroup 时挂 capture 监听）
     createGroupActions(group);
 }
+
+const onAddGroup = group => initGroup(group)
 
 const addGroupWithPanel = (dockview, panel, panels, index) => {
     if (panel.groupId) {
@@ -98,7 +92,7 @@ const addPanelWidthGroupId = (dockview, panel, index) => {
         observeOverlayChange(overlay, group)
         // 兜底浮窗没有占位可删，整组拖回网格时同样要清理浮窗态（见 observeFloatingGroupLocationChange）
         observeFloatingGroupLocationChange(group)
-        createGroupActions(group);
+        initGroup(group);
     }
     else {
         if (group.api.location.type === 'grid') {
@@ -704,7 +698,7 @@ const createFloatingGroup = (group, rect) => {
     activePanel.api.setActive()
     const overlay = dockview.floatingGroups.find(fg => fg.group.id == floatingGroup.id).overlay
     observeOverlayChange(overlay, floatingGroup)
-    createGroupActions(floatingGroup)
+    initGroup(floatingGroup)
     return floatingGroup
 }
 // 浮窗尺寸下限。core 的 Overlay.MINIMUM_WIDTH/HEIGHT 是私有常量 20；我们又为"能拖出容器"把
