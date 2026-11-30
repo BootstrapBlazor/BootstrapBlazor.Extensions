@@ -7,7 +7,7 @@ ASP.NET Core 动态 RTSP 摄像头服务。一个托管的 MediaMTX 进程管理
 ## 注册与网关配置
 
 ```csharp
-// 先在工程目录执行 bb-mediamtx install，所有平台使用同一个注册入口：
+// 先准备工具缓存并配置宿主复制工具，所有平台使用同一个注册入口：
 builder.Services.AddMediaMtxService();
 ```
 
@@ -53,7 +53,7 @@ User Secrets 的 `secrets.json` 使用与 `appsettings.json` 相同的层次结�
 静态摄像头同样按需使用 RTSP/TCP 拉流；修改摄像头配置后需重启应用。
 不再支持原来的全局 `Url`、`UserName`、`Password`。
 `AddMediaMtxService` 注册默认进程启动器和主服务，从 `MediaMtx` 配置节绑定选项，也可通过 `configureOptions` 回调覆盖选项。
-工具通过独立 CLI 下载，不需要引用平台包，所有平台统一调用 `AddMediaMtxService`。
+`BootstrapBlazor.MediaMtx` 核心包负责网关进程生命周期和摄像头管理；原生工具由独立的 `BootstrapBlazor.MediaMtx.Cli` 部署，所有平台统一调用 `AddMediaMtxService`。
 默认启动器支持 Windows x64、Linux x64/ARM64/ARMv7 和 macOS x64/ARM64。不支持的操作系统或系统架构会记录警告并跳过网关，宿主仍可启动。
 自行实现 `IMediaMtxProcessLauncher` 时，在调用 `AddMediaMtxService` 前注册该接口，默认启动器不会覆盖已有注册；启动器使用宿主提供的 `ProcessStartInfo` 启动并返回进程，宿主负责就绪探测和清理。
 HTTP 和 Control API 使用不同 TCP 端口，ICE 使用 UDP。
@@ -177,23 +177,26 @@ HTTP、Control API、UDP ICE 只监听 `127.0.0.1`。默认返回 URL 中的回�
 
 ## 工具部署与进程生命周期
 
-不再提供六个平台工具包。安装独立的轻量 .NET CLI，在宿主工程目录执行一次完成自动构建接入：
+MediaMTX 可执行文件和许可证由独立的 `BootstrapBlazor.MediaMtx.Cli` 按目标 RID 准备并复制，核心包不附带原生工具。也可全局安装 CLI，在编译或发布后的应用目录手动执行：
 
 ```powershell
 dotnet tool install -g BootstrapBlazor.MediaMtx.Cli --prerelease
-bb-mediamtx install --version 1.21.4
+bb-mediamtx
 ```
 
-CLI 不内置 MediaMTX 二进制。`install` 生成工程根目录的 `MediaMtx.targets` 和本地工具清单 `.config\dotnet-tools.json`，向工程添加导入并固定 `MediaMtxVersion`；这些文件一起提交，构建过程中不修改工程。支持六种 RID；多个工程时用 `--project` 指定 `.csproj`。接入后直接构建或跨平台发布：
+CLI 不内置 MediaMTX 二进制，不读取或修改工程，也不创建或更新工具清单。宿主维护根目录 `dotnet-tools.json` 和构建规则，在 Build、Publish 完成后还原 CLI，再到输出目录执行 `dotnet bb-mediamtx`；跨平台只传 `--rid`。CLI 不生成或清理构建规则和 `.targets` 文件。也可手动发布后复制：
 
 ```powershell
-dotnet publish .\MyApp.csproj -r linux-arm64 --self-contained false
+dotnet publish .\MyApp.csproj -r linux-arm64 --self-contained false --output .\publish
+Push-Location .\publish
+bb-mediamtx --rid linux-arm64
+Pop-Location
 ```
 
-构建和发布显式还原本地 CLI，再执行 `prepare`，校验固定版本与目标 RID 的缓存。默认缓存位于 `obj\mediamtx\v<version>\<RID>`；完整缓存不访问 GitHub，缺失或损坏时才下载并验证 SHA-256。下载只保留可执行文件和许可证，并按缓存项加锁以协调并行安装。可用 MSBuild 属性 `MediaMtxCacheDirectory` 指定共享缓存，`MediaMtxCliSource` 添加 CLI 包源。
-MSBuild 通过标准文件项使用 `PreserveNewest` 将工具及 `LICENSE.MediaMTX` 增量复制到输出、发布目录的 `mediamtx-tools\<RID>`。未指定 `RuntimeIdentifier` 时使用 SDK 本机 RID，跨平台发布以指定 RID 为准。支持 `publish --no-build` 和单文件发布，工具始终作为外部文件保留。
-普通 NuGet restore 不下载 MediaMTX；IDE 设计时构建和应用运行时不执行准备。实际构建和发布首次缺缓存时需要访问 GitHub，下载或校验失败会中止构建。离线环境预先准备 CLI 包与工具缓存，可设置 `MediaMtxAutoDownload=false` 禁止工具下载，缓存无效时明确报错。
-CLI 版本由工具清单固定，MediaMTX 版本由 MSBuild 属性 `MediaMtxVersion` 固定，自动构建不使用 `latest`。CI 使用同一份提交的配置并缓存工具目录即可，不再需要构建前手动安装。源码开发可通过 `MediaMtxCliProject` 从 CLI 工程自动生成本地工具包；正式消费使用配置好的包源。默认缓存位于已忽略的 `obj`，不提交工具二进制和安装记录。
+CLI 支持无参数部署、`--rid` 和 `--force`，准备固定版本 MediaMTX `1.21.4`，缓存位于本机应用数据目录的 `BootstrapBlazor\mediamtx\v<version>\<RID>`，构建和发布共用。完整缓存不访问 GitHub，缺失或文件校验失败时才下载并验证 SHA-256。下载只保留可执行文件和许可证，并按缓存项加锁。
+宿主将 CLI 的工作目录设为编译或发布目录，由 CLI 将工具及 `LICENSE.MediaMTX` 复制到当前目录的 `mediamtx-tools\<RID>`。默认两个文件都存在时立即结束，不读取内容或检查缓存；缺文件时只补齐缺失文件，不覆盖已有文件。升级或修复可执行 `bb-mediamtx --force`，本地工具使用 `dotnet bb-mediamtx --force`；校验缓存后覆盖工具和许可证，不强制重新下载。未传 `--rid` 时按本机系统和架构选择，跨平台需传入目标 RID，可与 `--force` 组合。宿主的 `dotnet publish --no-build` 仍可通过发布规则调用 CLI，单文件发布时工具始终作为外部文件保留。
+普通 NuGet restore 不下载 MediaMTX；宿主应跳过 IDE 设计时构建，应用运行时不执行准备。输出缺文件且缓存不可用时需要访问 GitHub，下载或校验失败通过非零退出码报告。离线环境预先准备 CLI 包，并在有网络时于空的输出目录执行默认命令预热对应 RID 的工具缓存。
+CLI 版本由宿主根目录工具清单固定，默认 MediaMTX 版本由 CLI 固定，不需要 Server 的版本、缓存或下载开关属性。源码开发需先手动打包并还原 CLI；CI 使用提交的清单和宿主维护的调用规则，不提交工具缓存。
 例如 Windows x64 工具位于 `mediamtx-tools\win-x64\mediamtx.exe`，许可证位于 `mediamtx-tools\win-x64\LICENSE.MediaMTX`；Linux ARMv7 工具位于 `mediamtx-tools\linux-arm\mediamtx`。默认启动路径按运行时操作系统及系统架构选择。
 也可以自行从 [MediaMTX Releases](https://github.com/bluenviron/mediamtx/releases) 下载并配置路径，调用 `AddMediaMtxService` 即可使用默认启动器。压缩包中的 `mediamtx.yml` 不会被使用。
 
