@@ -21,9 +21,9 @@ description: 随 BootstrapBlazor.HikVision NuGet 包提供的 API 参考。需�
 
 `HikVisionWebRtc` 将 MediaMTX 的 WebRTC 播放页面嵌入 16:9 的 iframe，无需安装海康威视 Web 插件。组件只显示播放地址，不负责登记摄像头、读取凭据或启动网关。
 
-网关和摄像头可由 `BootstrapBlazor.MediaMtx` 包管理：安装与目标系统及架构匹配的平台包，并调用对应的 `AddMediaMtxWindows()`、`AddMediaMtxLinuxX64()`、`AddMediaMtxLinuxArm64()`、`AddMediaMtxLinuxArmV7()`、`AddMediaMtxMacOSX64()` 或 `AddMediaMtxMacOSArm64()`。调用页面在服务端自行登记摄像头，再将返回的播放地址传给组件。注册、配置和摄像头管理的细节以该包的 `bb-mediamtx` skill 为准。
+网关和摄像头可由 `BootstrapBlazor.MediaMtx` 核心包管理：所有平台统一调用 `AddMediaMtxService()`，核心包提供默认进程启动器，但不附带原生工具。宿主维护根目录 `dotnet-tools.json` 和 `Directory.Build.targets`，在 Build、Publish 完成后还原 CLI，再到输出目录执行 `dotnet bb-mediamtx`。`BootstrapBlazor.MediaMtx.Cli` 按目标 RID 准备并复制 MediaMTX 可执行文件和许可证，本机平台自动识别，跨平台传入 `--rid`；也可由宿主自行部署原生工具。调用页面在服务端自行登记摄像头，再将返回的播放地址传给组件。注册、配置和摄像头管理的细节以该包的 `bb-mediamtx` skill 为准。
 
-下面的示例同时引用 `BootstrapBlazor.HikVision` 与 `BootstrapBlazor.MediaMtx`，并安装一个平台包；`IMediaMtxService` 由 MediaMtx 包提供，不属于 HikVision 包。
+下面的示例同时引用 `BootstrapBlazor.HikVision` 与 `BootstrapBlazor.MediaMtx`，宿主已准备工具并调用 `AddMediaMtxService()`；`IMediaMtxService` 由 MediaMtx 包提供，不属于 HikVision 包。
 
 ```razor
 @inject IMediaMtxService MediaMtxService
@@ -68,7 +68,7 @@ description: 随 BootstrapBlazor.HikVision NuGet 包提供的 API 参考。需�
 - 播放地址是播放路径页面，形如 `/<Path>/`，应保留结尾的 `/`；换成 Control API 接口地址或 RTSP 地址都无法播放。
 - 如需启停预览，在调用页面中用 `@if` 显示或移除组件；这不会修改 MediaMTX 的流配置。
 - 反向代理不应返回 `X-Frame-Options: DENY`、`SAMEORIGIN` 或限制性的 CSP `frame-ancestors`，否则浏览器拒绝嵌入 iframe，表现为空白区域，与地址本身是否正确无关。
-- `IsMuted` 默认为 `true`（静音），设置 `IsMuted="false"` 会写入 `muted=false`。组件覆盖地址中的 `muted` 查询参数并保留其他参数；是否因此取消静音取决于 MediaMTX 播放页，仍可能需要在播放器内手动取消静音。有声自动播放受浏览器策略限制；无声音时检查摄像头是否启用浏览器支持的音频编码（如 PCMU、PCMA）。
+- `IsMuted` 默认为 `true`，此时保留原播放地址，不添加或覆盖 `muted` 查询参数，使用播放页或地址中已有的静音设置。设置 `IsMuted="false"` 会写入或覆盖 `muted=false` 并保留其他参数；是否因此取消静音取决于 MediaMTX 播放页，仍可能需要在播放器内手动取消静音。有声自动播放受浏览器策略限制；无声音时检查摄像头是否启用浏览器支持的音频编码（如 PCMU、PCMA）。
 
 ## 组件行为
 

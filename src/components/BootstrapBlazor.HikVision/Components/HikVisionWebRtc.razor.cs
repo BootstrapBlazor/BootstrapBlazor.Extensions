@@ -15,8 +15,8 @@ namespace BootstrapBlazor.Components;
 public partial class HikVisionWebRtc
 {
     /// <summary>
-    /// <para lang="zh">获得/设置浏览器访问的 WebRTC 播放页面地址，例如经 nginx 代理后的完整地址，不应包含凭据。如 http://camera.blazor.zone/hikvision</para>
-    /// <para lang="en">Gets or sets the browser-accessible WebRTC player URL, such as a complete URL behind an nginx proxy, without credentials.</para>
+    /// <para lang="zh">获得/设置浏览器访问的 WebRTC 播放页面地址，例如经 nginx 代理后的完整地址，不应包含凭据，应保留播放路径结尾的 /。如 http://camera.blazor.zone/hikvision/</para>
+    /// <para lang="en">Gets or sets the browser-accessible WebRTC player URL, such as a complete URL behind an nginx proxy, without credentials. Keep the trailing / of the player path.</para>
     /// <para><version>11.0.2</version></para>
     /// </summary>
     [Parameter]
@@ -31,8 +31,8 @@ public partial class HikVisionWebRtc
     public string Title { get; set; } = "WebRTC";
 
     /// <summary>
-    /// <para lang="zh">获得/设置是否静音，默认值为 true。设为 false 时取消静音，有声自动播放仍受浏览器策略限制。</para>
-    /// <para lang="en">Gets or sets whether playback is muted. Defaults to true. Set to false to enable sound; audible autoplay remains subject to browser policies.</para>
+    /// <para lang="zh">获得/设置是否静音，默认值为 true，此时保留原播放地址。设为 false 时添加 muted=false，有声自动播放仍受浏览器策略限制。</para>
+    /// <para lang="en">Gets or sets whether playback is muted. Defaults to true, preserving the original player URL. Set to false to add muted=false; audible autoplay remains subject to browser policies.</para>
     /// <para><version>11.0.2</version></para>
     /// </summary>
     [Parameter]
@@ -56,8 +56,13 @@ public partial class HikVisionWebRtc
             return null;
         }
 
+        if (IsMuted)
+        {
+            return url;
+        }
+
         var query = HttpUtility.ParseQueryString(url.Query);
-        query["muted"] = IsMuted ? "true" : "false";
+        query["muted"] = "false";
         return new UriBuilder(url) { Query = query.ToString() }.Uri;
     }
 }
