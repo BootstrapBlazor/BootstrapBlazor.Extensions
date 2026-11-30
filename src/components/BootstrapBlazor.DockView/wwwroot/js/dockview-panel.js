@@ -11,7 +11,7 @@ const onAddPanel = panel => {
 const observePanelActiveChange = panel => {
     panel.api.onDidVisibilityChange(({ isVisible }) => {
         const dockview = panel.accessor;
-        if (dockview._isDisposed || dockview.params.maximizing || !dockview.params.inited) return;
+        if (dockview._isDisposed || dockview.params.maximizing || dockview.params.floatingTransition || !dockview.params.inited) return;
 
         // 模板搬运只看面板 renderer：全局 Always + 结构宿主 onlyWhenVisible 也要能落叶
         if (!isVisible && panel.api.renderer === 'onlyWhenVisible') {
@@ -23,7 +23,7 @@ const observePanelActiveChange = panel => {
 // loadTabs 快照 = 每个组的 activePanel，不按组可见性过滤：最大化期间其它组仍需保持渲染（§9.11.7）。
 // 允许空集合清空 C# Render；不做同集合去重 —— C# 覆盖幂等，多余通知只是一次空 diff（§9.11.5）。
 const syncLoadTabs = dockview => {
-    if (dockview._isDisposed || !dockview.params || dockview.params.maximizing || !dockview.params.inited) return;
+    if (dockview._isDisposed || !dockview.params || dockview.params.maximizing || dockview.params.floatingTransition || !dockview.params.inited) return;
     if (dockview.params.options.renderer !== 'onlyWhenVisible') return;
 
     const keys = dockview.groups

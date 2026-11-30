@@ -683,22 +683,30 @@ const canPin = group => {
 
 const createFloatingGroup = (group, rect) => {
     const dockview = group.api.accessor
-    const floatingGroup = dockview.createGroup({ id: getFloatingId(group.id) });
-    observeFloatingGroupLocationChange(floatingGroup)
-    const activePanel = group.activePanel
-    group.panels.slice(0).forEach((panel, index) => {
-        dockview.moveGroupOrPanel({
-            from: { groupId: group.id, panelId: panel.id },
-            to: { group: floatingGroup, position: 'center', index },
-            keepEmptyGroups: true,
+    let floatingGroup
+    // 整组浮起期间保持 active 内容，不按失活落叶/重发 loadTabs
+    dockview.params.floatingTransition = true
+    try {
+        floatingGroup = dockview.createGroup({ id: getFloatingId(group.id) });
+        observeFloatingGroupLocationChange(floatingGroup)
+        const activePanel = group.activePanel
+        group.panels.slice(0).forEach((panel, index) => {
+            dockview.moveGroupOrPanel({
+                from: { groupId: group.id, panelId: panel.id },
+                to: { group: floatingGroup, position: 'center', index },
+                keepEmptyGroups: true,
+            })
         })
-    })
-    dockview.setVisible(group, false)
-    dockview.addFloatingGroup(floatingGroup, { ...rect, skipRemoveGroup: true })
-    activePanel.api.setActive()
-    const overlay = dockview.floatingGroups.find(fg => fg.group.id == floatingGroup.id).overlay
-    observeOverlayChange(overlay, floatingGroup)
-    initGroup(floatingGroup)
+        dockview.setVisible(group, false)
+        dockview.addFloatingGroup(floatingGroup, { ...rect, skipRemoveGroup: true })
+        activePanel.api.setActive()
+        const overlay = dockview.floatingGroups.find(fg => fg.group.id == floatingGroup.id).overlay
+        observeOverlayChange(overlay, floatingGroup)
+        initGroup(floatingGroup)
+    }
+    finally {
+        dockview.params.floatingTransition = false
+    }
     return floatingGroup
 }
 // 浮窗尺寸下限。core 的 Overlay.MINIMUM_WIDTH/HEIGHT 是私有常量 20；我们又为"能拖出容器"把
