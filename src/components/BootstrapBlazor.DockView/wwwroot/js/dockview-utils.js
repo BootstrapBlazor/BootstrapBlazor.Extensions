@@ -29,6 +29,32 @@ const keepFloatingInsideViewport = ({ group, proposed }) => {
     return { left, top }
 }
 
+// Floating windows stay single-group; reject drops that would create a second group.
+const guardFloatingGroupDrop = event => {
+    if (event.group?.api?.location?.type !== 'floating') return
+    const data = event.getData()
+    if (!data) return
+
+    const isTabGroupDrag = data.panelId == null && data.tabGroupId != null
+    const isGroupDrag = data.panelId == null && !isTabGroupDrag
+    const isSelfGroupDrag = isGroupDrag && data.viewId === event.group.api.accessor?.id && data.groupId === event.group.id
+    if (isSelfGroupDrag) return
+
+    if ((isGroupDrag || isTabGroupDrag) && event.kind === 'tab') {
+        event.preventDefault()
+        return
+    }
+    if (isGroupDrag && !event.edge && !event.edgeGroup) {
+        event.preventDefault()
+        return
+    }
+
+    const wouldSplit = event.kind === 'content' && event.position !== 'center' && !event.edge && !event.edgeGroup
+    if (wouldSplit) {
+        event.preventDefault()
+    }
+}
+
 const cerateDockview = (el, options) => {
     const theme = options.theme || "dockview-theme-light";
     const template = el.querySelector('template');
@@ -242,6 +268,8 @@ const initDockview = (dockview, options, template) => {
             event.nativeEvent.preventDefault()
         }
     })
+
+    dockview.onWillShowOverlay(guardFloatingGroupDrop)
 
     dockview.gridview.onDidChange(event => {
         dockview._groupSizeChanged?.fire()
