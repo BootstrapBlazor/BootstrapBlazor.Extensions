@@ -15,7 +15,7 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <MiniExcelVersion>2.0.0</MiniExcelVersion>
+    <MiniExcelVersion>2.0.1</MiniExcelVersion>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net6.0'">
