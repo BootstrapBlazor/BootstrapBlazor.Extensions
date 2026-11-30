@@ -7,21 +7,19 @@ const onAddPanel = panel => {
     observePanelActiveChange(panel)
 }
 
-// 面板失活只负责把内容落叶；loadTabs 的触发在组级（可见性 + activePanel），见 dockview-group.js
 const observePanelActiveChange = panel => {
     panel.api.onDidVisibilityChange(({ isVisible }) => {
         const dockview = panel.accessor;
         if (dockview._isDisposed || dockview.params.maximizing || dockview.params.floatingTransition || !dockview.params.inited) return;
 
-        // 模板搬运只看面板 renderer：全局 Always + 结构宿主 onlyWhenVisible 也要能落叶
+        // Move inactive onlyWhenVisible content back to the template.
         if (!isVisible && panel.api.renderer === 'onlyWhenVisible') {
             movePanelContentToTemplate(panel, false)
         }
     })
 }
 
-// loadTabs 快照 = 每个组的 activePanel，不按组可见性过滤：最大化期间其它组仍需保持渲染（§9.11.7）。
-// 允许空集合清空 C# Render；不做同集合去重 —— C# 覆盖幂等，多余通知只是一次空 diff（§9.11.5）。
+// Publish each group's active tab, hidden groups included, so C# renders onlyWhenVisible content.
 const syncLoadTabs = dockview => {
     if (dockview._isDisposed || !dockview.params || dockview.params.maximizing || dockview.params.floatingTransition || !dockview.params.inited) return;
     if (dockview.params.options.renderer !== 'onlyWhenVisible') return;
@@ -34,39 +32,28 @@ const syncLoadTabs = dockview => {
     dockview._loadTabs?.fire(keys);
 }
 
-// 5.x 这里有个 moveAlwaysRenderPanel()：把 always 面板的内容手工搬进 .dv-content-container
-// （当年 core 把 always 面板渲染在脱离浮窗的容器里，不搬就不显示）。
-// 8.x 改为 .dv-render-overlay + overlayRenderContainer 自行定位，内容始终 connected 且跟随组，
-// 手工搬反而会把元素从 overlay 里拽出来、破坏 core 的定位 —— 已删除（见文档 §7.2）。
-
 const onRemovePanel = event => {
     const dockview = event.accessor
-    // core 的 fromJSON 清场/回退会直接 removePanel（edge 组尤其），不经过 removeGroup 的归还分支；
-    // 这里把内容元素放回 <template>，否则会永久丢失、下次同 key 创建时 appendChild(null)。重复归还幂等。
+
     if (dockview.params.reset) {
         movePanelContentToTemplate(event, true)
     }
     // Data-driven channels (showClose=false) must not enter invisiblePanels, else suppressed by the visible filter
     const isDataChannel = event.params?.showClose === false;
-    // 在钉起的边条组里删除：currentPosition 会是边条（35px）的几何，补加时会把面板还原成一条窄浮窗，
-    // 所以这种情况不记位置，仅保留 edgeOrigin（补加时回原占位组）
+
     const isEdgeGroup = event.group.api.location.type === 'edge';
     const params = { ...event.params };
     if (isEdgeGroup) {
-        // params 是浅拷，可能带着"更早在浮窗里关闭时"记下的 currentPosition。边条分支不清掉它，
-        // 等这条边条和原占位组都没了再补加时，会被当成合法浮窗几何还原成浮窗（应回网格）。这里显式删掉。
         delete params.currentPosition;
     }
     else {
-        // 浮窗组取自己的外壳（.dv-view 的 offsetTop/Left 恒为 0）；grid 组取 .dv-view，
-        // 避免嵌套 DockView 时 closest 命中外层浮窗壳。
         const geoEle = event.group.api.location.type === 'floating'
             ? (event.group.element.closest('.dv-resize-container') ?? event.group.element.parentElement)
             : event.group.element.parentElement;
         params.currentPosition = {
             width: geoEle.offsetWidth,
             height: geoEle.offsetHeight,
-            // offsetTop/Left, not style.top/left which can be 'auto' -> parseFloat NaN -> lost position.
+
             top: geoEle.offsetTop,
             left: geoEle.offsetLeft
         };
@@ -130,10 +117,10 @@ const updateTitle = panel => {
 }
 
 export const getRootContent = options => options.content.find(c => c.layoutName === options.layoutName) || options.content[0]
-// 全局 Only 下把面板 always 规范化为 only（C# 不支持面板级 always）；Always 下允许面板 only 作结构宿主覆盖。
+
 const normalizeRenderer = (renderer, fallback) => {
     if (fallback === 'onlyWhenVisible' && renderer === 'always') return 'onlyWhenVisible';
-    // 空值（含 0/''）取全局默认；其它非法值原样透传，由 core 在创建面板时抛错
+
     return renderer || fallback;
 }
 

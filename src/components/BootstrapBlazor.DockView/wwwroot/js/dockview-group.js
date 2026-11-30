@@ -4,7 +4,7 @@ import { saveConfig } from "./dockview-config.js"
 import { markFirstVisibleElement } from "./dockview-utils.js"
 import EventHandler from '../../BootstrapBlazor/modules/event-handler.js'
 
-// wrapper 自建浮窗组不会触发 onDidAddGroup，需与 core 组共用此初始化。
+// Wrapper-created floating groups bypass core's onDidAddGroup; initialize them here.
 const initGroup = group => {
     const dockview = group.api.accessor;
 
@@ -15,10 +15,10 @@ const initGroup = group => {
         saveConfig(dockview);
         markFirstVisibleElement(group)
     })
-    // 集合 = 每个组的 activePanel（不按可见性过滤，§9.11.7）；可见性事件负责关闭最后面板后的收缩。
+
     group.api.onDidVisibilityChange(() => syncLoadTabs(dockview))
     group.api.onDidActivePanelChange(() => syncLoadTabs(dockview))
-    // edge 组的 tab 点击拦截由 dockview-autohide.js 的模块负责（onDidAddGroup 时挂 capture 监听）
+
     createGroupActions(group);
 }
 
@@ -35,12 +35,12 @@ const addGroupWithPanel = (dockview, panel, panels, index) => {
 }
 
 const getOriginBase = id => id.split('_')[0]
-// 浮窗的配对来源组（id 约定 <origin>_floating）。兜底浮窗没有对应组，dock/pin 无处可回。
+
 const findOriginGroup = group => {
     const key = getOriginBase(group.id)
     return group.api.accessor.groups.find(g => g.id !== group.id && getOriginBase(g.id) === key)
 }
-// 边条 id 与来源组无派生关系，按条内面板的 edgeOrigin 反查。
+
 const findEdgeGroupByOrigin = (dockview, groupId) => {
     const originId = getOriginBase(groupId)
     return dockview.groups.find(g =>
@@ -57,7 +57,7 @@ const addPanelWidthGroupId = (dockview, panel, index) => {
         const counterpart = dockview.api.getGroup(getFloatingId(panel.groupId))
         if (counterpart && counterpart.panels.length > 0) group = counterpart
     }
-    // 组被钉起后原网格组只剩隐藏空占位：补回跟随边条表示；edgeOrigin 必须写入，否则取消钉起会分到新建组。
+
     if (!group || group.panels.length === 0) {
         const edgeGroup = findEdgeGroupByOrigin(dockview, panel.groupId)
         if (edgeGroup) {
@@ -65,7 +65,7 @@ const addPanelWidthGroupId = (dockview, panel, index) => {
             panel.params = { ...panel.params, edgeOrigin: getOriginBase(panel.groupId) }
         }
     }
-    // 钉起期间从边条删除的面板：取消钉住后边条组已销毁，回它钉起前的原占位组（而不是新建浮窗）
+
     if (!group && panel.params?.edgeOrigin) {
         group = dockview.api.getGroup(panel.params.edgeOrigin)
     }
@@ -80,7 +80,7 @@ const addPanelWidthGroupId = (dockview, panel, index) => {
         const left = (dockview.width - width) / 2
         const top = (dockview.height - height) / 2
         // Prefer currentPosition (saved on hide) over rect (only refreshed on un-float) to keep last size & position.
-        // 过滤异常尺寸：边条（收起态）宽约 35px、或未布局环境，都不能当作浮窗尺寸
+
         const validPosition = (currentPosition?.width ?? 0) >= 120 && (currentPosition?.height ?? 0) >= 80
         const floatingGroupRect = validPosition
             ? { width: currentPosition.width, height: currentPosition.height, position: { top: currentPosition.top, left: currentPosition.left } }
@@ -90,7 +90,7 @@ const addPanelWidthGroupId = (dockview, panel, index) => {
         dockview.addFloatingGroup(group, { ...floatingGroupRect, skipRemoveGroup: true })
         const overlay = dockview.floatingGroups.find(fg => fg.group.id == group.id).overlay
         observeOverlayChange(overlay, group)
-        // 兜底浮窗没有占位可删，整组拖回网格时同样要清理浮窗态（见 observeFloatingGroupLocationChange）
+
         observeFloatingGroupLocationChange(group)
         initGroup(group);
     }
@@ -129,7 +129,6 @@ const addPanelWidthGroupId = (dockview, panel, index) => {
         group.panels.find(p => p.id === panel.id)?.api.setActive();
     }
 
-    // 面板集合变了，动作按钮显隐/锁定态取 every/some，需重算。
     if (group.api.location.type === 'edge') {
         reRenderActionStates(group)
     }
@@ -225,9 +224,9 @@ const resetActionStates = (group, actionContainer) => {
     // Empty group: `[].every()` is vacuously true so every show*() falls back to options defaults, wrongly showing
     // buttons that stick once re-filled. Defer until it has panels (re-rendered on insert in addPanelWidthGroupId).
     if (group.panels.length === 0) return;
-    // Edge groups are structural: no float / no maximize, but pin must stay reachable (that's "取消钉住")
+
     const isEdge = group.model.location.type == 'edge'
-    // 兜底浮窗（原组已销毁）没有回舱目标，dock/pin 会空转；用户可直接拖回网格组
+
     const noOrigin = group.model.location.type == 'floating' && !findOriginGroup(group)
     actionContainer.classList.toggle('bb-no-origin', noOrigin)
     // bb-show-lock only gates the button; apply the lock STATE regardless so a locked group stays locked when showLock=false.
@@ -235,16 +234,15 @@ const resetActionStates = (group, actionContainer) => {
     if (isLocked(group)) {
         toggleLock(group, actionContainer, true, false)
     }
-    // 边缘组必须始终留一个"取消钉住"的入口，否则面板可能被永久钉死在侧边
+
     const showPinButton = isEdge || !!(showPin(dockview, group) && showFloat(dockview, group) && !noOrigin)
     actionContainer.classList.toggle('bb-show-pin', showPinButton)
     if (showPinButton) {
-        // toggle 而非 add：组在网格/浮窗/边条之间迁移时会带着旧类，必须清掉
         actionContainer.classList.toggle('bb-pin', getPinState(group));
-        // 与 canPin 同口径（锁定 / 钉起后无网格组）
+
         toggleIconDisabled(actionContainer, '.bb-dockview-control-icon-pin, .bb-dockview-control-icon-pushpin', !canPin(group))
     }
-    // 已最大化/浮起时保留退出入口，避免隐藏后无法恢复
+
     const showMaxButton = !isEdge && (!!showMaximize(dockview, group) || !!getMaximizeState(group))
     actionContainer.classList.toggle('bb-show-maximize', showMaxButton)
     if (showMaxButton && getMaximizeState(group)) {
@@ -255,10 +253,10 @@ const resetActionStates = (group, actionContainer) => {
     if (showFloatButton) {
         if (getFloatState(group)) {
             actionContainer.classList.add('bb-float');
-            // 与其它结构操作同一锁定口径
+
             toggleIconDisabled(actionContainer, '.bb-dockview-control-icon-dock', isLocked(group))
         }
-        // 与 canFloat 同口径
+
         toggleIconDisabled(actionContainer, '.bb-dockview-control-icon-float', !canFloat(group))
     }
     actionContainer.classList.toggle('bb-up', showUp(group) && !getUpState(group))
@@ -271,11 +269,9 @@ const reRenderActionStates = group => {
 }
 
 const toggleIconDisabled = (actionContainer, selector, disabled) => {
-    // pin/pushpin 两图标共存，需 querySelectorAll；undefined 会退化成无 force 切换，需 !!disabled
     actionContainer.querySelectorAll(selector).forEach(icon => icon.classList.toggle('bb-disabled', !!disabled))
 }
 
-// 结构变化后重算全组按钮态；微任务合并批量 mutation
 const refreshActionStates = dockview => {
     if (!dockview?.params || dockview._isDisposed) return
     if (dockview.params.actionStatesPending) return
@@ -284,7 +280,7 @@ const refreshActionStates = dockview => {
         dockview.params.actionStatesPending = false
         if (dockview._isDisposed) return
         dockview.groups.forEach(reRenderActionStates)
-        // 纯前端事件供 peek 同步；不回 C#，防 IsLock 经 update 回灌重锁
+
         dockview.element?.dispatchEvent(new Event('bb-dockview-actions-refreshed'))
     })
 }
@@ -302,7 +298,6 @@ const showPin = (dockview, group) => {
         : group.panels.some(panel => panel.params.showPin === true)
 }
 const getPinState = group => {
-    // 已钉起 = 边缘组。网格组/浮窗都是"可钉起"态（空心图钉），边条是"已钉起"（实心图钉）
     return group.model.location.type == 'edge'
 }
 
@@ -314,7 +309,6 @@ const getLockState = (dockview, group) => {
         : group.panels.some(p => p.params.isLock === true);
 }
 
-// 结构操作统一判定：组锁 / 全局锁 / 面板级 isLock
 const isLocked = group => getLockState(group.api.accessor, group)
 
 const showUp = (group) => {
@@ -334,7 +328,7 @@ const getMaximizeState = (group) => {
     const type = group.model.location.type
     return type === 'grid'
         ? group.api.isMaximized()
-        // 浮窗最大化状态由 rect 记录，不是 panel.params.isMaximized
+        // A floating group's maximize state is stored in rect.isMaximized.
         : (type === 'floating' ? group.getParams().rect?.isMaximized === true : false)
 }
 
@@ -355,8 +349,6 @@ const addActionEvent = group => {
         ? (panel.params.showClose ?? group.api.accessor.params.options.showClose ?? true) !== false
         : true
 
-    // core 的 tab 关闭（× / Delete·Backspace）直接 panel.api.close()，无 locked 守卫，捕获阶段拦；
-    // × 排除 C# 标题栏的 .bb-dockview-item-title-icon；EventHandler 注册表不自动清理，off 挂到 group disposables
     const header = group.header.element
     const guards = [
         ['click', '.dv-default-tab-action:not(.bb-dockview-item-title-icon)', e => {
@@ -366,7 +358,6 @@ const addActionEvent = group => {
             e.stopPropagation()
         }],
         ['keydown', '.dv-tab', e => {
-            // 与 core 同口径：仅 tab 本身聚焦时响应，避免误伤输入框
             if (e.target !== e.delegateTarget) return
             if (e.key !== 'Delete' && e.key !== 'Backspace') return
             if (isClosable(panelOfTab(e.delegateTarget)) && !isLocked(group)) return
@@ -426,16 +417,14 @@ const addActionEvent = group => {
     });
 }
 
-// 钉起 = 把组搬到官方 Edge Group。折叠/展开、竖排 tab 切换、尺寸与折叠状态的序列化全交给 dockview。
 const EDGE_PREFIX = 'bb-edge-'
-// 边条展开后的默认宽度 / 可拖到的最小尺寸（peek 浮层同用这个下限，见 dockview-autohide.js）
+
 const EDGE_INITIAL_SIZE = 300
 const EDGE_MIN_SIZE = 180
 
 const findEdgeGroup = (dockview, position) =>
     dockview.groups.find(g => g.model.location.type == 'edge' && g.model.location.position == position)
 
-// 钉起选边：组中心落在结构区左半边就左、右半边就右，正好在中线取左（就近吸附的直觉）
 const getEdgeSide = group => {
     const dockview = group.api.accessor
     const root = dockview.gridview?.element ?? dockview.element
@@ -443,7 +432,6 @@ const getEdgeSide = group => {
     const rect = group.element.getBoundingClientRect()
     const rootRect = root.getBoundingClientRect()
     if (!(rect.width > 0) || !(rootRect.width > 0)) {
-        // 无布局环境（如尚未渲染/隐藏）：退化为"贴右缘 → 右，否则左"
         const left = group.element.offsetLeft
         const width = group.element.offsetWidth
         return left > 0 && Math.abs(left + width - root.offsetWidth) <= 1 ? 'right' : 'left'
@@ -453,18 +441,16 @@ const getEdgeSide = group => {
 
 const pinToEdge = group => {
     const dockview = group.api.accessor
-    // edge 图钉 = 取消钉起（锁守卫在 unpinFromEdge）
+
     if (group.model.location.type == 'edge') return unpinFromEdge(group)
-    // 与按钮禁用态同口径
+
     if (!canPin(group)) return
 
-    // 浮窗先落回网格（复用 dock 的已验证路径），之后按网格组处理
     let floatingSide
     if (group.model.location.type == 'floating') {
-        // 只认 wrapper 自己建的浮窗（id 约定 <origin>_floating）；对不上就不钉，避免留下空浮窗
         const origin = findOriginGroup(group)
         if (!origin) return
-        // 选边用浮窗"当前所在位置"（回仓后它的位置就不代表用户意图了）
+
         floatingSide = getEdgeSide(group)
         dock(group)
         group = origin
@@ -474,7 +460,7 @@ const pinToEdge = group => {
 
     const position = floatingSide ?? getEdgeSide(group)
     const originId = group.id
-    // 旧布局里的边条宽度只是展示参数，不再参与钉起；统一用默认初始宽度
+
     const initialSize = EDGE_INITIAL_SIZE
 
     let edgeGroup = findEdgeGroup(dockview, position)
@@ -484,9 +470,9 @@ const pinToEdge = group => {
             initialSize,
             minimumSize: EDGE_MIN_SIZE,
             collapsedSize: 35,
-            // auto-hide 工具窗模式：收起条点 tab = peek 浮层（不挤占网格），只有浮层的 pin 才展开停靠
+
             autoHide: true,
-            // 空了整条移除（任意方式清空）
+
             autoReveal: true
         })
         edgeGroup = findEdgeGroup(dockview, position)
@@ -494,7 +480,7 @@ const pinToEdge = group => {
     if (!edgeGroup) return
 
     const panels = [...group.panels]
-    // 搬的过程中 core 会依次激活，搬完定稿回原来的 active（同 createFloatingGroup）。
+
     const activePanel = group.activePanel
     panels.forEach(panel => {
         panel.params.edgeOrigin = originId
@@ -506,21 +492,17 @@ const pinToEdge = group => {
     })
     activePanel.api.setActive()
 
-    // 网格组留一个隐藏的空占位，取消钉住时原位还原
     dockview.setVisible(group, false)
     reRenderActionStates(group)
 
-    // 钉起默认收起（有内容后 edge 组会自己展开，所以搬完再收一次）
     edgeGroup.api.collapse()
     reRenderActionStates(edgeGroup)
     saveConfig(dockview)
 }
 
-// 取消钉住。originId 有值时只返还该来源组的面板（VS 语义：按钉起时的分组取消）；
-// 不传则返还整条边条（展开态边条上的组级图钉走这条）。
 const unpinFromEdge = (group, originId) => {
     const dockview = group.api.accessor
-    // 锁定：组头图钉与 peek 图钉共用
+
     if (isLocked(group)) return
     const position = group.model.location.position
     const panels = [...group.panels]
@@ -530,10 +512,8 @@ const unpinFromEdge = (group, originId) => {
         return
     }
 
-    // 边条激活的面板跟着回原组；多来源组时只保它所属那组，其余保持 core 默认。
     const activePanel = group.activePanel
 
-    // 边缘组可能收了多个来源组的面板：按 edgeOrigin 分组，各自搬回原来的占位组
     const byOrigin = new Map()
     panels.forEach(panel => {
         const key = panel.params.edgeOrigin || ''
@@ -546,7 +526,6 @@ const unpinFromEdge = (group, originId) => {
         if (originId !== undefined && key !== originId) return
         let target = key ? dockview.groups.find(g => g.id === key) : null
         if (!target) {
-            // 占位组没了（例如换了布局）：在对应侧新建一个网格组兜底，多个来源共用这一个
             if (!fallback) {
                 fallback = dockview.addGroup({ direction: position == 'right' ? 'right' : 'left' })
             }
@@ -628,7 +607,7 @@ const toggleFull = (group, maximize) => {
     finally {
         dockview.params.maximizing = false;
     }
-    // 最大化/还原后按当前 Show 选项重算入口
+
     refreshActionStates(dockview)
 }
 
@@ -659,7 +638,7 @@ const countGridGroupsWithPanels = dockview =>
 
 const canFloat = group => {
     if (isLocked(group)) return false;
-    // 边缘组是布局结构，官方明确不支持浮动/最大化
+
     if (group.model.location.type == 'edge') return false;
     const dockview = group.api.accessor;
     if (countGridGroupsWithPanels(dockview) <= 1) return false;
@@ -668,7 +647,6 @@ const canFloat = group => {
     return true
 }
 
-// 与 canFloat 同不变量：钉起后仍须留有网格组（edge 图钉=取消钉起，不受限）
 const canPin = group => {
     if (isLocked(group)) return false
     const type = group.model.location.type
@@ -677,14 +655,14 @@ const canPin = group => {
     if (type == 'floating' && !findOriginGroup(group)) return false
     const dockview = group.api.accessor
     const count = countGridGroupsWithPanels(dockview)
-    // 浮窗先停靠回原组，count+1 计入
+
     return type == 'floating' ? count + 1 > 1 : count > 1
 }
 
 const createFloatingGroup = (group, rect) => {
     const dockview = group.api.accessor
     let floatingGroup
-    // 整组浮起期间保持 active 内容，不按失活落叶/重发 loadTabs
+    // Keep active content mounted while the whole group becomes a floating group.
     dockview.params.floatingTransition = true
     try {
         floatingGroup = dockview.createGroup({ id: getFloatingId(group.id) });
@@ -709,10 +687,7 @@ const createFloatingGroup = (group, rect) => {
     }
     return floatingGroup
 }
-// 浮窗尺寸下限。core 的 Overlay.MINIMUM_WIDTH/HEIGHT 是私有常量 20；我们又为"能拖出容器"把
-// minimumInViewportWidth/Height 设成 -10000，一旦左/上缘出界（left < 0）下限就被整个废掉、能压到 0。
-// 这里按语义补回来：宽度 200（网格面板最小 100，但标题栏还要摆 ≡/图钉/最大化/关闭，摆不下）；
-// 高度对齐标题栏 —— down 的语义就是"收到只剩一条标题栏"。
+
 const MIN_FLOAT_WIDTH = 200
 const clampFloatingSize = (overlay, group) => {
     const shell = floatingShell(group)
@@ -731,11 +706,7 @@ const clampFloatingSize = (overlay, group) => {
         overlay.setBounds(bounds)
     }
 }
-// 高度语义归一化，两个方向共用容差 12（手柄松开前常带几像素惯性，4 太紧）：
-//   收起态被拖高 → 展开（清 packup、图标回 bb-up、取消内容裁剪）
-//   展开态被压到标题栏 → 收起（补齐 down 的整套状态）
-// 只改几何不改状态会错位（看着收起了、图标还停在展开，点一下先收起再展开）。
-// 再展开取最近一次稳定的展开高度（onDidChangeEnd 记），没记录退回 down 的默认 460。
+
 const FLOAT_HEIGHT_SLACK = 12
 const lastExpandedHeight = new WeakMap()
 const rememberExpandedHeight = group => {
@@ -764,14 +735,12 @@ const normalizePackupByHeight = (overlay, group) => {
         actionContainer?.classList.remove('bb-up')
         group.panels.forEach(panel => panel.view.content.element.classList.add('bb-overflowHidden'))
     }
-    // 最终是收起态就把残余像素抹平到标题栏（含"本来就收起、又被轻拖几像素"），免得留半截被裁的内容
+
     if (group.getParams()?.packup?.isPackup && height > minHeight && height <= minHeight + FLOAT_HEIGHT_SLACK) {
         setFloatingHeight(overlay, group, minHeight)
     }
 }
 const observeOverlayChange = (overlay, group) => {
-    // 缩放中实时兜底：setBounds 会再触发一次 onDidChange，用 clamping 挡掉这层重入，
-    // 免得和 core 的 pointermove 互相打架
     let clamping = false
     overlay.onDidChange(() => {
         if (clamping) return
@@ -783,10 +752,10 @@ const observeOverlayChange = (overlay, group) => {
             clamping = false
         }
     })
-    // 旧布局里存下来的浮窗可能本来就小于下限，挂上监听时先校正一次
+
     clampFloatingSize(overlay, group)
     rememberExpandedHeight(group)
-    // 浮窗拖动/缩放结束：高度语义归一化 + 保存
+
     overlay.onDidChangeEnd(() => {
         rememberExpandedHeight(group)
         normalizePackupByHeight(overlay, group)
@@ -798,7 +767,6 @@ const observeFloatingGroupLocationChange = group => {
     group.api.onDidLocationChange(e => {
         if (e.location.type == 'grid') {
             setTimeout(() => {
-                // 排除自身：浮窗落回网格后 id 可能已无 _floating 后缀，按前缀匹配会命中自己
                 const originalGroup = findOriginGroup(group)
                 if (originalGroup) {
                     dockview.params.reset = true
@@ -806,7 +774,7 @@ const observeFloatingGroupLocationChange = group => {
                     dockview.params.reset = false
                     saveConfig(dockview)
                 }
-                // 落回网格后它就是普通网格组（兜底浮窗没有占位可删）：清浮窗态并重算按钮，避免 bb-no-origin/pin 残留
+
                 group.header.rightActionsContainer.classList.remove('bb-float')
                 group.header.rightActionsContainer.classList.remove('bb-pin')
                 reRenderActionStates(group)
@@ -820,18 +788,10 @@ const getFloatingId = id => {
     return arr.length == 1 ? id + '_floating' : arr[0]
 }
 
-// 8.x 的浮窗组不再直接挂在 .dv-resize-container 下，中间多了内部网格：
-//   groupview ← .dv-view ← .dv-view-container ← .dv-split-view-container ← … ← .dv-grid-view ← .dv-resize-container
-// 5.x 里 parentElement 就是外壳；8.x 直接写会落到内层 .dv-view 上（窗口不动、内容被挤到右下角）。
-// 浮窗几何一律走这个 helper。
 const floatingShell = group => group.element.closest('.dv-resize-container')
 
-// 浮窗尺寸以"外壳自身的 style.width/height"为准 —— core 定位/缩放写的就是这两个值。
-// 旧代码用 group.width + 2（5.x 补 1px 边框×2），8.x 外壳已 border:none ⇒ 每次最大化/还原窗口涨 2px。
 const floatingOverlay = group => group.api.accessor.floatingGroups?.find(f => f.group === group)?.overlay
 
-// 收起高度 = 顶部拖动条（启用 floatingGroupDragHandle:'titlebar' 时才有，22px）+ 头部高度。
-// 老代码只算头部（30），一旦切回 titlebar 模式，30px 装不下 22+30 ⇒ tab 条被压成 8px。
 const collapsedHeight = group => {
     const shell = floatingShell(group)
     const titlebar = shell?.querySelector('.dv-floating-titlebar')
@@ -848,10 +808,7 @@ const floatingSize = group => {
     }
 }
 
-// 只改高度时必须把「上边」钉住：setBounds({height}) 会沿用当前锚定边（浮窗拖到下半区后是 bottom），
-// 高度就从顶部缩、标题栏整块往下跳。做法是把当前 rect 相对宿主的 top 连同 height 一起写。
 const setFloatingHeight = (overlay, group, height) => {
-    // 找不到外壳时退回 parentElement（与 down() 一致）：宁可写错一层，也别让 down 静默失效。
     const shell = floatingShell(group) ?? group.element.parentElement
     if (!shell) return
     if (!overlay) {
@@ -861,7 +818,7 @@ const setFloatingHeight = (overlay, group, height) => {
     const host = shell.parentElement
     const rect = shell.getBoundingClientRect()
     const hostRect = host?.getBoundingClientRect()
-    // 无布局环境（rect 全 0）时退回只写高度，交给核心按当前锚定边处理
+
     if (!(rect.width > 0) || !hostRect || !(hostRect.width > 0 || hostRect.height > 0)) {
         overlay.setBounds({ height })
         return
@@ -906,8 +863,7 @@ const down = (group, actionContainer) => {
     const overlay = floatingOverlay(group)
     const { packup } = group.getParams()
     const expand = !!packup?.isPackup
-    // 走 Overlay.setBounds（core 自己的拖动/缩放路径）：锚定归一化与 clamp 都由它处理，不用手算 bottom；
-    // 但"上边为基准"要自己带上（见 setFloatingHeight）。
+
     const setHeight = height => setFloatingHeight(overlay, group, height)
     const current = parseFloat(shell.style.height)
 
@@ -923,12 +879,10 @@ const down = (group, actionContainer) => {
         actionContainer.classList.remove('bb-up')
         group.panels.forEach(panel => panel.view.content.element.classList.add('bb-overflowHidden'))
     }
-    // 不禁用高度手柄：收起状态下拖高 = 想展开，由 observeOverlayChange 的归一化清掉 packup，只留一个真相
+
     saveConfig(group.api.accessor)
 }
 
-// 边缘组是布局结构：先逐个关面板（每个都要触发 visibleChanged），再整条摘掉，
-// 否则会留下一条没有面板的空边条。官方 removeGroup 没有 edge 分支，这里是统一入口。
 const closeEdgeGroup = (dockview, group) => {
     const position = group.model.location.position
     ;[...group.panels].forEach(panel => panel.api.close())

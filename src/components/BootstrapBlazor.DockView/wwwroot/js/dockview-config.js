@@ -1,12 +1,8 @@
 import { getPanelsFromOptions, getRootContent, movePanelContentToTemplate, normalizeRenderer } from "./dockview-panel.js"
 
-// core 的 fromJSON 只清 edge 组的面板、不摘组（deserialize 也只加不删），旧边条会以空条残留并被
-// toJSON 写回存档。每次 fromJSON 前先摘掉已有 edge 组（目标布局里的按存档重建）；removeEdgeGroup
-// 内部走 removePanel，不经 closePanel，所以移除后显式把内容元素放回 <template>。
 const EDGE_POSITIONS = ['left', 'right', 'top', 'bottom']
 const removeEdgeGroups = dockview => {
     EDGE_POSITIONS.forEach(position => {
-        // getEdgeGroup() 返回 api，取面板要用 getEdgeGroupPanel()
         const group = dockview.getEdgeGroupPanel?.(position)
         if (!group) return
         const panels = [...group.panels]
@@ -73,7 +69,7 @@ const initDockviewFromConfig = (dockview, options) => {
         catch (error) {
             console.error('Invalid localStorage JSON string:', error);
             loadLayout(dockview, getConfigFromContent(options));
-            // 回退到完整默认布局：清掉失败布局留下的不可见记录，避免 toggleComponent 跳过补加。
+
             dockview.params.invisiblePanels = [];
             dockview.params.floatingGroups = [];
         }
@@ -97,7 +93,6 @@ const syncLayoutToContainer = dockview => {
     dockview.layout(width, height, true);
 }
 
-
 const getConfigFromContent = options => {
     const { width, height } = { width: 800, height: 600 };
     const groups = [];
@@ -115,7 +110,7 @@ const getConfigFromContent = options => {
     const panels = {}, rootType = rootContent.type
     const orientation = rootType === 'column' ? 'VERTICAL' : 'HORIZONTAL';
     const root = getTree(rootContent, { width, height, orientation }, rootParent, panels, getGroupId, options)
-    // core 要求 grid.root 为 branch；根是 Group/Component 时包一层
+
     const gridRoot = root.type === 'branch' ? root : { type: 'branch', size: root.size, data: [root] }
     return {
         activeGroup: pickActiveGroup(groups),
@@ -124,7 +119,6 @@ const getConfigFromContent = options => {
     }
 }
 
-// 历史默认激活第二个组；不存在或不可见时回退第一个可见组，避免指向被关闭的隐藏空组
 const pickActiveGroup = groups => {
     const second = groups[1];
     if (second?.visible) return second.id;
@@ -292,8 +286,7 @@ const pruneOrphanViews = layout => {
     if (Array.isArray(layout.floatingGroups)) {
         layout.floatingGroups = layout.floatingGroups.filter(fg => !pruneViews(fg.data));
     }
-    // Edge groups carry their own serialized group; empty entries (nothing to show) are dropped too,
-    // otherwise a refresh rebuilds a blank 35px strip.
+
     if (layout.edgeGroups) {
         Object.keys(layout.edgeGroups).forEach(position => {
             const entry = layout.edgeGroups[position];
@@ -354,7 +347,7 @@ const saveConfig = dockview => {
     }
     // Maximize is transient; don't persist it.
     normalizeMaximizeState(gridJson.grid);
-    // 空边条不落盘，否则刷新后会被重新建出来。
+
     if (gridJson.edgeGroups) {
         Object.keys(gridJson.edgeGroups).forEach(position => {
             if (!gridJson.edgeGroups[position]?.group?.views?.length) {
@@ -391,7 +384,7 @@ const saveConfig = dockview => {
     const json = JSON.stringify({
         layout: gridJson,
         invisiblePanels: dockview.params.invisiblePanels,
-        // 存档时的组件锁（undefined 会被省略）
+
         lockState: dockview.params.options.lock
     });
 
@@ -409,8 +402,6 @@ export const getInvisiblePanels = localStorageKey => {
     return storedStr ? JSON.parse(storedStr)?.invisiblePanels ?? [] : [];
 }
 
-// lockState 与当前 lock 不同才重算：非显式 isLock 面板（含 invisiblePanels）取 componentLock，
-// 组 locked = 全局锁或显式 isLock=true；旧存档无 lockState 不处理（需手动点一次全局锁定统一）。
 const reconcileComponentLock = (dockview, options, savedLockState) => {
     if (typeof options.lock !== 'boolean'
         || typeof savedLockState !== 'boolean'
@@ -507,7 +498,6 @@ const _removePanelIdsFromLayout = (layout, idsToDelete) => {
 
     const pruneNode = (node, parent) => {
         if (node.type === 'leaf') {
-            // 只删本次删除后才变空的 leaf；本来就空的是钉起/浮起占位，取消钉起/回舱要用
             const before = node.data.views.length;
             node.data.views = node.data.views.filter(id => !idsToDelete.has(id));
             if (idsToDelete.has(node.data.activeView)) {
@@ -584,7 +574,6 @@ const _insertPanelIntoLayout = (layout, optionPanel, optionPanels, localIdByKey)
                 }
             }
 
-            // 兄弟在边条（钉起）：跟入同一条并继承 edgeOrigin，取消钉起时一起回原占位组
             for (const position of EDGE_POSITIONS) {
                 const edge = layout.edgeGroups?.[position]?.group;
                 if (!edge?.views?.includes(siblingLocalId)) continue;
@@ -640,8 +629,6 @@ const _insertIntoLeafWithSibling = (node, siblingId, newPanelId) => {
     }
     return false;
 }
-
-
 
 const _createIndependentLeaf = (layout, optionPanel, optionPanels, localIdByKey) => {
     const parentId = optionPanel.params.parentId;

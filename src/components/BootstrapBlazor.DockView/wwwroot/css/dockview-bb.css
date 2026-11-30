@@ -23,14 +23,14 @@
         --dv-tabs-and-actions-container-font-size: 12px;
     }
 
-    /* 主题类在 .dv-shell（宿主子元素）上，必须用后代选择器 */
+    /* Theme classes live on .dv-shell, so keep these rules scoped to the host. */
     .bb-dockview .dockview-theme-light {
         --dv-floating-box-shadow: 0px 0px 0px 1px var(--bs-border-color), 0px 6px 12px -3px #25292e0a, 0px 6px 18px 0px #25292e1f;
         --dv-separator-border: var(--bs-border-color);
         --dv-background-color: var(--bs-body-bg);
     }
 
-    /* overflow:hidden 会裁掉手柄外侧，圆角下沉到 gridview；手柄外扩 4px 避开 always 浮层 */
+    /* Floating handles sit outside the rounded shell; clip the inner grid instead. */
     .bb-dockview .dv-resize-container {
         border: none;
         border-radius: var(--bs-border-radius);
@@ -212,24 +212,19 @@
         .bb-dockview .dv-right-actions-container:not(.bb-show-float) .bb-dockview-control-icon-float,
         .bb-dockview .dv-right-actions-container:not(.bb-show-float) .bb-dockview-control-icon-dock,
         .bb-dockview .dv-right-actions-container:not(.bb-float) .bb-dockview-control-icon-dock,
-        /* 兜底浮窗无回舱目标：只隐藏 dock（bb-float 仍留给 down 控制） */
+
         .bb-dockview .dv-right-actions-container.bb-no-origin .bb-dockview-control-icon-dock,
         .bb-dockview .dv-right-actions-container:not(.bb-float) .bb-dockview-control-icon-down,
         .bb-dockview .dv-right-actions-container.bb-float .bb-dockview-control-icon-float,
         .bb-dockview .dv-right-actions-container:not(.bb-show-maximize) .bb-dockview-control-icon-full,
         .bb-dockview .dv-right-actions-container:not(.bb-show-maximize) .bb-dockview-control-icon-restore,
         .bb-dockview .dv-right-actions-container:not(.bb-maximize) .bb-dockview-control-icon-restore,
-        /* 最大化状态下 down 不可用：几何会缩到标题栏，但 rect.isMaximized 仍是 true、图标还停在"还原" */
+
         .bb-dockview .dv-right-actions-container.bb-maximize .bb-dockview-control-icon-down,
         .bb-dockview .dv-right-actions-container.bb-maximize .bb-dockview-control-icon-full {
             display: none;
         }
 
-        /* 图标"禁用（浅灰）"只由 bb-lock 触发。抽屉时代另有一批
-           :has(.dv-resize-container) / :has(.bb-show-pin) 的推断规则，在 8.x 下误伤：
-           浮窗 overlay 挂在网格内部、嵌套 dockview 又在内容容器里，:has() 会命中网格组
-           与祖先组，把结构面板和浮窗的图钉/浮动图标错误地判成禁用。现已删除；
-           浮窗可钉起、浮动图标在浮窗里由 dock 图标取代，这两处都不该再灰。 */
         .bb-dockview .dv-tabs-and-actions-container:has(.bb-lock) .dv-default-tab-content + .dv-default-tab-action svg > *,
         .bb-dockview .dv-right-actions-container.bb-lock .bb-dockview-control-icon-close > svg > *,
         .bb-dockview .dv-right-actions-container.bb-lock .bb-dockview-control-icon-float > svg > *,
@@ -239,7 +234,6 @@
             stroke: var(--bb-dockview-control-icon-lock-color);
         }
 
-        /* 不可执行（canFloat/canPin/locked）：只置灰，不改光标；点击由 JS 守卫 */
         .bb-dockview .dv-right-actions-container .bb-dockview-control-icon.bb-disabled > svg > *,
         .bb-edge-peek-actions .bb-dockview-control-icon.bb-disabled > svg > * {
             stroke: var(--bb-dockview-control-icon-lock-color);
@@ -285,17 +279,11 @@
     overflow: hidden;
 }
 
-/* 边条（钉起的组）上的 tab 不展示"删除"按钮：关闭入口统一在 peek 浮层标题栏。
-   `.dv-groupview-edge` 由 core 一直挂在边条组上（展开/收起都在），一条规则覆盖两种形态。
-   必须排除 `.bb-dockview-item-title-icon`：C# 的标题栏按钮（DockViewTitleBar.razor，那个 ≡）
-   复用了 core 的 `dv-default-tab-action` 类名来借样式，它不是关闭按钮，不能被隐藏。
-   只隐藏展示、不删按钮本身——JS 侧已保证点击能正常关闭（见 dockview-autohide.js 的放行判断）。 */
+/* Edge strip tabs hide the close action; the peek titlebar owns closing. */
 .bb-dockview .dv-groupview-edge .dv-default-tab-action:not(.bb-dockview-item-title-icon) {
     display: none;
 }
 
-/* 收起边条没有内容展示，active tab 不该有选中观感：把"选中面板"的颜色变量换成"隐藏面板"的，
-   core 自己的 tab 规则会跟着变。排除 .bb-edge-peeking：peek 打开时内容在显示，选中态要恢复。 */
 .bb-dockview .dv-groupview.dv-edge-collapsed:not(.bb-edge-peeking) > .dv-tabs-and-actions-container {
     --dv-activegroup-visiblepanel-tab-background-color: var(--dv-activegroup-hiddenpanel-tab-background-color);
     --dv-activegroup-visiblepanel-tab-color: var(--dv-activegroup-hiddenpanel-tab-color);
@@ -303,37 +291,22 @@
     --dv-inactivegroup-visiblepanel-tab-color: var(--dv-inactivegroup-hiddenpanel-tab-color);
 }
 
-/* 隐藏占位列的分隔线：只归零"隐藏视图自己"和"第一个可见视图"两处。
-   - 隐藏视图自身宽/高 0，画线没有意义；
-   - 第一个可见视图（.first-visible，由 JS 标记）左边是容器边缘或全隐藏区，也不该有线；
-   - 中间隐藏时，后面那个可见视图的线**必须保留**——那正是两侧可见面板之间的分隔线
-     （用 "+ .dv-view" 相邻兄弟近似会把它一起干掉，导致"隐藏中间面板后剩下两个面板之间没有线"）。 */
+/* Hidden placeholder views keep no leading separator and no draggable boundary sash. */
 .bb-dockview .dv-split-view-container.dv-vertical > .dv-view-container > .dv-view:not(:first-child):not(.visible):before,
 .bb-dockview .dv-split-view-container.dv-vertical > .dv-view-container > .dv-view:first-child:not(.visible) + .dv-view.visible:before,
 .bb-dockview .dv-split-view-container.dv-vertical > .dv-view-container > .dv-view.first-visible::before {
     height: 0;
 }
 
-/* 隐藏占位列的边界不可拖：那条缝看起来"不该有手柄"，拖它只会改变相邻可见面板宽度。
-   由 JS（dockview-extensions.js 的 syncHiddenSash）按隐藏视图的真实坐标给对应 sash 打标记。
-   手柄本身透明，禁用后视觉无变化，只是压上去不再出现 ↔ / ↕ 光标。 */
 .bb-dockview .dv-sash.bb-sash-locked {
     pointer-events: none;
 }
 
-/* 横排（列布局）镜像：core 给每个"非第一个"视图画 1px 前导分隔线（.dv-view::before），
-   隐藏的占位列（0 宽）也会画，于是钉起后原位置留着一条竖线；刷新后尤其明显，
-   因为运行时那条线是靠 JS 的 z-index:-1 盖住的。竖排这边早就 height:0，横排漏了 width:0。 */
 .bb-dockview .dv-split-view-container.dv-horizontal > .dv-view-container > .dv-view:not(:first-child):not(.visible)::before,
 .bb-dockview .dv-split-view-container.dv-horizontal > .dv-view-container > .dv-view:first-child:not(.visible) + .dv-view.visible::before,
 .bb-dockview .dv-split-view-container.dv-horizontal > .dv-view-container > .dv-view.first-visible::before {
     width: 0;
 }
-
-/* 钉起：Edge Group。收起时标题栏是竖排的窄条（也就是"钉住的把手"），展开后由 JS 切回顶部横排。 */
-/* .bb-dockview .dv-tabs-and-actions-container.dv-groupview-header-vertical {
-    padding: .25rem 0;
-} */
 
     .bb-dockview .dv-tabs-and-actions-container.dv-groupview-header-vertical > .dv-right-actions-container {
         margin-right: 0;
@@ -344,27 +317,19 @@
             margin-top: .5rem;
         }
 
-/* ── auto-hide peek（dockview-autohide.js）：点收起条 tab 滑出，覆盖内容不重排网格 ──
-   三层：固定裁剪框 / 滑动背景层 999 / 标题栏 1001。z 是被 core 逼出来的 —— forceVisible 的
-   always 浮层会被抬到 1000，背景层只能留 999 让内容盖得住，标题栏再上 1001 压住 always。 */
-
-/* 把 core 的 inline visibility:hidden 补全成"整棵子树不可见"：visibility 是继承属性，后代自己
-   写着 visible 就能翻回来（实测报表每行一个 i.fa-solid，只剩一串小箭头）。opacity 不被后代覆盖；
-   core 一清掉 visibility 规则即失效、自动恢复，不需要另建开关状态。 */
 .bb-dockview .dv-render-overlay[style*="visibility: hidden"],
 .bb-dockview .dv-render-overlay[style*="visibility:hidden"] {
     opacity: 0;
 }
 
+/* Peek: fixed clip, sliding overlay and fixed titlebar. */
 .bb-dockview .bb-edge-peek-clip {
     position: absolute;
     box-sizing: border-box;
     overflow: hidden;
-    pointer-events: none;   /* 只有背景层重新打开 */
+    pointer-events: none;
 }
 
-/* 外框：整块（含标题栏）的内边缘描边/投影。单独一层是因为裁剪框从标题栏下沿开始，
-   描边挂上去会在标题栏那段断开；不吃事件，只画线 + 承载把手。 */
 .bb-dockview .bb-edge-peek-frame {
     position: absolute;
     z-index: 1002;
@@ -373,7 +338,7 @@
 }
 
     .bb-dockview .bb-edge-peek-frame-left {
-        border-right: var(--bs-border-width) solid var(--bs-border-color);   /* 只补内边缘：上下边与容器边重合，整圈会叠成双线 */
+        border-right: var(--bs-border-width) solid var(--bs-border-color);
         box-shadow: 2px 0 10px rgba(0, 0, 0, .08);
     }
 
@@ -392,7 +357,6 @@
         box-shadow: 0 -4px 10px rgba(0, 0, 0, .08);
     }
 
-/* 背景层：在裁剪框里满铺，靠 transform 滑入（JS 手写 rAF 驱动，见 _slideIn） */
 .bb-dockview .bb-edge-peek {
     position: absolute;
     left: 0;
@@ -406,8 +370,6 @@
     background: var(--dv-background-color, var(--dv-theme-background-color, #fff));
 }
 
-/* 标题栏：title 左 / pin+close 右（VS 观感）。高度必须与面板 tabs 栏同源（同一个 css 变量）：
-   硬编码 2rem 会比 30px 的 header 高 2px，与结构面板并排时肉眼能看出来。 */
 .bb-dockview .bb-edge-peek-titlebar {
     position: absolute;
     z-index: 1001;
@@ -429,7 +391,6 @@
         text-overflow: ellipsis;
     }
 
-    /* 与面板标题栏动作区一致：无圆角/无 hover 底色，相邻图标间距 .5rem */
     .bb-dockview .bb-edge-peek-titlebar .bb-edge-peek-actions {
         display: flex;
         align-items: center;
@@ -443,7 +404,6 @@
                 margin-left: .5rem;
             }
 
-/* 内边缘拖拽把手：挂外框（不随背景层滑动、不被它盖住），自建拉伸 —— 浮层本身不提供 */
 .bb-dockview .bb-edge-peek-handle {
     position: absolute;
     z-index: 1;
@@ -482,16 +442,11 @@
         top: 0;
     }
 
-/* 内容区：装从边缘组 reparent 来的 .dv-content-container（宽高由 JS 设 100%） */
 .bb-dockview .bb-edge-peek > .dv-content-container {
-    /* 与结构面板一致的内边距（结构里由 .dv-groupview > .dv-content-container 提供，
-       peek 里内容容器被 reparent 出来，需要单独补） */
     padding: var(--bb-dockview-padding);
     overflow: auto;
 }
 
-/* 收起条（auto-hide 工具窗）不显示操作按钮：peek 浮层标题栏提供 停靠/关闭；
-   取消钉住 = 先在浮层点"展开停靠"，再点边条上的图钉 */
 .bb-dockview .dv-edge-collapsed .dv-right-actions-container {
     display: none;
 }
