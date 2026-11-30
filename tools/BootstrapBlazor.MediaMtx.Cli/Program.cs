@@ -5,20 +5,18 @@
 
 using BootstrapBlazor.MediaMtx.Cli;
 using System.Text.Json;
-using System.Xml;
 
 if (args.Contains("--help") || args.Contains("-h"))
 {
     await Console.Out.WriteLineAsync("""
-        bb-mediamtx install [--project <path>] [--rid <rid>] [--version <version>]
-        bb-mediamtx prepare --directory <cache> --version <version> [--rid <rid>] [--offline]
+        bb-mediamtx [--rid <rid>] [--force]
 
-        install configures automatic build/publish preparation and primes the cache.
-        prepare verifies the cache and downloads missing tools without changing the project.
-        Run in a directory containing one .csproj, or specify --project.
+        Copies missing MediaMTX 1.21.4 tools to mediamtx-tools/<rid> in the current directory.
+        By default, existing files are not overwritten and complete output skips cache checks and downloads.
+        The tool cache is stored under local application data in BootstrapBlazor/mediamtx.
         --rid      win-x64, linux-x64, linux-arm64, linux-arm, osx-x64, osx-arm64.
                    Defaults to the current operating system and architecture.
-        --version  install: a stable release or latest (default); prepare: a fixed release (required).
+        --force    Verify/prepare the cache and overwrite the output executable and license.
         """);
     return 0;
 }
@@ -33,79 +31,37 @@ Console.CancelKeyPress += (_, e) =>
 
 try
 {
-    string? project = null;
-    string? directory = null;
     string? rid = null;
-    var version = "latest";
-    var offline = false;
-    var command = args.Length > 0 && args[0] is "install" or "prepare" ? args[0] : "install";
-    var index = args.Length > 0 && args[0] == command ? 1 : 0;
-    var suppliedOptions = new HashSet<string>(StringComparer.Ordinal);
-    while (index < args.Length)
+    var force = false;
+    for (var index = 0; index < args.Length; index++)
     {
-        var option = args[index++];
-        if (option is not ("--project" or "--directory" or "--rid" or "--version" or "--offline"))
+        switch (args[index])
         {
-            throw new ArgumentException($"Unknown argument '{option}'. Run bb-mediamtx --help.");
-        }
-        if (!suppliedOptions.Add(option))
-        {
-            throw new ArgumentException($"Option '{option}' was supplied more than once.");
-        }
-        if (option == "--offline")
-        {
-            offline = true;
-            continue;
-        }
-        if (index == args.Length || args[index].StartsWith("--", StringComparison.Ordinal))
-        {
-            throw new ArgumentException($"Option '{option}' requires a value.");
-        }
-
-        var value = args[index++];
-        switch (option)
-        {
-            case "--project":
-                project = value;
+            case "--force" when !force:
+                force = true;
                 break;
-            case "--directory":
-                directory = value;
+            case "--rid" when rid is null:
+                if (index + 1 == args.Length || args[index + 1].StartsWith("--", StringComparison.Ordinal))
+                {
+                    throw new ArgumentException("Option '--rid' requires a value.");
+                }
+                rid = args[++index];
                 break;
-            case "--rid":
-                rid = value;
-                break;
-            case "--version":
-                version = value;
-                break;
+            default:
+                throw new ArgumentException("Usage: bb-mediamtx [--rid <rid>] [--force].");
         }
     }
-
-    if (command == "prepare")
-    {
-        if (directory is null || project is not null || version == "latest")
-        {
-            throw new ArgumentException("prepare requires --directory and a fixed --version, and does not accept --project.");
-        }
-        await MediaMtxInstaller.PrepareAsync(directory, rid, version, offline, cancellation.Token);
-    }
-    else
-    {
-        if (directory is not null || offline)
-        {
-            throw new ArgumentException("install does not accept --directory or --offline.");
-        }
-        await MediaMtxInstaller.InstallAsync(project, rid, version, cancellation.Token);
-    }
+    await MediaMtxInstaller.DeployAsync(rid, cancellation.Token, force);
     return 0;
 }
 catch (OperationCanceledException)
 {
-    await Console.Error.WriteLineAsync("MediaMTX installation was canceled or timed out.");
+    await Console.Error.WriteLineAsync("MediaMTX deployment was canceled or timed out.");
     return 130;
 }
 catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or
-    IOException or UnauthorizedAccessException or HttpRequestException or JsonException or XmlException or NotSupportedException)
+    IOException or UnauthorizedAccessException or HttpRequestException or JsonException or NotSupportedException)
 {
-    await Console.Error.WriteLineAsync($"MediaMTX installation failed: {exception.Message}");
+    await Console.Error.WriteLineAsync($"MediaMTX deployment failed: {exception.Message}");
     return 1;
 }

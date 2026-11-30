@@ -6,20 +6,15 @@
 using System.Formats.Tar;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
-using System.Reflection;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 
 namespace BootstrapBlazor.MediaMtx.Cli;
 
 static class MediaMtxInstaller
 {
     private const string Repository = "https://api.github.com/repos/bluenviron/mediamtx";
-    private const string TargetsImport = "MediaMtx.targets";
     private static readonly Dictionary<string, string> _platforms = new(StringComparer.Ordinal)
     {
         ["win-x64"] = "windows_amd64.zip",
@@ -30,56 +25,32 @@ static class MediaMtxInstaller
         ["osx-arm64"] = "darwin_arm64.tar.gz"
     };
 
-    public static async Task InstallAsync(string? projectPath, string? rid, string version, CancellationToken cancellationToken)
-    {
-        var project = ResolveProject(projectPath);
-        var projectText = await File.ReadAllTextAsync(project, cancellationToken);
-        var projectXml = XDocument.Parse(projectText);
-        if (projectXml.Root?.Name.LocalName != "Project")
-        {
-            throw new InvalidDataException($"'{project}' is not an MSBuild project.");
-        }
-
-        if (version == "latest")
-        {
-            using var client = CreateClient();
-            using var releaseStream = await client.GetStreamAsync($"{Repository}/releases/latest", cancellationToken);
-            using var release = await JsonDocument.ParseAsync(releaseStream, cancellationToken: cancellationToken);
-            version = release.RootElement.GetProperty("tag_name").GetString()
-                ?? throw new InvalidDataException("The GitHub release has no tag.");
-        }
-        version = NormalizeVersion(version);
-        var configuredVersion = projectXml.Root.Elements().Where(element => element.Name.LocalName == "PropertyGroup")
-            .SelectMany(element => element.Elements()).FirstOrDefault(element => element.Name.LocalName == "MediaMtxVersion");
-        if (configuredVersion is not null && NormalizeVersion(configuredVersion.Value) != version)
-        {
-            throw new InvalidOperationException("The project already pins a different MediaMtxVersion. Update that property before installing this version.");
-        }
-        var directory = Path.Combine(Path.GetDirectoryName(project)!, "obj", "mediamtx");
-        await PrepareAsync(directory, rid, version, offline: false, cancellationToken);
-        await ConfigureProjectAsync(project, version, cancellationToken);
-        await Console.Out.WriteLineAsync($"Automatic MediaMTX build/publish preparation configured. Project: {project}");
-    }
-
-    public static async Task PrepareAsync(string directory, string? rid, string version, bool offline, CancellationToken cancellationToken)
+    public static async Task DeployAsync(string? rid, CancellationToken cancellationToken, bool force = false)
     {
         rid ??= GetCurrentRid();
         if (!_platforms.TryGetValue(rid, out var platform))
         {
             throw new ArgumentException($"Unsupported RID '{rid}'. Supported RIDs: {string.Join(", ", _platforms.Keys)}.");
         }
-        var tag = NormalizeVersion(version);
-        var toolRoot = Path.Combine(Path.GetFullPath(directory), tag);
+        var outputDirectory = Path.Combine(Directory.GetCurrentDirectory(), "mediamtx-tools", rid);
+        var executableName = rid == "win-x64" ? "mediamtx.exe" : "mediamtx";
+        if (!force && File.Exists(Path.Combine(outputDirectory, executableName)) &&
+            File.Exists(Path.Combine(outputDirectory, "LICENSE.MediaMTX")))
+        {
+            await Console.Out.WriteLineAsync($"MediaMTX tools already exist at {outputDirectory}; skipping deployment.");
+            return;
+        }
+
+        var cache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BootstrapBlazor", "mediamtx");
+        var tag = "v1.21.4";
+        var toolRoot = Path.Combine(Path.GetFullPath(cache), tag);
         Directory.CreateDirectory(toolRoot);
         await using var cacheLock = await AcquireCacheLockAsync(Path.Combine(toolRoot, $"{rid}.lock"), cancellationToken);
         var toolDirectory = Path.Combine(toolRoot, rid);
-        var executableName = rid == "win-x64" ? "mediamtx.exe" : "mediamtx";
         var executable = Path.Combine(toolDirectory, executableName);
         var license = Path.Combine(toolDirectory, "LICENSE.MediaMTX");
         var markerPath = Path.Combine(toolDirectory, "installation.json");
-        var installed = File.Exists(markerPath)
-            ? JsonSerializer.Deserialize<Installation>(await File.ReadAllTextAsync(markerPath, cancellationToken))
-            : null;
+        var installed = await ReadInstallationAsync(markerPath, cancellationToken);
         if (installed?.Version == tag &&
             File.Exists(executable) && File.Exists(license) &&
             await GetHashAsync(executable, cancellationToken) == installed.ExecutableSha256 &&
@@ -87,13 +58,10 @@ static class MediaMtxInstaller
         {
             SetExecutablePermission(executable);
             await Console.Out.WriteLineAsync($"MediaMTX {tag} for {rid}: verified cached tools at {toolDirectory}");
+            await CopyToolsAsync(toolDirectory, rid, outputDirectory, cancellationToken, force);
             return;
         }
 
-        if (offline)
-        {
-            throw new InvalidOperationException($"Verified MediaMTX {tag} tools for '{rid}' are unavailable in '{toolDirectory}' and downloads are disabled.");
-        }
         using var client = CreateClient();
         using var releaseStream = await client.GetStreamAsync($"{Repository}/releases/tags/{tag}", cancellationToken);
         using var release = await JsonDocument.ParseAsync(releaseStream, cancellationToken: cancellationToken);
@@ -144,10 +112,28 @@ static class MediaMtxInstaller
             File.Move(stagedMarker, markerPath, overwrite: true);
             await Console.Out.WriteLineAsync($"Prepared MediaMTX {tag} for {rid}.");
             await Console.Out.WriteLineAsync($"Tools: {toolDirectory}");
+            await CopyToolsAsync(toolDirectory, rid, outputDirectory, cancellationToken, force);
         }
         finally
         {
             Directory.Delete(staging, recursive: true);
+        }
+    }
+
+    private static async Task<Installation?> ReadInstallationAsync(string markerPath, CancellationToken cancellationToken)
+    {
+        if (!File.Exists(markerPath))
+        {
+            return null;
+        }
+        try
+        {
+            return JsonSerializer.Deserialize<Installation>(await File.ReadAllTextAsync(markerPath, cancellationToken));
+        }
+        catch (JsonException exception)
+        {
+            await Console.Error.WriteLineAsync($"Invalid MediaMTX cache record '{markerPath}': {exception.Message}. Tools will be verified and downloaded again.");
+            return null;
         }
     }
 
@@ -156,6 +142,40 @@ static class MediaMtxInstaller
         var client = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("BootstrapBlazor.MediaMtx.Cli/11.0");
         return client;
+    }
+
+    private static async Task CopyToolsAsync(string toolDirectory, string rid, string destinationDirectory, CancellationToken cancellationToken, bool force)
+    {
+        Directory.CreateDirectory(destinationDirectory);
+        var executableName = rid == "win-x64" ? "mediamtx.exe" : "mediamtx";
+        foreach (var name in new[] { executableName, "LICENSE.MediaMTX" })
+        {
+            var destination = Path.Combine(destinationDirectory, name);
+            if (!force && File.Exists(destination))
+            {
+                continue;
+            }
+            var source = Path.Combine(toolDirectory, name);
+            var temporary = Path.Combine(destinationDirectory, $".copy-{Guid.NewGuid():N}");
+            try
+            {
+                await using (var sourceStream = File.OpenRead(source))
+                await using (var destinationStream = File.Create(temporary))
+                {
+                    await sourceStream.CopyToAsync(destinationStream, cancellationToken);
+                }
+                File.Move(temporary, destination, overwrite: force);
+                if (name == executableName)
+                {
+                    SetExecutablePermission(destination);
+                }
+            }
+            finally
+            {
+                File.Delete(temporary);
+            }
+        }
+        await Console.Out.WriteLineAsync($"MediaMTX tools copied to {destinationDirectory}");
     }
 
     private static async Task<FileStream> AcquireCacheLockAsync(string path, CancellationToken cancellationToken)
@@ -174,39 +194,10 @@ static class MediaMtxInstaller
         }
     }
 
-    private static string ResolveProject(string? path)
-    {
-        path = Path.GetFullPath(path ?? Directory.GetCurrentDirectory());
-        if (File.Exists(path) && Path.GetExtension(path).Equals(".csproj", StringComparison.OrdinalIgnoreCase))
-        {
-            return path;
-        }
-        if (!Directory.Exists(path))
-        {
-            throw new ArgumentException($"Project or directory '{path}' does not exist.");
-        }
-        var projects = Directory.GetFiles(path, "*.csproj");
-        return projects.Length switch
-        {
-            1 => projects[0],
-            0 => throw new ArgumentException($"No .csproj was found in '{path}'. Specify --project."),
-            _ => throw new ArgumentException($"Multiple projects were found in '{path}'. Specify --project.")
-        };
-    }
-
     private static string GetCurrentRid()
     {
         var os = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsLinux() ? "linux" : OperatingSystem.IsMacOS() ? "osx" : "unsupported";
         return $"{os}-{RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant()}";
-    }
-
-    private static string NormalizeVersion(string version)
-    {
-        if (!Regex.IsMatch(version, @"^v?\d+\.\d+\.\d+$", RegexOptions.CultureInvariant))
-        {
-            throw new ArgumentException($"Invalid release version '{version}'. Use latest or a stable version such as 1.21.4.");
-        }
-        return version.StartsWith('v') ? version : $"v{version}";
     }
 
     private static Uri GetAssetUrl(JsonElement asset)
@@ -304,91 +295,6 @@ static class MediaMtxInstaller
         {
             File.SetUnixFileMode(executable, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |
                 UnixFileMode.GroupRead | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
-        }
-    }
-
-    private static async Task ConfigureProjectAsync(string project, string version, CancellationToken cancellationToken)
-    {
-        string projectText;
-        Encoding encoding;
-        using (var projectReader = new StreamReader(project, new UTF8Encoding(false), detectEncodingFromByteOrderMarks: true))
-        {
-            projectText = await projectReader.ReadToEndAsync(cancellationToken);
-            encoding = projectReader.CurrentEncoding;
-        }
-        var projectXml = XDocument.Parse(projectText);
-        var closingTag = projectText.LastIndexOf("</Project>", StringComparison.Ordinal);
-        if (projectXml.Root?.Name.LocalName != "Project" || closingTag < 0)
-        {
-            throw new InvalidDataException("The project root or closing tag could not be located.");
-        }
-
-        var projectDirectory = Path.GetDirectoryName(project)!;
-        var targetsPath = Path.Combine(projectDirectory, TargetsImport);
-        await using var resource = typeof(MediaMtxInstaller).Assembly.GetManifestResourceStream("BootstrapBlazor.MediaMtx.Cli.MediaMtx.targets")
-            ?? throw new InvalidOperationException("The CLI build/publish targets resource is missing.");
-        using var reader = new StreamReader(resource);
-        var targets = await reader.ReadToEndAsync(cancellationToken);
-        if (File.Exists(targetsPath))
-        {
-            var existing = await File.ReadAllTextAsync(targetsPath, cancellationToken);
-            if (!existing.Contains("<!-- Generated by bb-mediamtx. -->", StringComparison.Ordinal))
-            {
-                throw new InvalidOperationException($"'{targetsPath}' is not managed by bb-mediamtx; it was not overwritten.");
-            }
-            if (existing != targets)
-            {
-                await File.WriteAllTextAsync(targetsPath, targets, cancellationToken);
-            }
-        }
-        else
-        {
-            await File.WriteAllTextAsync(targetsPath, targets, cancellationToken);
-        }
-        var manifestDirectory = Path.Combine(projectDirectory, ".config");
-        Directory.CreateDirectory(manifestDirectory);
-        var manifestPath = Path.Combine(manifestDirectory, "dotnet-tools.json");
-        var manifest = File.Exists(manifestPath)
-            ? JsonNode.Parse(await File.ReadAllTextAsync(manifestPath, cancellationToken)) as JsonObject
-                ?? throw new InvalidDataException("The local tool manifest must be a JSON object.")
-            : new JsonObject { ["version"] = 1, ["isRoot"] = false, ["tools"] = new JsonObject() };
-        if (manifest["tools"] is not JsonObject tools)
-        {
-            throw new InvalidDataException("The local tool manifest must contain a tools object.");
-        }
-        var cliVersion = typeof(MediaMtxInstaller).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-            ?? throw new InvalidOperationException("The CLI informational version is missing.");
-        tools["bootstrapblazor.mediamtx.cli"] = new JsonObject
-        {
-            ["version"] = cliVersion.Split('+')[0],
-            ["commands"] = new JsonArray("bb-mediamtx")
-        };
-        var manifestText = manifest.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
-        if (!File.Exists(manifestPath) || await File.ReadAllTextAsync(manifestPath, cancellationToken) != manifestText)
-        {
-            await File.WriteAllTextAsync(manifestPath, manifestText, cancellationToken);
-        }
-
-        var hasImport = projectXml.Root!.Elements().Any(element => element.Name.LocalName == "Import" &&
-            element.Attribute("Project")?.Value.Replace('/', '\\') == TargetsImport);
-        var hasVersion = projectXml.Root.Elements().Where(element => element.Name.LocalName == "PropertyGroup")
-            .SelectMany(element => element.Elements()).Any(element => element.Name.LocalName == "MediaMtxVersion");
-        var legacyImport = projectXml.Root.Elements().Any(element => element.Name.LocalName == "Import" &&
-            element.Attribute("Project")?.Value.Replace('/', '\\') == "mediamtx-tools\\MediaMtx.targets");
-        var newline = projectText.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
-        if (legacyImport)
-        {
-            projectText = Regex.Replace(projectText, """(?<=Project=["'])mediamtx-tools[\\/]MediaMtx\.targets(?=["'])""", TargetsImport);
-        }
-        var additions = hasVersion ? "" : $"  <PropertyGroup>{newline}    <MediaMtxVersion>{version[1..]}</MediaMtxVersion>{newline}  </PropertyGroup>{newline}{newline}";
-        if (!hasImport && !legacyImport)
-        {
-            additions += $"  <Import Project=\"{TargetsImport}\" />{newline}{newline}";
-        }
-        var updated = projectText.Insert(projectText.LastIndexOf("</Project>", StringComparison.Ordinal), additions);
-        if (updated != await File.ReadAllTextAsync(project, cancellationToken))
-        {
-            await File.WriteAllTextAsync(project, updated, encoding, cancellationToken);
         }
     }
 
