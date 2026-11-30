@@ -30,6 +30,11 @@
         --dv-background-color: var(--bs-body-bg);
     }
 
+    /* Floating windows can extend beyond the dockview; keep anchored drop overlays visible. */
+    .bb-dockview .dv-drop-target-container {
+        overflow: visible;
+    }
+
     /* Floating handles sit outside the rounded shell; clip the inner grid instead. */
     .bb-dockview .dv-resize-container {
         border: none;
