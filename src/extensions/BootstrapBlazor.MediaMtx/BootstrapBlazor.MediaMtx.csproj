@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Version>11.0.0-beta01</Version>
+    <Version>11.0.0</Version>
     <SkillName>bb-mediamtx</SkillName>
   </PropertyGroup>
 
   <PropertyGroup>
-    <Description>Hosts a MediaMTX RTSP to WebRTC gateway in ASP.NET Core and manages cameras at runtime. Register the matching BootstrapBlazor.MediaMtx platform package or a custom process launcher.</Description>
+    <Description>Hosts a MediaMTX RTSP to WebRTC gateway in ASP.NET Core and manages cameras at runtime. Includes a default process launcher; use bb-mediamtx to download the executable from GitHub or deploy it yourself.</Description>
     <PackageTags>BootstrapBlazor RTSP WebRTC MediaMTX</PackageTags>
     <PackageReadmeFile>README.MediaMtx.md</PackageReadmeFile>
   </PropertyGroup>

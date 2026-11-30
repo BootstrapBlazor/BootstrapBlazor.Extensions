@@ -2,18 +2,13 @@
 
 ASP.NET Core 动态 RTSP 摄像头服务。一个托管的 MediaMTX 进程管理多个播放路径。
 启动不连接摄像头；首次观看时通过 RTSP/TCP 按需拉流，转发为 WebRTC。
-主包不附带 MediaMTX；安装并注册对应平台包，或自行提供进程启动器，详见“工具部署与进程生命周期”。
+主包提供默认进程启动器，但不附带 MediaMTX；通过 `bb-mediamtx` CLI 从 GitHub 下载或自行部署工具，详见“工具部署与进程生命周期”。
 
 ## 注册与网关配置
 
 ```csharp
-// 安装与目标系统及架构对应的平台包，再调用对应的注册方法：
-builder.Services.AddMediaMtxWindows();
-// builder.Services.AddMediaMtxLinuxX64();
-// builder.Services.AddMediaMtxLinuxArm64();
-// builder.Services.AddMediaMtxLinuxArmV7();
-// builder.Services.AddMediaMtxMacOSX64();
-// builder.Services.AddMediaMtxMacOSArm64();
+// 先准备工具缓存并配置宿主复制工具，所有平台使用同一个注册入口：
+builder.Services.AddMediaMtxService();
 ```
 
 ```json
@@ -57,9 +52,10 @@ User Secrets 的 `secrets.json` 使用与 `appsettings.json` 相同的层次结�
 网关通过子进程环境传递包含凭据的源地址，不会将其写入生成的临时配置文件或日志。
 静态摄像头同样按需使用 RTSP/TCP 拉流；修改摄像头配置后需重启应用。
 不再支持原来的全局 `Url`、`UserName`、`Password`。
-平台注册方法同时注册主服务，从 `MediaMtx` 配置节绑定选项，也可通过 `configureOptions` 回调覆盖选项。
-只注册一个平台启动器；未注册时宿主启动失败。操作系统或系统架构不匹配时记录警告并跳过网关，宿主仍可启动。
-自行实现 `IMediaMtxProcessLauncher` 时，注册该接口并调用 `AddMediaMtxService`；启动器使用宿主提供的 `ProcessStartInfo` 启动并返回进程，宿主负责就绪探测和清理。
+`AddMediaMtxService` 注册默认进程启动器和主服务，从 `MediaMtx` 配置节绑定选项，也可通过 `configureOptions` 回调覆盖选项。
+`BootstrapBlazor.MediaMtx` 核心包负责网关进程生命周期和摄像头管理；原生工具由独立的 `BootstrapBlazor.MediaMtx.Cli` 部署，所有平台统一调用 `AddMediaMtxService`。
+默认启动器支持 Windows x64、Linux x64/ARM64/ARMv7 和 macOS x64/ARM64。不支持的操作系统或系统架构会记录警告并跳过网关，宿主仍可启动。
+自行实现 `IMediaMtxProcessLauncher` 时，在调用 `AddMediaMtxService` 前注册该接口，默认启动器不会覆盖已有注册；启动器使用宿主提供的 `ProcessStartInfo` 启动并返回进程，宿主负责就绪探测和清理。
 HTTP 和 Control API 使用不同 TCP 端口，ICE 使用 UDP。
 Control API 仅监听回环地址，使用每个宿主实例生成的内部随机密码，不提供浏览器调用入口。
 `IMediaMtxService.SetGatewayStateAsync` 仅供宿主同步网关状态；自定义实现应在密码为 `null` 时
@@ -181,26 +177,38 @@ HTTP、Control API、UDP ICE 只监听 `127.0.0.1`。默认返回 URL 中的回�
 
 ## 工具部署与进程生命周期
 
-除主包外，可按服务器系统安装对应的工具包，包含 MediaMTX v1.21.4：
+MediaMTX 可执行文件和许可证由独立的 `BootstrapBlazor.MediaMtx.Cli` 按目标 RID 准备并复制，核心包不附带原生工具。也可全局安装 CLI，在编译或发布后的应用目录手动执行：
 
-- `BootstrapBlazor.MediaMtx.Windows`：Windows x64。
-- Linux：`BootstrapBlazor.MediaMtx.Linux.X64`、`BootstrapBlazor.MediaMtx.Linux.Arm64`、`BootstrapBlazor.MediaMtx.Linux.ArmV7`。
-- macOS：`BootstrapBlazor.MediaMtx.MacOS.X64`、`BootstrapBlazor.MediaMtx.MacOS.Arm64`。
+```powershell
+dotnet tool install -g BootstrapBlazor.MediaMtx.Cli --prerelease
+bb-mediamtx
+```
 
-每个 NuGet 包对应 `src/extensions` 下的独立同名工程，仅包含对应架构的工具。NuGet 还原不会将工具复制到应用目录；编译和发布时才复制到目标目录的 `mediamtx-tools` 子目录，并附带 `LICENSE.MediaMTX`。目标文件已存在时不会覆盖；升级工具时，请删除已有的目标文件或使用新的输出目录。复制时只挑选与当前目标 RID 一致的那个架构目录：未指定 `RuntimeIdentifier` 时按本机 RID 判断，`dotnet publish -r linux-arm64` 这类跨平台构建只复制 `linux-arm64`；同时引用多个平台包时，其余平台不会写入应用目录。
-`LICENSE.MediaMTX` 在源码、NuGet 包及应用输出中始终与对应工具位于同一个架构目录。源码和包内使用 `tools\<平台-架构>`，应用输出使用 `mediamtx-tools\<平台-架构>`。
+CLI 不内置 MediaMTX 二进制，不读取或修改工程，也不创建或更新工具清单。宿主维护根目录 `dotnet-tools.json` 和构建规则，在 Build、Publish 完成后还原 CLI，再到输出目录执行 `dotnet bb-mediamtx`；跨平台只传 `--rid`。CLI 不生成或清理构建规则和 `.targets` 文件。也可手动发布后复制：
+
+```powershell
+dotnet publish .\MyApp.csproj -r linux-arm64 --self-contained false --output .\publish
+Push-Location .\publish
+bb-mediamtx --rid linux-arm64
+Pop-Location
+```
+
+CLI 支持无参数部署、`--rid` 和 `--force`，准备固定版本 MediaMTX `1.21.4`，缓存位于本机应用数据目录的 `BootstrapBlazor\mediamtx\v<version>\<RID>`，构建和发布共用。完整缓存不访问 GitHub，缺失或文件校验失败时才下载并验证 SHA-256。下载只保留可执行文件和许可证，并按缓存项加锁。
+宿主将 CLI 的工作目录设为编译或发布目录，由 CLI 将工具及 `LICENSE.MediaMTX` 复制到当前目录的 `mediamtx-tools\<RID>`。默认两个文件都存在时立即结束，不读取内容或检查缓存；缺文件时只补齐缺失文件，不覆盖已有文件。升级或修复可执行 `bb-mediamtx --force`，本地工具使用 `dotnet bb-mediamtx --force`；校验缓存后覆盖工具和许可证，不强制重新下载。未传 `--rid` 时按本机系统和架构选择，跨平台需传入目标 RID，可与 `--force` 组合。宿主的 `dotnet publish --no-build` 仍可通过发布规则调用 CLI，单文件发布时工具始终作为外部文件保留。
+普通 NuGet restore 不下载 MediaMTX；宿主应跳过 IDE 设计时构建，应用运行时不执行准备。输出缺文件且缓存不可用时需要访问 GitHub，下载或校验失败通过非零退出码报告。离线环境预先准备 CLI 包，并在有网络时于空的输出目录执行默认命令预热对应 RID 的工具缓存。
+CLI 版本由宿主根目录工具清单固定，默认 MediaMTX 版本由 CLI 固定，不需要 Server 的版本、缓存或下载开关属性。源码开发需先手动打包并还原 CLI；CI 使用提交的清单和宿主维护的调用规则，不提交工具缓存。
 例如 Windows x64 工具位于 `mediamtx-tools\win-x64\mediamtx.exe`，许可证位于 `mediamtx-tools\win-x64\LICENSE.MediaMTX`；Linux ARMv7 工具位于 `mediamtx-tools\linux-arm\mediamtx`。默认启动路径按运行时操作系统及系统架构选择。
-也可以自行从 [MediaMTX Releases](https://github.com/bluenviron/mediamtx/releases) 下载并配置路径；仍需注册平台启动器或自行实现启动器。压缩包中的 `mediamtx.yml` 不会被使用。
+也可以自行从 [MediaMTX Releases](https://github.com/bluenviron/mediamtx/releases) 下载并配置路径，调用 `AddMediaMtxService` 即可使用默认启动器。压缩包中的 `mediamtx.yml` 不会被使用。
 
 `MediaMtx:MediaMtxPath` 默认为 `mediamtx-tools\<平台-架构>\<可执行文件>`，相对应用目录。
 自行部署到其他位置时需配置可执行文件路径，Windows 包含 `.exe` 扩展名，例如 `C:\tools\mediamtx\mediamtx.exe`；
 Linux 和 macOS 没有扩展名，例如 `/opt/mediamtx/mediamtx`。相对路径以应用目录为基准。
 找不到工具时记录警告并跳过网关，宿主正常启动，管理调用报告网关未运行。
-Linux 和 macOS 需要为应用输出或发布目录中的目标工具设置执行权限，例如 Linux x64 使用 `chmod a+x mediamtx-tools/linux-x64/mediamtx`。
+在 Linux/macOS 上执行 CLI 时会自动设置工具执行权限；从 Windows 跨平台发布后，需要在目标机器设置执行权限，例如 Linux x64 使用 `chmod a+x mediamtx-tools/linux-x64/mediamtx`。
 启动时在 10 秒内重试已认证的 Control API 请求，不依赖子进程日志。只有子进程仍在运行且 Control API 返回 HTTP 200，网关才标记为就绪。
 就绪日志包含 PID、工具路径、WebRTC 基址和 ICE 地址，不包含摄像头源或凭据。
 路径有效但进程启动、就绪探测失败或超时时记录错误日志并跳过网关，宿主正常启动；停止时尝试回收自有进程和临时配置文件，清理失败记录错误日志。
-平台包使用 .NET `Process` 启动进程，主包负责管理和停止；宿主被强制终止时不保证自动回收 MediaMTX。
+默认启动器使用 .NET `Process` 启动进程，主包负责管理和停止；宿主被强制终止时不保证自动回收 MediaMTX。
 下次启动网关前，会结束可执行文件完整路径与 `MediaMtx:MediaMtxPath` 解析结果相同的现有进程，并等待退出后再启动。
 同一路径的 MediaMTX 应由一个宿主管理；启动新宿主会中断该路径下已有实例的播放。其他目录的实例不会被结束。
 启动前检查 WebRTC HTTP、Control API 的 TCP 端口和 ICE 的 UDP 端口是否可绑定。

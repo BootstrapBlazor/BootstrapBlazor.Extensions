@@ -16,8 +16,8 @@ namespace Microsoft.Extensions.DependencyInjection;
 public static class MediaMtxServiceCollectionExtensions
 {
     /// <summary>
-    /// <para lang="zh">从 MediaMtx 配置节绑定选项，并注册摄像头管理服务和托管网关。还需注册平台进程启动器；否则宿主无法启动。</para>
-    /// <para lang="en">Binds options from the MediaMtx configuration section and registers camera management and a hosted gateway. A platform process launcher must also be registered or the host cannot start.</para>
+    /// <para lang="zh">从 MediaMtx 配置节绑定选项，并注册默认进程启动器、摄像头管理服务和托管网关。保留已注册的自定义进程启动器；工具由接入的 bb-mediamtx 构建流程准备或由宿主提供，运行时不下载。</para>
+    /// <para lang="en">Binds options from the MediaMtx configuration section and registers the default process launcher, camera management and a hosted gateway. Preserves an existing custom launcher; prepare tools through the bb-mediamtx build integration or provide them in the host. Runtime does not download tools.</para>
     /// <para><version>11.0.0</version></para>
     /// </summary>
     /// <param name="services"><para lang="zh">宿主服务集合。</para><para lang="en">The host's service collection.</para></param>
@@ -25,6 +25,8 @@ public static class MediaMtxServiceCollectionExtensions
     /// <returns><para lang="zh">宿主服务集合。</para><para lang="en">The host's service collection.</para></returns>
     public static IServiceCollection AddMediaMtxService(this IServiceCollection services, Action<MediaMtxOptions>? configureOptions = null)
     {
+        services.TryAddSingleton<IMediaMtxProcessLauncher, MediaMtxProcessLauncher>();
+
         var options = services.AddOptions<MediaMtxOptions>().BindConfiguration("MediaMtx");
         if (configureOptions is not null)
         {
