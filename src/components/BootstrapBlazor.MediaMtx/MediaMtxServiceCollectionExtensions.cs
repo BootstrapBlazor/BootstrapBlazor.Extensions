@@ -16,8 +16,8 @@ namespace Microsoft.Extensions.DependencyInjection;
 public static class MediaMtxServiceCollectionExtensions
 {
     /// <summary>
-    /// <para lang="zh">从 MediaMtx 配置节绑定选项，并注册默认进程启动器、摄像头管理服务和托管网关。保留已注册的自定义进程启动器；工具由接入的 bb-mediamtx 构建流程准备或由宿主提供，运行时不下载。</para>
-    /// <para lang="en">Binds options from the MediaMtx configuration section and registers the default process launcher, camera management and a hosted gateway. Preserves an existing custom launcher; prepare tools through the bb-mediamtx build integration or provide them in the host. Runtime does not download tools.</para>
+    /// <para lang="zh">从 MediaMtx 配置节绑定选项，注册默认进程启动器和摄像头管理服务，不注册 HostedService。由组件初始化时调用 EnsureStartedAsync 检查并启动网关，默认工具缺失时通过 CLI 部署。保留已注册的自定义进程启动器。</para>
+    /// <para lang="en">Binds options from the MediaMtx configuration section and registers the default process launcher and camera management service, without a hosted service. Component initialization calls EnsureStartedAsync to check and start the gateway, deploying missing default tools through the CLI. Preserves custom launchers.</para>
     /// <para><version>11.0.0</version></para>
     /// </summary>
     /// <param name="services"><para lang="zh">宿主服务集合。</para><para lang="en">The host's service collection.</para></param>
@@ -27,13 +27,16 @@ public static class MediaMtxServiceCollectionExtensions
     {
         services.TryAddSingleton<IMediaMtxProcessLauncher, MediaMtxProcessLauncher>();
 
-        var options = services.AddOptions<MediaMtxOptions>().BindConfiguration("MediaMtx");
-        if (configureOptions is not null)
+        services.AddOptionsMonitor<MediaMtxOptions>();
+        services.Configure<MediaMtxOptions>(options =>
         {
-            options.Configure(configureOptions);
-        }
+            if (configureOptions is not null)
+            {
+                configureOptions(options);
+            }
+        });
 
         services.TryAddSingleton<IMediaMtxService, MediaMtxService>();
-        return services.AddHostedService<MediaMtxHostedService>();
+        return services;
     }
 }

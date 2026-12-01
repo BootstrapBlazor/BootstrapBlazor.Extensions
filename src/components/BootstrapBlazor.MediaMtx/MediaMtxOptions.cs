@@ -29,8 +29,8 @@ public sealed class MediaMtxOptions
     public Dictionary<string, MediaMtxCameraOptions> Cameras { get; set; } = new();
 
     /// <summary>
-    /// <para lang="zh">获得/设置 MediaMTX 可执行文件路径，默认按当前系统和架构选择应用目录 mediamtx-tools 子目录下的工具。相对路径以应用目录为基准，文件不存在时不启动网关。</para>
-    /// <para lang="en">Gets or sets the MediaMTX executable path. By default, the tool is selected under the application directory's mediamtx-tools subdirectory according to the current OS and architecture. Relative paths are resolved against the application directory; the gateway is not started when the file does not exist.</para>
+    /// <para lang="zh">获得/设置 MediaMTX 可执行文件路径，默认按当前系统和架构选择应用目录 mediamtx-tools 子目录下的工具。相对路径以应用目录为基准；默认路径缺失时自动部署，自定义路径需自行准备。</para>
+    /// <para lang="en">Gets or sets the MediaMTX executable path. Defaults to the current platform's tool under the application's mediamtx-tools directory. Relative paths use the application directory; missing default tools are deployed automatically, while custom paths must be provisioned separately.</para>
     /// <para><version>11.0.0</version></para>
     /// </summary>
     public string MediaMtxPath { get; set; } = Path.Combine("mediamtx-tools",
