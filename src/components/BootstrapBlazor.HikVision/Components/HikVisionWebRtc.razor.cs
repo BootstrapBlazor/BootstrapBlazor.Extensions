@@ -82,7 +82,7 @@ public partial class HikVisionWebRtc : IDisposable
         var cancellationToken = _initializationCancellation.Token;
         if (Options is { } options)
         {
-            var started = await EnsureStartedAsync(cancellationToken);
+            var started = await TryEnsureStartedAsync(cancellationToken);
             if (started)
             {
                 _registeredUrl = await RegisterUrl(options, cancellationToken);
@@ -95,17 +95,14 @@ public partial class HikVisionWebRtc : IDisposable
         }
     }
 
-    private async Task<bool> EnsureStartedAsync(CancellationToken cancellationToken)
+    private async Task<bool> TryEnsureStartedAsync(CancellationToken cancellationToken)
     {
         var started = false;
         try
         {
-            started = await MediaMtxService.EnsureStartedAsync(cancellationToken);
+            await MediaMtxService.EnsureStartedAsync(cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            if (!started)
-            {
-                throw new InvalidOperationException("The MediaMTX gateway could not be started.");
-            }
+            started = true;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {

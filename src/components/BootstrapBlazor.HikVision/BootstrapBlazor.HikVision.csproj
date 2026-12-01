@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Razor">
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
     <Version>11.0.3-beta01</Version>
@@ -12,7 +12,7 @@
 
   <ItemGroup>
     <PackageReference Include="BootstrapBlazor" Version="$(BBVersion)" />
-    <ProjectReference Include="..\BootstrapBlazor.MediaMtx\BootstrapBlazor.MediaMtx.csproj" />
+    <PackageReference Include="BootstrapBlazor.MediaMtx" Version="11.0.1-beta01" />
   </ItemGroup>
 
   <ItemGroup>
@@ -26,6 +26,10 @@
   <ItemGroup>
     <Content Remove="Locales\*.json" />
     <EmbeddedResource Include="Locales\*.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BootstrapBlazor.MediaMtx\BootstrapBlazor.MediaMtx.csproj" />
   </ItemGroup>
 
 </Project>

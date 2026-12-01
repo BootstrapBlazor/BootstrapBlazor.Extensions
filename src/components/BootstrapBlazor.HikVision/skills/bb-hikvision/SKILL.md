@@ -49,7 +49,7 @@ builder.Services.AddMediaMtxService();
 - 服务启动或登记失败时记录服务端日志并显示本地化错误，不渲染 iframe，也不自动重试。重试或修改摄像头源、凭据时，需要重新创建组件实例。
 - 组件实现 `IDisposable`，销毁时通过取消令牌请求取消尚未完成的启动和登记，不再刷新已销毁组件。取消不保证撤销已提交的登记请求；移除组件不会删除已登记路径或停止已就绪的共享网关，默认服务会清理未就绪的启动。
 - 不提供 `WebRtcUrl`、`OnInitAsync` 参数。即使设置 `Options.PlayUrl`，组件仍会启动网关并登记摄像头，不能像旧版一样只传入已有播放地址。
-- 自定义 `IMediaMtxService` 必须实现 `EnsureStartedAsync` 和 `AddOrUpdateAsync`；接口默认的 `EnsureStartedAsync` 会抛出 `NotSupportedException`。
+- 自定义 `IMediaMtxService` 必须实现接口方法；`EnsureStartedAsync` 启动失败时须抛出异常，启动失败或 `AddOrUpdateAsync` 返回空地址时，组件不会显示播放器。
 
 ## 配置与播放地址
 
