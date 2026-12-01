@@ -1,8 +1,8 @@
-import { getPanelsFromOptions, getRootContent, normalizeRenderer } from "./dockview-panel.js"
+import { getOptionPanels, getRootContent, normalizeRenderer } from "./dockview-panel.js"
 
 const EDGE_POSITIONS = ['left', 'right', 'top', 'bottom']
 
-const getConfigFromContent = options => {
+const buildLayoutFromContent = options => {
     const { width, height } = { width: 800, height: 600 };
     const groups = [];
     const getGroupId = getGroupIdFunc(groups);
@@ -37,7 +37,7 @@ const pickActiveGroup = groups => {
 const mergeLayoutWithOptions = (config, options) => {
     const { layout, invisiblePanels } = config;
     // Clean invisiblePanels before merging, so sync's panelsToAdd can re-add the cleaned channels
-    const optionKeys = new Set(getPanelsFromOptions(options).map(p => p.params?.key).filter(Boolean));
+    const optionKeys = new Set(getOptionPanels(options).map(p => p.params?.key).filter(Boolean));
     const cleaned = (invisiblePanels || []).filter(p => {
         if (p.params?.showClose === false) return false;   // data-driven channel wrongly registered -> drop
         const key = p.params?.key;
@@ -235,7 +235,7 @@ const normalizeMaximizeState = grid => {
 
 
 const syncLayoutWithOptions = (layout, options, invisiblePanels = []) => {
-    const optionPanels = getPanelsFromOptions(options);
+    const optionPanels = getOptionPanels(options);
     const optionPanelByKey = new Map(optionPanels.map(p => [p.params.key, p]));
     const localIdByKey = new Map();
     Object.values(layout.panels).forEach(p => {
@@ -248,7 +248,7 @@ const syncLayoutWithOptions = (layout, options, invisiblePanels = []) => {
 
     const matchCount = [...optionPanelByKey.keys()].filter(key => localIdByKey.has(key)).length;
     if (matchCount === 0) {
-        return getConfigFromContent(options);
+        return buildLayoutFromContent(options);
     }
 
     const newLayout = JSON.parse(JSON.stringify(layout));
@@ -545,4 +545,4 @@ export const markFirstVisibleElement = group => {
     firstVisible?.classList.add(className);
 }
 
-export { EDGE_POSITIONS, getConfigFromContent, mergeLayoutWithOptions, syncLayoutWithOptions, pruneOrphanViews, normalizeMaximizeState };
+export { EDGE_POSITIONS, buildLayoutFromContent, mergeLayoutWithOptions, syncLayoutWithOptions, pruneOrphanViews, normalizeMaximizeState };

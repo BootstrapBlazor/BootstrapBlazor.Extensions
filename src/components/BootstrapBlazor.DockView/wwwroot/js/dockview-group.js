@@ -4,7 +4,7 @@ import { deleteInvisiblePanel, syncLoadTabs } from "./dockview-panel-state.js"
 import { saveConfig } from "./dockview-config.js"
 import { markFirstVisibleElement } from "./dockview-layout.js"
 import EventHandler from '../../BootstrapBlazor/modules/event-handler.js'
-import { findEdgeGroupByOrigin, getOriginBase, getFloatingId, floatGroup, dock, down, pinToEdge, closeEdgeGroup, toggleLock, setGroupMaximizeClass, onMaximizedGroupChange, resetActionStates, reRenderActionStates, isLocked, floatingMaximize, floatingExitMaximized, showUp, getUpState } from "./dockview-group-window.js"
+import { findEdgeGroupByOrigin, getOriginKey, toggleFloatingGroupId, floatGroup, dockGroup, toggleFloatingPackup, pinToEdge, closeEdgeGroup, toggleLock, setGroupMaximizeClass, onMaximizedGroupChange, resetActionStates, reRenderActionStates, isLocked, floatingMaximize, floatingExitMaximized, showUp, getUpState } from "./dockview-group-window.js"
 
 // Wrapper-created floating groups bypass core's onDidAddGroup; initialize them here.
 const initGroup = group => {
@@ -26,22 +26,22 @@ const initGroup = group => {
 
 const onAddGroup = group => initGroup(group)
 
-const addGroupWithPanel = (dockview, panel, panels, index) => {
+const addPanelFromOptions = (dockview, panel, panels, index) => {
     if (panel.groupId) {
-        addPanelWidthGroupId(dockview, panel, index)
+        addPanelToExistingGroup(dockview, panel, index)
     }
     else {
-        addPanelWidthCreatGroup(dockview, panel, panels)
+        addPanelToNewGroup(dockview, panel, panels)
     }
     deleteInvisiblePanel(dockview, panel)
 }
 
-const addPanelWidthGroupId = (dockview, panel, index) => {
+const addPanelToExistingGroup = (dockview, panel, index) => {
     let group = dockview.api.getGroup(panel.groupId)
-    // The group may have moved (floated/docked) since this panel was closed; getFloatingId toggles its grid<->floating
+    // The group may have moved (floated/docked) since this panel was closed; toggleFloatingGroupId toggles its grid<->floating
     // id. If our entry is empty/gone but the counterpart holds the panels, route there so the panel rejoins the group.
     if (!group || group.panels.length === 0) {
-        const counterpart = dockview.api.getGroup(getFloatingId(panel.groupId))
+        const counterpart = dockview.api.getGroup(toggleFloatingGroupId(panel.groupId))
         if (counterpart && counterpart.panels.length > 0) group = counterpart
     }
 
@@ -49,7 +49,7 @@ const addPanelWidthGroupId = (dockview, panel, index) => {
         const edgeGroup = findEdgeGroupByOrigin(dockview, panel.groupId)
         if (edgeGroup) {
             group = edgeGroup
-            panel.params = { ...panel.params, edgeOrigin: getOriginBase(panel.groupId) }
+            panel.params = { ...panel.params, edgeOrigin: getOriginKey(panel.groupId) }
         }
     }
 
@@ -128,7 +128,7 @@ const addPanelWidthGroupId = (dockview, panel, index) => {
     }
 }
 
-const addPanelWidthCreatGroup = (dockview, panel, panels) => {
+const addPanelToNewGroup = (dockview, panel, panels) => {
     let { position = {}, packupHeight, isPackup, isMaximized } = panel.params || {}
     let brothers = panels.filter(p => p.params.parentId == panel.params.parentId && p.id != panel.id)
     let group, direction
@@ -263,22 +263,22 @@ const addActionEvent = group => {
             refreshActionStates(group.api.accessor)
         }
         else if (ele.classList.contains('bb-dockview-control-icon-restore')) {
-            toggleFull(group, true);
+            toggleGroupMaximize(group, true);
         }
         else if (ele.classList.contains('bb-dockview-control-icon-full')) {
-            toggleFull(group, false);
+            toggleGroupMaximize(group, false);
         }
         else if (ele.classList.contains('bb-dockview-control-icon-dock')) {
-            dock(group);
+            dockGroup(group);
         }
         else if (ele.classList.contains('bb-dockview-control-icon-float')) {
             floatGroup(group, initGroup);
         }
         else if (ele.classList.contains('bb-dockview-control-icon-down')) {
-            down(group, actionContainer, true);
+            toggleFloatingPackup(group, actionContainer, true);
         }
         else if (ele.classList.contains('bb-dockview-control-icon-close') && ele.parentElement.classList.contains('dv-right-actions-container')) {
-            close(group, actionContainer, true);
+            closeGroup(group, actionContainer, true);
         }
         else if (e.target.classList.contains('dv-default-tab-content')) {
             const targetTabEle = e.target.closest('.dv-tab')
@@ -305,7 +305,7 @@ const removeActionEvent = group => {
 }
 
 
-const toggleFull = (group, maximize) => {
+const toggleGroupMaximize = (group, maximize) => {
     const dockview = group.api.accessor;
     const type = group.model.location.type;
     if (type == 'edge') return;
@@ -327,7 +327,7 @@ const toggleFull = (group, maximize) => {
 }
 
 
-const close = group => {
+const closeGroup = group => {
     if (isLocked(group)) return
     const dockview = group.api.accessor
     if (group.model.location.type == 'edge') {
@@ -339,5 +339,5 @@ const close = group => {
 }
 
 
-export { onAddGroup, addGroupWithPanel, toggleLock, disposeGroup, closeEdgeGroup, onMaximizedGroupChange, refreshActionStates, isLocked };
+export { onAddGroup, addPanelFromOptions, addPanelFromOptions as addGroupWithPanel, toggleLock, disposeGroup, closeEdgeGroup, onMaximizedGroupChange, refreshActionStates, isLocked };
 export { unpinFromEdge, observeFloatingGroupLocationChange, observeOverlayChange } from "./dockview-group-window.js";

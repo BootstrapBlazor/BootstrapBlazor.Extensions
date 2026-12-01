@@ -77,7 +77,7 @@ const normalizeRenderer = (renderer, fallback) => {
     return renderer || fallback;
 }
 
-const getPanelsFromOptions = options => {
+const getOptionPanels = options => {
     const rootContent = getRootContent(options)
     return rootContent ? getPanels(rootContent, options) : []
 }
@@ -116,4 +116,4 @@ export const movePanelContentToTemplate = (panel, titleMenu = false) => {
     }
 }
 
-export { updateCloseButton, updateTitle, getPanelsFromOptions, findContentFromPanels, normalizeRenderer };
+export { updateCloseButton, updateTitle, getOptionPanels, getOptionPanels as getPanelsFromOptions, findContentFromPanels, normalizeRenderer };

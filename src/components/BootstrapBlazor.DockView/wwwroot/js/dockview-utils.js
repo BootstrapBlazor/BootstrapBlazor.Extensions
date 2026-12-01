@@ -1,7 +1,7 @@
 import { DockviewComponent } from "./dockview-core.esm.js"
 import { DockviewPanelContent } from "./dockview-panel.js"
-import { onAddGroup, addGroupWithPanel, toggleLock, observeFloatingGroupLocationChange, observeOverlayChange, onMaximizedGroupChange, refreshActionStates } from "./dockview-group.js"
-import { getPanelsFromOptions, findContentFromPanels, updateCloseButton } from "./dockview-panel.js"
+import { onAddGroup, addPanelFromOptions, toggleLock, observeFloatingGroupLocationChange, observeOverlayChange, onMaximizedGroupChange, refreshActionStates } from "./dockview-group.js"
+import { getOptionPanels, findContentFromPanels, updateCloseButton } from "./dockview-panel.js"
 import { onAddPanel, onRemovePanel, syncLoadTabs } from "./dockview-panel-state.js"
 import { initDockviewFromConfig, saveConfig } from './dockview-config.js'
 import { markFirstVisibleElement } from './dockview-layout.js'
@@ -57,7 +57,7 @@ const guardFloatingGroupDrop = event => {
     }
 }
 
-const cerateDockview = (el, options) => {
+const createDockview = (el, options) => {
     registerEdgePeekModule()
     const theme = options.theme || "dockview-theme-light";
     const template = el.querySelector('template');
@@ -194,7 +194,7 @@ const initDockview = (dockview, options, template) => {
             dockview.reset(dockview.params.options);
         }
         else {
-            toggleComponent(dockview, dockview.params.options);
+            syncPanelsFromOptions(dockview, dockview.params.options);
         }
     }
 
@@ -269,12 +269,12 @@ const initDockview = (dockview, options, template) => {
     dockview.init(options);
 }
 
-const cleanUndefined = (obj) => Object.fromEntries(
+const stripNullish = (obj) => Object.fromEntries(
     Object.entries(obj).filter(([, v]) => v != null)
 );
 
-const toggleComponent = (dockview, options) => {
-    const optionsPanels = getPanelsFromOptions(options);
+const syncPanelsFromOptions = (dockview, options) => {
+    const optionsPanels = getOptionPanels(options);
     const panels = optionsPanels.filter(p => p.params.visible);
     const localPanels = dockview.panels;
     panels.forEach(p => {
@@ -284,13 +284,13 @@ const toggleComponent = (dockview, options) => {
             const panel = existingPanel ?
                 {
                     ...existingPanel,
-                    ...cleanUndefined(p),
-                    params: { ...existingPanel.params, ...cleanUndefined(p.params) }
+                    ...stripNullish(p),
+                    params: { ...existingPanel.params, ...stripNullish(p.params) }
                 } : p;
             const groupPanels = panels.filter(p1 => p1.params.parentId == p.params.parentId);
             let indexOfOptions = groupPanels.findIndex(p => p.params.key == panel?.params.key);
             indexOfOptions = indexOfOptions == -1 ? 0 : indexOfOptions;
-            addGroupWithPanel(dockview, panel, panels, indexOfOptions);
+            addPanelFromOptions(dockview, panel, panels, indexOfOptions);
         }
         else {
             if (pan.title !== p.title) {
@@ -331,4 +331,4 @@ const toggleGroupLock = (dockview, options) => {
 }
 
 export { markFirstVisibleElement };
-export { cerateDockview };
+export { createDockview, createDockview as cerateDockview };

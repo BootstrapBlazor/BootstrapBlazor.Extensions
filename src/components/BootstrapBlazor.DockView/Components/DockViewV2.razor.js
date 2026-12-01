@@ -1,5 +1,5 @@
 import { addLink, getTheme } from '../../BootstrapBlazor/modules/utility.js'
-import { cerateDockview } from '../js/dockview-utils.js'
+import { createDockview } from '../js/dockview-utils.js'
 import Data from '../../BootstrapBlazor/modules/data.js'
 import EventHandler from "../../BootstrapBlazor/modules/event-handler.js"
 
@@ -16,7 +16,7 @@ export async function init(id, invoke, options, styleUrl) {
             options.theme = `dockview-theme-dark`;
         }
     }
-    const dockview = cerateDockview(el, options);
+    const dockview = createDockview(el, options);
 
     const updateTheme = e => dockview.switchTheme(e.theme);
     Data.set(id, { el, dockview, updateTheme });

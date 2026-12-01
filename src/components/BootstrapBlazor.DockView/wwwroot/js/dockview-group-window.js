@@ -1,24 +1,24 @@
 import { saveConfig } from "./dockview-config.js"
 
-const getOriginBase = id => id.split('_')[0]
+const getOriginKey = id => id.split('_')[0]
 
 const findOriginGroup = group => {
-    const key = getOriginBase(group.id)
-    return group.api.accessor.groups.find(g => g.id !== group.id && getOriginBase(g.id) === key)
+    const key = getOriginKey(group.id)
+    return group.api.accessor.groups.find(g => g.id !== group.id && getOriginKey(g.id) === key)
 }
 
 const findEdgeGroupByOrigin = (dockview, groupId) => {
-    const originId = getOriginBase(groupId)
+    const originId = getOriginKey(groupId)
     return dockview.groups.find(g =>
         g.model.location.type === 'edge' &&
-        g.panels.some(p => p.params?.edgeOrigin && getOriginBase(p.params.edgeOrigin) === originId)
+        g.panels.some(p => p.params?.edgeOrigin && getOriginKey(p.params.edgeOrigin) === originId)
     )
 }
 
 const resetActionStates = (group, actionContainer) => {
     const dockview = group.api.accessor;
     // Empty group: `[].every()` is vacuously true so every show*() falls back to options defaults, wrongly showing
-    // buttons that stick once re-filled. Defer until it has panels (re-rendered on insert in addPanelWidthGroupId).
+    // buttons that stick once re-filled. Defer until it has panels (re-rendered on insert in addPanelToExistingGroup).
     if (group.panels.length === 0) return;
 
     const isEdge = group.model.location.type == 'edge'
@@ -172,7 +172,7 @@ const pinToEdge = group => {
         if (!origin) return
 
         floatingSide = getEdgeSide(group)
-        dock(group)
+        dockGroup(group)
         group = origin
         if (group.model.location.type != 'grid') return
     }
@@ -358,7 +358,7 @@ const createFloatingGroup = (group, rect, initGroup = () => {}) => {
     // Keep active content mounted while the whole group becomes a floating group.
     dockview.params.floatingTransition = true
     try {
-        floatingGroup = dockview.createGroup({ id: getFloatingId(group.id) });
+        floatingGroup = dockview.createGroup({ id: toggleFloatingGroupId(group.id) });
         observeFloatingGroupLocationChange(floatingGroup)
         const activePanel = group.activePanel
         group.panels.slice(0).forEach((panel, index) => {
@@ -476,7 +476,7 @@ const observeFloatingGroupLocationChange = group => {
         }
     })
 }
-const getFloatingId = id => {
+const toggleFloatingGroupId = id => {
     const arr = id.split('_')
     return arr.length == 1 ? id + '_floating' : arr[0]
 }
@@ -519,7 +519,7 @@ const setFloatingHeight = (overlay, group, height) => {
     overlay.setBounds({ top: rect.top - hostRect.top, height })
 }
 
-const dock = group => {
+const dockGroup = group => {
     if (isLocked(group)) return;
     const dockview = group.api.accessor
     const originGroup = findOriginGroup(group)
@@ -551,7 +551,7 @@ const dock = group => {
     saveConfig(dockview)
 }
 
-const down = (group, actionContainer) => {
+const toggleFloatingPackup = (group, actionContainer) => {
     const shell = floatingShell(group) ?? group.element.parentElement
     const overlay = floatingOverlay(group)
     const { packup } = group.getParams()
@@ -635,4 +635,4 @@ const floatingExitMaximized = group => {
 }
 
 
-export { getOriginBase, findOriginGroup, findEdgeGroupByOrigin, findEdgeGroup, getEdgeSide, pinToEdge, unpinFromEdge, closeEdgeGroup, floatGroup, createFloatingGroup, dock, down, floatingMaximize, floatingExitMaximized, observeOverlayChange, observeFloatingGroupLocationChange, getFloatingId, floatingShell, floatingOverlay, canFloat, canPin, isLocked, getMaximizeState, getFloatState, getPinState, getLockState, showLock, showPin, showUp, getUpState, showMaximize, showFloat, toggleLock, setGroupMaximizeClass, onMaximizedGroupChange, resetActionStates, reRenderActionStates, toggleIconDisabled };
+export { getOriginKey, findOriginGroup, findEdgeGroupByOrigin, findEdgeGroup, getEdgeSide, pinToEdge, unpinFromEdge, closeEdgeGroup, floatGroup, createFloatingGroup, dockGroup, toggleFloatingPackup, floatingMaximize, floatingExitMaximized, observeOverlayChange, observeFloatingGroupLocationChange, toggleFloatingGroupId, floatingShell, floatingOverlay, canFloat, canPin, isLocked, getMaximizeState, getFloatState, getPinState, getLockState, showLock, showPin, showUp, getUpState, showMaximize, showFloat, toggleLock, setGroupMaximizeClass, onMaximizedGroupChange, resetActionStates, reRenderActionStates, toggleIconDisabled };

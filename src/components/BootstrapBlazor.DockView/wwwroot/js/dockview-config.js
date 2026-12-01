@@ -1,5 +1,5 @@
-import { getPanelsFromOptions, movePanelContentToTemplate } from "./dockview-panel.js"
-import { EDGE_POSITIONS, getConfigFromContent, mergeLayoutWithOptions, normalizeMaximizeState, pruneOrphanViews } from "./dockview-layout.js"
+import { getOptionPanels, movePanelContentToTemplate } from "./dockview-panel.js"
+import { EDGE_POSITIONS, buildLayoutFromContent, mergeLayoutWithOptions, normalizeMaximizeState, pruneOrphanViews } from "./dockview-layout.js"
 
 const removeEdgeGroups = dockview => {
     EDGE_POSITIONS.forEach(position => {
@@ -68,14 +68,14 @@ const initDockviewFromConfig = (dockview, options) => {
         }
         catch (error) {
             console.error('Invalid localStorage JSON string:', error);
-            loadLayout(dockview, getConfigFromContent(options));
+            loadLayout(dockview, buildLayoutFromContent(options));
 
             dockview.params.invisiblePanels = [];
             dockview.params.floatingGroups = [];
         }
     }
     else {
-        loadLayout(dockview, getConfigFromContent(options));
+        loadLayout(dockview, buildLayoutFromContent(options));
         dockview.params.invisiblePanels = [];
         dockview.params.floatingGroups = [];
     }
@@ -176,7 +176,7 @@ const reconcileComponentLock = (dockview, options, savedLockState) => {
     if (typeof options.lock !== 'boolean'
         || typeof savedLockState !== 'boolean'
         || savedLockState === options.lock) return;
-    const explicitKeys = new Set(getPanelsFromOptions(options)
+    const explicitKeys = new Set(getOptionPanels(options)
         .filter(p => p.params.isLock != null)
         .map(p => p.params.key));
     const apply = panel => {
