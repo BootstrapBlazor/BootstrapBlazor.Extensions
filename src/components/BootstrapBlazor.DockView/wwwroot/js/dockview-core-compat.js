@@ -3,83 +3,126 @@ import { movePanelContentToTemplate } from "./dockview-panel.js"
 import { disposeGroup, closeEdgeGroup } from "./dockview-group.js"
 import { markFirstVisibleElement } from "./dockview-layout.js"
 
-DockviewComponent.prototype.on = function (eventType, callback) {
-    this['_' + eventType] = new DockviewEmitter();
-    this['_' + eventType].event(callback)
-}
+let prototypesInstalled = false
 
-const groupDispose = DockviewGroupPanel.prototype.dispose
-DockviewGroupPanel.prototype.dispose = function () {
-    disposeGroup(this)
-    groupDispose.call(this)
-}
-DockviewGroupPanel.prototype.getParams = function () {
-    return this.activePanel?.params || {}
-}
+const installPrototypeCompat = () => {
+    if (prototypesInstalled) return
+    prototypesInstalled = true
 
-DockviewGroupPanel.prototype.setParams = function (data) {
-    Object.keys(data).forEach(key => {
-        this.panels.forEach(panel => panel.params[key] = data[key])
-    })
-}
+    DockviewComponent.prototype.on = function (eventType, callback) {
+        this['_' + eventType] = new DockviewEmitter();
+        this['_' + eventType].event(callback)
+    }
 
-DockviewGroupPanel.prototype.removePropsOfParams = function (keys) {
-    return (keys instanceof Array)
-        ? keys.map(key => this.panels.forEach(panel => delete panel.params[key]))
-        : typeof keys == 'string' ? this.panels.forEach(panel => delete panel.params[keys]) : false
-}
+    const groupDispose = DockviewGroupPanel.prototype.dispose
+    DockviewGroupPanel.prototype.dispose = function () {
+        disposeGroup(this)
+        groupDispose.call(this)
+    }
+    DockviewGroupPanel.prototype.getParams = function () {
+        return this.activePanel?.params || {}
+    }
 
-// core removeGroup has no edge or floating branch; close their panels so visibility events fire.
-const removeGroup = DockviewComponent.prototype.removeGroup
-DockviewComponent.prototype.removeGroup = function (...args) {
-    const group = args[0]
-    if (this.params.reset) {
-        const panels = [...group.panels];
-        removeGroup.apply(this, args)
-        panels.forEach(panel => {
-            movePanelContentToTemplate(panel, true);
+    DockviewGroupPanel.prototype.setParams = function (data) {
+        Object.keys(data).forEach(key => {
+            this.panels.forEach(panel => panel.params[key] = data[key])
         })
-        return
     }
 
-    const type = group.api.location.type;
-    if (type == 'grid') {
-        [...group.panels].forEach(panel => {
-            panel.api.close()
-        })
-        this.setVisible(group, false)
+    DockviewGroupPanel.prototype.removePropsOfParams = function (keys) {
+        return (keys instanceof Array)
+            ? keys.map(key => this.panels.forEach(panel => delete panel.params[key]))
+            : typeof keys == 'string' ? this.panels.forEach(panel => delete panel.params[keys]) : false
     }
-    else if (type == 'edge') {
-        closeEdgeGroup(this, group)
-        return
-    }
-    else if (type == 'floating') {
-        // Close panels (like the grid path) so each fires _panelVisibleChanged; the last close re-enters empty and removes the group.
-        const panels = [...group.panels]
-        if (panels.length === 0) {
-            return removeGroup.apply(this, args)
+
+    // core removeGroup has no edge or floating branch; close their panels so visibility events fire.
+    const removeGroup = DockviewComponent.prototype.removeGroup
+    DockviewComponent.prototype.removeGroup = function (...args) {
+        const group = args[0]
+        if (this.params.reset) {
+            const panels = [...group.panels];
+            removeGroup.apply(this, args)
+            panels.forEach(panel => {
+                movePanelContentToTemplate(panel, true);
+            })
+            return
         }
-        panels.forEach(panel => panel.api.close())
+
+        const type = group.api.location.type;
+        if (type == 'grid') {
+            [...group.panels].forEach(panel => {
+                panel.api.close()
+            })
+            this.setVisible(group, false)
+        }
+        else if (type == 'edge') {
+            closeEdgeGroup(this, group)
+            return
+        }
+        else if (type == 'floating') {
+            // Close panels (like the grid path) so each fires _panelVisibleChanged; the last close re-enters empty and removes the group.
+            const panels = [...group.panels]
+            if (panels.length === 0) {
+                return removeGroup.apply(this, args)
+            }
+            panels.forEach(panel => panel.api.close())
+        }
+    }
+
+    const closePanel = DockviewGroupPanelModel.prototype.closePanel;
+
+    // Locks guard user entry points only; programmatic closes must still proceed.
+    DockviewGroupPanelModel.prototype.closePanel = function (panel, triggerVisibleChangedCallback = true, moveToTemplate = true) {
+        closePanel.call(this, panel);
+        if (triggerVisibleChangedCallback) {
+            this.accessor._panelVisibleChanged?.fire({ key: panel.params.key, status: false });
+        }
+        if (moveToTemplate) {
+            movePanelContentToTemplate(panel, true);
+        }
+    }
+
+    const setVisible = DockviewComponent.prototype.setVisible
+    DockviewComponent.prototype.setVisible = function (...args) {
+        setVisible.apply(this, args);
+        markFirstVisibleElement(args[0])
     }
 }
 
-const closePanel = DockviewGroupPanelModel.prototype.closePanel;
-
-// Locks guard user entry points only; programmatic closes must still proceed.
-DockviewGroupPanelModel.prototype.closePanel = function (panel, triggerVisibleChangedCallback = true, moveToTemplate = true) {
-    closePanel.call(this, panel);
-    if (triggerVisibleChangedCallback) {
-        this.accessor._panelVisibleChanged?.fire({ key: panel.params.key, status: false });
-    }
-    if (moveToTemplate) {
-        movePanelContentToTemplate(panel, true);
-    }
+const guardMaximizeExit = dockview => {
+    const gridview = dockview.gridview;
+    if (!gridview) return;
+    const proto = Object.getPrototypeOf(gridview);
+    if (proto.__bbMaximizeExitGuard) return;
+    proto.__bbMaximizeExitGuard = true;
+    const original = proto.exitMaximizedView;
+    proto.exitMaximizedView = function () {
+        const dv = this._maximizedNode?.leaf?.view?.api?.accessor;
+        if (!dv) return original.call(this);
+        const prev = dv.params.maximizing;
+        dv.params.maximizing = true;
+        try { return original.call(this); }
+        finally { dv.params.maximizing = prev; }
+    };
 }
 
-const setVisible = DockviewComponent.prototype.setVisible
-DockviewComponent.prototype.setVisible = function (...args) {
-    setVisible.apply(this, args);
-    markFirstVisibleElement(args[0])
+const guardCollapsedSaveProportions = dockview => {
+    const splitview = dockview.gridview?.root?.splitview;
+    if (!splitview) return;
+    const proto = Object.getPrototypeOf(splitview);
+    if (proto.__bbCollapseGuard) return;
+    proto.__bbCollapseGuard = true;
+    const original = proto.saveProportions;
+    proto.saveProportions = function () {
+        if (this.size === 0 && this._proportions) return;
+        original.call(this);
+    };
+}
+
+export const installCoreCompat = dockview => {
+    installPrototypeCompat()
+    guardCollapsedSaveProportions(dockview)
+    guardMaximizeExit(dockview)
 }
 
 // Lock sashes that no longer separate two visible views.
@@ -151,4 +194,4 @@ function getBranch(branchNode, groupEle) {
     }
 }
 
-export { syncHiddenSash }
+export { syncHiddenSash };

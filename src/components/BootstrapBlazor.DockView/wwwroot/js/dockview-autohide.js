@@ -498,4 +498,6 @@ const BBAutoHideModule = defineModule({
     }
 })
 
-registerModules([BBAutoHideModule])
+export const registerEdgePeekModule = () => {
+    registerModules([BBAutoHideModule])
+}

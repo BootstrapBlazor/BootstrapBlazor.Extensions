@@ -5,8 +5,8 @@ import { getPanelsFromOptions, findContentFromPanels, updateCloseButton } from "
 import { onAddPanel, onRemovePanel, syncLoadTabs } from "./dockview-panel-state.js"
 import { initDockviewFromConfig, saveConfig } from './dockview-config.js'
 import { markFirstVisibleElement } from './dockview-layout.js'
-import { syncHiddenSash } from './dockview-core-compat.js'
-import './dockview-autohide.js'
+import { installCoreCompat, syncHiddenSash } from './dockview-core-compat.js'
+import { registerEdgePeekModule } from './dockview-autohide.js'
 
 const viewportSize = () => ({
     width: document.documentElement.clientWidth || window.innerWidth || 0,
@@ -58,6 +58,7 @@ const guardFloatingGroupDrop = event => {
 }
 
 const cerateDockview = (el, options) => {
+    registerEdgePeekModule()
     const theme = options.theme || "dockview-theme-light";
     const template = el.querySelector('template');
 
@@ -83,8 +84,7 @@ const cerateDockview = (el, options) => {
         floatingGroupDragHandle: 'tabbar',
         createComponent: option => new DockviewPanelContent(option)
     });
-    guardCollapsedSaveProportions(dockview);
-    guardMaximizeExit(dockview);
+    installCoreCompat(dockview);
     initDockview(dockview, options, template);
     promoteNestedPopupRoot(el, dockview);
     return dockview;
@@ -106,36 +106,6 @@ const promoteNestedPopupRoot = (el, dockview) => {
     popup.updateRoot(topShell)
 
     popup.addDisposables({ dispose: () => popup._element?.remove() })
-}
-
-const guardMaximizeExit = dockview => {
-    const gridview = dockview.gridview;
-    if (!gridview) return;
-    const proto = Object.getPrototypeOf(gridview);
-    if (proto.__bbMaximizeExitGuard) return;
-    proto.__bbMaximizeExitGuard = true;
-    const original = proto.exitMaximizedView;
-    proto.exitMaximizedView = function () {
-        const dv = this._maximizedNode?.leaf?.view?.api?.accessor;
-        if (!dv) return original.call(this);
-        const prev = dv.params.maximizing;
-        dv.params.maximizing = true;
-        try { return original.call(this); }
-        finally { dv.params.maximizing = prev; }
-    };
-}
-
-const guardCollapsedSaveProportions = dockview => {
-    const splitview = dockview.gridview?.root?.splitview;
-    if (!splitview) return;
-    const proto = Object.getPrototypeOf(splitview);
-    if (proto.__bbCollapseGuard) return;
-    proto.__bbCollapseGuard = true;
-    const original = proto.saveProportions;
-    proto.saveProportions = function () {
-        if (this.size === 0 && this._proportions) return;
-        original.call(this);
-    };
 }
 
 const postLayoutInit = dockview => {
