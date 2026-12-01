@@ -8,8 +8,8 @@ using System.Runtime.InteropServices;
 namespace BootstrapBlazor.Components;
 
 /// <summary>
-/// <para lang="zh">从服务器配置的 MediaMtx 节读取的 MediaMTX 网关选项。</para>
-/// <para lang="en">MediaMTX gateway options bound from the server's MediaMtx configuration section.</para>
+/// <para lang="zh">从服务器配置的 MediaMtxOptions 节读取的 MediaMTX 网关选项。</para>
+/// <para lang="en">MediaMTX gateway options bound from the server's MediaMtxOptions configuration section.</para>
 /// <para><version>11.0.0</version></para>
 /// </summary>
 public sealed class MediaMtxOptions
@@ -22,8 +22,8 @@ public sealed class MediaMtxOptions
     public int ApiPort { get; set; } = 9997;
 
     /// <summary>
-    /// <para lang="zh">获得/设置网关启动时自动登记的摄像头，键为播放路径，值中的 Path 被忽略。密码应通过 User Secrets 或环境变量等安全配置源提供。</para>
-    /// <para lang="en">Gets or sets the cameras registered automatically when the gateway starts. Keys are playback paths, and the Path value of each entry is ignored. Supply passwords through a secure configuration source such as User Secrets or environment variables.</para>
+    /// <para lang="zh">获得/设置网关启动时配置的摄像头，键为播放路径，值中的 Path 和 PlayUrl 被忽略。密码应通过安全配置源提供；环境变量可能被子进程继承。</para>
+    /// <para lang="en">Gets or sets the cameras configured when the gateway starts. Keys are playback paths; Path and PlayUrl in each value are ignored. Supply passwords through a secure configuration source; environment variables may be inherited by child processes.</para>
     /// <para><version>11.0.0</version></para>
     /// </summary>
     public Dictionary<string, MediaMtxCameraOptions> Cameras { get; set; } = new();

@@ -12,7 +12,7 @@ using System.Text.Json;
 namespace BootstrapBlazor.Components;
 
 sealed partial class MediaMtxService(IOptions<MediaMtxOptions> options, ILogger<MediaMtxService> logger,
-    IMediaMtxProcessLauncher launcher) : IMediaMtxService, IDisposable, IAsyncDisposable
+    IMediaMtxProcessLauncher launcher) : IMediaMtxService, IAsyncDisposable
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly HashSet<string?> _registeredPaths = new(StringComparer.Ordinal);
@@ -24,13 +24,14 @@ sealed partial class MediaMtxService(IOptions<MediaMtxOptions> options, ILogger<
     private string? _apiPassword;
     private int _disposeState;
 
-    public async Task SetGatewayStateAsync(string? apiPassword)
+    public async Task<bool> SetGatewayStateAsync(string? apiPassword)
     {
         await _gate.WaitAsync().ConfigureAwait(false);
         try
         {
             _apiPassword = apiPassword;
             _registeredPaths.Clear();
+            return true;
         }
         finally
         {
@@ -38,7 +39,7 @@ sealed partial class MediaMtxService(IOptions<MediaMtxOptions> options, ILogger<
         }
     }
 
-    public async Task<string> AddOrUpdateAsync(MediaMtxCameraOptions camera, CancellationToken cancellationToken = default)
+    public async Task<string?> AddOrUpdateAsync(MediaMtxCameraOptions camera, CancellationToken cancellationToken = default)
     {
         var path = camera.Path;
         if (string.IsNullOrEmpty(path))
@@ -67,13 +68,14 @@ sealed partial class MediaMtxService(IOptions<MediaMtxOptions> options, ILogger<
         }
     }
 
-    public async Task RemoveAsync(string path, CancellationToken cancellationToken = default)
+    public async Task<bool> RemoveAsync(string path, CancellationToken cancellationToken = default)
     {
         await _gate.WaitAsync(cancellationToken);
         try
         {
             await SendAsync(HttpMethod.Delete, $"config/paths/delete/{path}", null, cancellationToken);
             _registeredPaths.Remove(path);
+            return true;
         }
         finally
         {
@@ -166,8 +168,6 @@ sealed partial class MediaMtxService(IOptions<MediaMtxOptions> options, ILogger<
         var credentials = $"{Uri.EscapeDataString(camera.UserName)}:{Uri.EscapeDataString(camera.Password ?? string.Empty)}@";
         return url.Insert(authorityStart, credentials);
     }
-
-    public void Dispose() => DisposeAsync().AsTask().GetAwaiter().GetResult();
 
     public async ValueTask DisposeAsync()
     {

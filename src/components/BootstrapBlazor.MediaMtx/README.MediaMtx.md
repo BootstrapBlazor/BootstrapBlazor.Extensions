@@ -13,7 +13,7 @@ builder.Services.AddMediaMtxService();
 
 ```json
 {
-  "MediaMtx": {
+  "MediaMtxOptions": {
     "WebRtcPort": 8889,
     "WebRtcIcePort": 8189,
     "ApiPort": 9997,
@@ -32,13 +32,13 @@ builder.Services.AddMediaMtxService();
 ```
 
 `Cameras` 是可选的静态摄像头字典，网关启动时自动登记，无需调用 `AddOrUpdateAsync`。
-键即播放路径，值包含不含凭据的 `RtspUrl` 和可选的 `UserName`、`Password`、`PlayUrl`，值中的 `Path` 会被忽略；路径和 URL 规则与动态登记相同。不兼容旧的 `Url` 配置键。
-密码应通过 User Secrets 或环境变量等安全配置源提供，不要提交到 `appsettings.json`。
+键即播放路径，值使用不含用户信息的 `RtspUrl` 和可选的 `UserName`、`Password`；值中的 `Path` 和 `PlayUrl` 在生成静态网关配置时被忽略。不兼容旧的 `Url` 配置键。
+密码应通过 User Secrets 等安全配置源提供，不要提交到 `appsettings.json`。
 User Secrets 的 `secrets.json` 使用与 `appsettings.json` 相同的层次结构，按路径合并：
 
 ```json
 {
-  "MediaMtx": {
+  "MediaMtxOptions": {
     "Cameras": {
       "hikvision": {
         "Password": "<password>"
@@ -48,13 +48,14 @@ User Secrets 的 `secrets.json` 使用与 `appsettings.json` 相同的层次结�
 }
 ```
 
-对应的环境变量名为 `MediaMtx__Cameras__hikvision__Password`。ASP.NET Core 默认只在 Development 环境加载 User Secrets。
-网关通过子进程环境传递包含凭据的源地址，不会将其写入生成的临时配置文件或日志。
+对应的环境变量名为 `MediaMtxOptions__Cameras__hikvision__Password`。ASP.NET Core 默认只在 Development 环境加载 User Secrets。
+**注意**：该环境变量可能被 CLI 和 MediaMTX 子进程继承；使用环境变量时需评估子进程及宿主的访问权限。
+网关通过子进程环境传递包含凭据的源地址，不会将其写入生成的临时配置文件；不要把凭据放在 URL 查询字符串或日志中。
 静态摄像头同样按需使用 RTSP/TCP 拉流；修改摄像头配置后需重启应用。
 不再支持原来的全局 `Url`、`UserName`、`Password`。
-`AddMediaMtxService` 注册默认进程启动器和主服务，从 `MediaMtx` 配置节绑定选项，也可通过 `configureOptions` 回调覆盖选项。
+`AddMediaMtxService` 注册默认进程启动器和主服务，从 `MediaMtxOptions` 配置节绑定选项，也可通过 `configureOptions` 回调覆盖选项。默认服务使用 `IOptions<MediaMtxOptions>`，配置变更后需重启应用。
 `BootstrapBlazor.MediaMtx` 核心包负责网关进程生命周期和摄像头管理；原生工具由独立的 `BootstrapBlazor.MediaMtx.Cli` 部署，所有平台统一调用 `AddMediaMtxService`。
-默认启动器支持 Windows x64、Linux x64/ARM64/ARMv7 和 macOS x64/ARM64。不支持的操作系统或系统架构会记录警告，并向 Init 调用方报告启动失败。
+默认启动器支持 Windows x64、Linux x64/ARM64/ARMv7 和 macOS x64/ARM64。不支持的操作系统或系统架构会记录警告，并向 `EnsureStartedAsync` 调用方报告启动失败。
 自行实现 `IMediaMtxProcessLauncher` 时，在调用 `AddMediaMtxService` 前注册该接口，默认启动器不会覆盖已有注册；启动器使用宿主提供的 `ProcessStartInfo` 启动并返回进程，宿主负责就绪探测和清理。
 HTTP 和 Control API 使用不同 TCP 端口，ICE 使用 UDP。
 Control API 仅监听回环地址，使用每个宿主实例生成的内部随机密码，不提供浏览器调用入口。
@@ -91,7 +92,7 @@ builder.Services.AddMediaMtxService();
 `EnsureStartedAsync()` 串行处理启动请求：本宿主的网关仍在运行时直接复用；未运行时尝试启动；
 默认应用目录中没有可执行文件时，将 CLI 安装到 `mediamtx-tools\cli`，随后在应用目录执行 CLI，
 部署 `mediamtx-tools\<RID>` 后再启动并等待 Control API 就绪。不会全局安装工具或修改工具清单。
-安装部署合计最多等待 5 分钟，网关就绪最多等待 10 秒；支持取消，失败向调用方抛出异常，后续调用可重试。
+安装部署合计最多等待 5 分钟，网关就绪最多等待 10 秒；`EnsureStartedAsync` 就绪时完成，取消或失败时抛出异常，后续调用可重试。自定义实现也应在启动失败时抛出异常。
 运行时安装要求服务器提供 .NET SDK、可写的应用目录，并能访问 NuGet 包源及 GitHub（或已有有效缓存）。
 生产或离线部署仍建议提前准备原生工具，已存在工具时不会安装 CLI 或下载。
 自定义 `MediaMtxPath` 缺失时不会自动覆盖或复制到该路径，需自行部署。
@@ -101,7 +102,7 @@ builder.Services.AddMediaMtxService();
 
 MediaMTX 的配置由服务生成，不支持用户提供的 MediaMTX JSON 配置文件。
 服务关闭 RTSP、RTMP、HLS、SRT、MoQ 等监听器，并配置本机 Control API 和 WebRTC。
-端口和摄像头通过 `MediaMtx` 选项设置；服务将配置写入临时 YAML 文件供子进程启动，
+端口和摄像头通过 `MediaMtxOptions` 选项设置；服务将配置写入临时 YAML 文件供子进程启动，
 摄像头源地址和内部 API 密码仅通过子进程环境传递。正常停止时会清理临时文件，
 强制终止进程时可能无法清理。
 服务将子进程日志限制到标准输出并丢弃，不转发可能含源凭据的输出。
@@ -141,10 +142,16 @@ MediaMTX 的配置由服务生成，不支持用户提供的 MediaMTX JSON 配�
     {
         busy = true;
         error = null;
+        playerUrl = null;
         try
         {
             await MediaMtx.EnsureStartedAsync();
             playerUrl = await MediaMtx.AddOrUpdateAsync(camera);
+            if (string.IsNullOrEmpty(playerUrl))
+            {
+                playerUrl = null;
+                error = "登记或更新失败，请检查摄像头配置和网关是否可用。";
+            }
         }
         catch (ArgumentException)
         {
@@ -162,6 +169,10 @@ MediaMTX 的配置由服务生成，不支持用户提供的 MediaMTX JSON 配�
         {
             error = "登记操作已取消或超时。";
         }
+        catch (Exception)
+        {
+            error = "启动或登记失败，请检查服务端配置和网关状态。";
+        }
         finally
         {
             camera.Password = null;
@@ -174,18 +185,20 @@ MediaMTX 的配置由服务生成，不支持用户提供的 MediaMTX JSON 配�
 此手动管理示例使用原生 iframe；使用 HikVision 时只需传入 `Options`，不要重复调用登记方法。
 `IMediaMtxService.AddOrUpdateAsync(camera)` 按 `Path` 登记新路径或更新已有路径的源和凭据。默认服务对未记录的路径优先新增，对已成功登记或更新的路径优先更新；若网关报告路径已存在或不存在，则改用相应的操作。删除成功或网关状态变更后会清除相应记录。更新已有路径可能中断现有播放。
 另一个摄像头使用 `parking` 等不同 Path 即可同时播放。
-Path 必须以小写字母开头，仅包含小写字母、数字和连字符，最长 63 个字符，不允许保留名称 `all`。
-RTSP/RTSPS URL 必须包含显式端口和流路径，不允许内嵌凭据、查询字符串或片段。
-用户名、密码传原始值，服务端负责 URL 编码；提供密码时必须提供用户名。
+建议调用方限制 Path 以小写字母开头，仅包含小写字母、数字和连字符，最长 63 个字符，排除名称 `all`。默认服务仅检查动态登记的 Path 非空，不执行这些格式校验。
+默认服务要求 RTSP/RTSPS URL 为包含主机名且不含用户信息的绝对地址；建议显式提供端口和流路径，不要在查询字符串中放置凭据。调用方需自行限制 RTSP 目标。
+用户名、密码传原始值，服务端负责 URL 编码；未提供用户名时密码会被忽略。
 示例在每次登记操作结束后清空密码，再次登记时需要重新输入。
 
 `AddOrUpdateAsync` 优先返回摄像头的 `PlayUrl`；未设置时默认返回 `http://127.0.0.1:<WebRtcPort>/<Path>/`。
-如果 nginx 已将公开地址反向代理到本机 WebRTC HTTP 端口，可在 `MediaMtx` 配置节设置
+如果 nginx 已将公开地址反向代理到本机 WebRTC HTTP 端口，可在 `MediaMtxOptions` 配置节设置
 `"WebRtcPublicUrl": "https://example.com/mediamtx/"`，返回的地址将以该基址开头。
 支持带路径前缀的绝对 HTTP/HTTPS 地址，不允许包含凭据、查询字符串或片段；未设置时使用回环地址。
 服务同时允许该地址的来源访问 WebRTC 信令。单路 `PlayUrl` 不改变允许的来源或 ICE 配置，应与 `WebRtcPublicUrl` 对应的反向代理配置一致。代理需要正确转发播放页面、WHEP 请求及会话地址；
 路径前缀场景还需正确处理上游 `Location` 响应头。
 `RemoveAsync(path)` 显式删除路径并影响所有观看者；关闭播放器不会自动删除路径。
+默认实现删除成功返回 `true`，失败（包括路径不存在）抛出异常；自定义实现可能返回 `false`。
+默认 `AddOrUpdateAsync` 成功返回播放地址，失败抛出异常；自定义实现可能返回 `null`，调用方应检查结果。
 多个观看者共享一路源，未观看时按 MediaMTX 的按需设置停止拉流。
 所有管理调用支持 `CancellationToken`；HTTP 错误保留状态码，但不暴露可能含源凭据的响应正文。
 请求取消或超时时，网关可能已经完成变更，调用方应核实状态，不要盲目重复登记。
@@ -237,18 +250,18 @@ CLI 支持无参数部署、`--rid` 和 `--force`，准备固定版本 MediaMTX 
 例如 Windows x64 工具位于 `mediamtx-tools\win-x64\mediamtx.exe`，许可证位于 `mediamtx-tools\win-x64\LICENSE.MediaMTX`；Linux ARMv7 工具位于 `mediamtx-tools\linux-arm\mediamtx`。默认启动路径按运行时操作系统及系统架构选择。
 也可以自行从 [MediaMTX Releases](https://github.com/bluenviron/mediamtx/releases) 下载并配置路径，调用 `AddMediaMtxService` 即可使用默认启动器。压缩包中的 `mediamtx.yml` 不会被使用。
 
-`MediaMtx:MediaMtxPath` 默认为 `mediamtx-tools\<平台-架构>\<可执行文件>`，相对应用目录。
+`MediaMtxOptions:MediaMtxPath` 默认为 `mediamtx-tools\<平台-架构>\<可执行文件>`，相对应用目录。
 自行部署到其他位置时需配置可执行文件路径，Windows 包含 `.exe` 扩展名，例如 `C:\tools\mediamtx\mediamtx.exe`；
 Linux 和 macOS 没有扩展名，例如 `/opt/mediamtx/mediamtx`。相对路径以应用目录为基准。
-默认路径找不到工具时尝试自动部署；自定义路径缺失或安装失败时向 Init 调用方报告异常。
+默认路径找不到工具时尝试自动部署；自定义路径缺失或安装失败时向 `EnsureStartedAsync` 调用方报告异常。
 在 Linux/macOS 上执行 CLI 时会自动设置工具执行权限；从 Windows 跨平台发布后，需要在目标机器设置执行权限，例如 Linux x64 使用 `chmod a+x mediamtx-tools/linux-x64/mediamtx`。
 启动时在 10 秒内重试已认证的 Control API 请求，不依赖子进程日志。只有子进程仍在运行且 Control API 返回 HTTP 200，网关才标记为就绪。
 就绪日志包含 PID、工具路径、WebRTC 基址和 ICE 地址，不包含摄像头源或凭据。
-进程启动、就绪探测失败或超时时向 Init 调用方报告异常，并清理本次启动的进程和临时配置文件；失败后可重新调用。服务容器释放单例服务时回收自有进程和临时配置文件，清理失败记录错误日志。
+进程启动、就绪探测失败或超时时向 `EnsureStartedAsync` 调用方报告异常，并清理本次启动的进程和临时配置文件；失败后可重新调用。默认服务仅支持异步释放；宿主需异步释放服务容器以回收自有进程和临时配置文件，清理失败记录错误日志。
 默认启动器使用 .NET `Process` 启动进程，主包负责管理和停止；宿主被强制终止时不保证自动回收 MediaMTX。
 重复调用启动入口会复用本宿主的运行中进程，不会重新安装或重启。
 服务不终止或接管其他宿主及手动启动的实例，因为其 Control API 凭据不属于当前宿主；若占用配置端口会报告错误，不中断已有播放。
 启动前检查 WebRTC HTTP、Control API 的 TCP 端口和 ICE 的 UDP 端口是否可绑定。
-地址仍不可用或被其他进程占用时记录错误日志，并向 Init 调用方报告失败；应检查端口配置及占用情况，处理后重试。
+地址仍不可用或被其他进程占用时记录错误日志，并向 `EnsureStartedAsync` 调用方报告失败；应检查端口配置及占用情况，处理后重试。
 端口检查与进程启动之间仍可能发生竞争，此时同样记录错误日志并给出处理提示。
 网关配置修改后需要重启应用。程序不在后台持续重启崩溃的 MediaMTX；再次调用 `EnsureStartedAsync` 会尝试重新启动，动态摄像头需重新登记。
