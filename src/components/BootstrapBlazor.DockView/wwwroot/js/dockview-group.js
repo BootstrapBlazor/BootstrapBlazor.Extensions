@@ -4,7 +4,7 @@ import { deleteInvisiblePanel, syncLoadTabs } from "./dockview-panel-state.js"
 import { saveConfig } from "./dockview-config.js"
 import { markFirstVisibleElement } from "./dockview-layout.js"
 import EventHandler from '../../BootstrapBlazor/modules/event-handler.js'
-import { findEdgeGroupByOrigin, getOriginKey, toggleFloatingGroupId, floatGroup, dockGroup, toggleFloatingPackup, pinToEdge, closeEdgeGroup, toggleLock, setGroupMaximizeClass, onMaximizedGroupChange, resetActionStates, reRenderActionStates, isLocked, floatingMaximize, floatingExitMaximized, showUp, getUpState } from "./dockview-group-window.js"
+import { findEdgeGroupByOrigin, getOriginKey, toggleFloatingGroupId, floatGroup, dockGroup, toggleFloatingPackup, pinToEdge, closeEdgeGroup, applyGroupLock, setGroupMaximizeClass, onMaximizedGroupChange, resetActionStates, reRenderActionStates, isLocked, floatingMaximize, floatingExitMaximized, isFloatingGroup, isFloatingPackup } from "./dockview-group-window.js"
 
 // Wrapper-created floating groups bypass core's onDidAddGroup; initialize them here.
 const initGroup = group => {
@@ -197,7 +197,7 @@ const createGroupActions = group => {
     });
     setTimeout(() => {
         resetActionStates(group, actionContainer);
-        if (showUp(group) && getUpState(group)) {
+        if (isFloatingGroup(group) && isFloatingPackup(group)) {
             group.panels.forEach(panel => panel.view.content.element.classList.add('bb-overflowHidden'))
         }
     }, 0)
@@ -205,7 +205,6 @@ const createGroupActions = group => {
 }
 
 const disposeGroup = group => removeActionEvent(group)
-
 
 const refreshActionStates = dockview => {
     if (!dockview?.params || dockview._isDisposed) return
@@ -219,7 +218,6 @@ const refreshActionStates = dockview => {
         dockview.element?.dispatchEvent(new Event('bb-dockview-actions-refreshed'))
     })
 }
-
 
 const addActionEvent = group => {
     const actionContainer = group.header.element.querySelector('.dv-right-actions-container');
@@ -253,12 +251,12 @@ const addActionEvent = group => {
     EventHandler.on(actionContainer, 'click', '.bb-dockview-control-icon', e => {
         const ele = e.delegateTarget;
         if (ele.classList.contains('bb-dockview-control-icon-lock')) {
-            toggleLock(group, actionContainer, false);
+            applyGroupLock(group, actionContainer, false);
             group.api.accessor._lockChanged?.fire({ keys: group.panels.map(panel => panel.params.key), isLock: false });
             refreshActionStates(group.api.accessor)
         }
         else if (ele.classList.contains('bb-dockview-control-icon-unlock')) {
-            toggleLock(group, actionContainer, true);
+            applyGroupLock(group, actionContainer, true);
             group.api.accessor._lockChanged?.fire({ keys: group.panels.map(panel => panel.params.key), isLock: true });
             refreshActionStates(group.api.accessor)
         }
@@ -297,13 +295,11 @@ const addActionEvent = group => {
     });
 }
 
-
 const removeActionEvent = group => {
     const actionContainer = group.header.element.querySelector('.dv-right-actions-container');
 
     EventHandler.off(actionContainer, 'click', '.bb-dockview-control-icon');
 }
-
 
 const toggleGroupMaximize = (group, maximize) => {
     const dockview = group.api.accessor;
@@ -326,7 +322,6 @@ const toggleGroupMaximize = (group, maximize) => {
     refreshActionStates(dockview)
 }
 
-
 const closeGroup = group => {
     if (isLocked(group)) return
     const dockview = group.api.accessor
@@ -338,6 +333,5 @@ const closeGroup = group => {
     group.api.close()
 }
 
-
-export { onAddGroup, addPanelFromOptions, addPanelFromOptions as addGroupWithPanel, toggleLock, disposeGroup, closeEdgeGroup, onMaximizedGroupChange, refreshActionStates, isLocked };
+export { onAddGroup, addPanelFromOptions, addPanelFromOptions as addGroupWithPanel, applyGroupLock, applyGroupLock as toggleLock, disposeGroup, closeEdgeGroup, onMaximizedGroupChange, refreshActionStates, isLocked };
 export { unpinFromEdge, observeFloatingGroupLocationChange, observeOverlayChange } from "./dockview-group-window.js";

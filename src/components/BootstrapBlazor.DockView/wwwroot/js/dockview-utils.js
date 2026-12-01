@@ -1,6 +1,6 @@
 import { DockviewComponent } from "./dockview-core.esm.js"
 import { DockviewPanelContent } from "./dockview-panel.js"
-import { onAddGroup, addPanelFromOptions, toggleLock, observeFloatingGroupLocationChange, observeOverlayChange, onMaximizedGroupChange, refreshActionStates } from "./dockview-group.js"
+import { onAddGroup, addPanelFromOptions, applyGroupLock, observeFloatingGroupLocationChange, observeOverlayChange, onMaximizedGroupChange, refreshActionStates } from "./dockview-group.js"
 import { getOptionPanels, findContentFromPanels, updateCloseButton } from "./dockview-panel.js"
 import { onAddPanel, onRemovePanel, syncLoadTabs } from "./dockview-panel-state.js"
 import { initDockviewFromConfig, saveConfig } from './dockview-config.js'
@@ -184,7 +184,7 @@ const initDockview = (dockview, options, template) => {
         dockview.params.options = { ...options, renderer: options.renderer || 'onlyWhenVisible' };
 
         if (oldOptions.lock !== options.lock) {
-            toggleGroupLock(dockview, options);
+            applyGlobalGroupLock(dockview, options);
         }
         if (oldOptions.theme !== options.theme) {
             dockview.switchTheme(options.theme);
@@ -322,9 +322,9 @@ const syncPanelsFromOptions = (dockview, options) => {
     refreshActionStates(dockview)
 }
 
-const toggleGroupLock = (dockview, options) => {
+const applyGlobalGroupLock = (dockview, options) => {
     dockview.groups.forEach(group => {
-        toggleLock(group, group.header.rightActionsContainer, options.lock)
+        applyGroupLock(group, group.header.rightActionsContainer, options.lock)
     })
 
     refreshActionStates(dockview)
