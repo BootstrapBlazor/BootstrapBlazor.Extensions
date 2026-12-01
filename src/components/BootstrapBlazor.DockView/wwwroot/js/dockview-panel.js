@@ -1,6 +1,5 @@
 import { saveConfig } from "./dockview-config.js";
 import { getIcon } from "./dockview-icon.js"
-import { setDrawerTitle } from "./dockview-group.js"
 
 const onAddPanel = panel => {
     updateCloseButton(panel);
@@ -11,65 +10,62 @@ const onAddPanel = panel => {
 const observePanelActiveChange = panel => {
     panel.api.onDidVisibilityChange(({ isVisible }) => {
         const dockview = panel.accessor;
-        if (dockview._isDisposed || dockview.params.maximizing) return;
-        const renderer = dockview.params.options.renderer;
-        if (renderer === 'onlyWhenVisible' && dockview.params.inited) {
-            if (isVisible) {
-                const visiblePanels = dockview.groups.map(g => g.activePanel)
-                dockview._loadTabs?.fire(visiblePanels.filter(p => Boolean(p)).map(p => p.params.key));
-            }
-            else {
-                movePanelContentToTemplate(panel, false)
-            }
-        }
+        if (dockview._isDisposed || dockview.params.maximizing || dockview.params.floatingTransition || !dockview.params.inited) return;
 
-        if (isVisible && panel.group.getParams().floatType == 'drawer') {
-            setDrawerTitle(panel.group)
+        // Move inactive onlyWhenVisible content back to the template.
+        if (!isVisible && panel.api.renderer === 'onlyWhenVisible') {
+            movePanelContentToTemplate(panel, false)
         }
-        const handler = setTimeout(function () {
-            clearTimeout(handler)
-            if (dockview._isDisposed) return;
-            moveAlwaysRenderPanel(panel)
-        }, 0)
     })
 }
 
-const moveAlwaysRenderPanel = panel => {
-    if (panel.group.model.location.type === 'floating' && panel.renderer == 'always') {
-        if (panel === panel.group.activePanel) {
-            const contentContainerEle = panel.group.element.querySelector('.dv-content-container');
-            const contentEle = panel.view.content.element;
-            contentEle.parentEle = contentEle.parentElement
-            contentContainerEle.appendChild(contentEle);
-        }
-        else {
-            panel.view.content.element.parentEle?.appendChild(panel.view.content.element);
-            panel.view.content.element.parentEle && delete panel.view.content.element.parentEle;
-        }
-    }
+// Publish each group's active tab, hidden groups included, so C# renders onlyWhenVisible content.
+const syncLoadTabs = dockview => {
+    if (dockview._isDisposed || !dockview.params || dockview.params.maximizing || dockview.params.floatingTransition || !dockview.params.inited) return;
+    if (dockview.params.options.renderer !== 'onlyWhenVisible') return;
+
+    const keys = dockview.groups
+        .map(g => g.activePanel)
+        .filter(p => p && p.params.key && p.api.renderer === 'onlyWhenVisible')
+        .map(p => p.params.key);
+
+    dockview._loadTabs?.fire(keys);
 }
 
 const onRemovePanel = event => {
     const dockview = event.accessor
+
+    if (dockview.params.reset) {
+        movePanelContentToTemplate(event, true)
+    }
     // Data-driven channels (showClose=false) must not enter invisiblePanels, else suppressed by the visible filter
     const isDataChannel = event.params?.showClose === false;
+
+    const isEdgeGroup = event.group.api.location.type === 'edge';
+    const params = { ...event.params };
+    if (isEdgeGroup) {
+        delete params.currentPosition;
+    }
+    else {
+        const geoEle = event.group.api.location.type === 'floating'
+            ? (event.group.element.closest('.dv-resize-container') ?? event.group.element.parentElement)
+            : event.group.element.parentElement;
+        params.currentPosition = {
+            width: geoEle.offsetWidth,
+            height: geoEle.offsetHeight,
+
+            top: geoEle.offsetTop,
+            left: geoEle.offsetLeft
+        };
+    }
+    params.index = event.group.delPanelIndex;
     let invisiblePanel = {
         id: event.id,
         title: event.title,
         component: event.view.contentComponent,
         renderer: event.renderer,
         groupId: event.group.id,
-        params: {
-            ...event.params,
-            currentPosition: {
-                width: event.group.element.parentElement.offsetWidth,
-                height: event.group.element.parentElement.offsetHeight,
-                // offsetTop/Left, not style.top/left which can be 'auto' -> parseFloat NaN -> lost position.
-                top: event.group.element.parentElement.offsetTop,
-                left: event.group.element.parentElement.offsetLeft
-            },
-            index: event.group.delPanelIndex
-        }
+        params
     }
     if (!isDataChannel) {
         saveInvisiblePanel(dockview, invisiblePanel)
@@ -89,6 +85,7 @@ const updateCloseButton = panel => {
     const showClose = panel.params.showClose ?? panel.accessor.params.options.showClose;
     const tabEle = panel.view.tab.element
     if (showClose) {
+        tabEle.classList.remove('dv-tab-on')
         const closeButton = panel.view.tab._content.nextElementSibling;
         if (closeButton) {
             const closeIcon = getIcon('close', false);
@@ -120,6 +117,13 @@ const updateTitle = panel => {
 }
 
 export const getRootContent = options => options.content.find(c => c.layoutName === options.layoutName) || options.content[0]
+
+const normalizeRenderer = (renderer, fallback) => {
+    if (fallback === 'onlyWhenVisible' && renderer === 'always') return 'onlyWhenVisible';
+
+    return renderer || fallback;
+}
+
 const getPanelsFromOptions = options => {
     const rootContent = getRootContent(options)
     return rootContent ? getPanels(rootContent, options) : []
@@ -131,7 +135,7 @@ const getPanels = (contentItem, options, parent = {}, panels = []) => {
             id: contentItem.id,
             groupId: contentItem.groupId,
             title: contentItem.title,
-            // renderer: contentItem.renderer || options.renderer,
+            renderer: normalizeRenderer(contentItem.renderer, options.renderer),
             tabComponent: contentItem.componentName,
             contentComponent: contentItem.componentName,
             params: { ...contentItem, parentType: parent.type, parentId: parent.id }
@@ -148,7 +152,7 @@ const findContentFromPanels = (panels, content) => {
 }
 
 const saveInvisiblePanel = (dockview, invisiblePanel) => {
-    const { invisiblePanels, options } = dockview.params;
+    const { invisiblePanels } = dockview.params;
     if (!invisiblePanels) return
     invisiblePanels.push(invisiblePanel)
     const timer = setTimeout(() => {
@@ -158,7 +162,7 @@ const saveInvisiblePanel = (dockview, invisiblePanel) => {
 }
 
 const deleteInvisiblePanel = (dockview, invisiblePanel) => {
-    const { invisiblePanels, options } = dockview.params;
+    const { invisiblePanels } = dockview.params;
 
     dockview.params.invisiblePanels = invisiblePanels.filter(p => p.params.key !== invisiblePanel.params.key)
     saveConfig(dockview)
@@ -176,4 +180,4 @@ export const movePanelContentToTemplate = (panel, titleMenu = false) => {
     }
 }
 
-export { onAddPanel, observePanelActiveChange, moveAlwaysRenderPanel, onRemovePanel, getPanelsFromOptions, findContentFromPanels, deleteInvisiblePanel };
+export { onAddPanel, observePanelActiveChange, onRemovePanel, getPanelsFromOptions, findContentFromPanels, deleteInvisiblePanel, normalizeRenderer, syncLoadTabs, updateCloseButton };

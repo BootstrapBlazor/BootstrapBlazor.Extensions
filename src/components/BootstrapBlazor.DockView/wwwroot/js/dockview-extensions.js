@@ -1,23 +1,11 @@
-import { DockviewComponent, DockviewGroupPanel, DockviewGroupPanelModel, getGridLocation, getRelativeLocation, DockviewEmitter } from "./dockview-core.esm.js"
-import { saveConfig } from "./dockview-config.js"
+import { DockviewComponent, DockviewGroupPanel, DockviewGroupPanelModel, DockviewEmitter } from "./dockview-core.esm.js"
 import { movePanelContentToTemplate } from "./dockview-panel.js"
-import { disposeGroup, removeDrawerBtn } from "./dockview-group.js"
+import { disposeGroup, closeEdgeGroup } from "./dockview-group.js"
 import { markFirstVisibleElement } from "./dockview-utils.js"
 
 DockviewComponent.prototype.on = function (eventType, callback) {
     this['_' + eventType] = new DockviewEmitter();
     this['_' + eventType].event(callback)
-}
-
-const dispose = DockviewComponent.prototype.dispose;
-DockviewComponent.prototype.dispose = function () {
-    this.params.observer?.disconnect();
-    this.groups.forEach(group => {
-        if (group.mutationObserver) {
-            group.mutationObserver.disconnect();
-        }
-    })
-    dispose.call(this);
 }
 
 const groupDispose = DockviewGroupPanel.prototype.dispose
@@ -41,6 +29,7 @@ DockviewGroupPanel.prototype.removePropsOfParams = function (keys) {
         : typeof keys == 'string' ? this.panels.forEach(panel => delete panel.params[keys]) : false
 }
 
+// core removeGroup has no edge or floating branch; close their panels so visibility events fire.
 const removeGroup = DockviewComponent.prototype.removeGroup
 DockviewComponent.prototype.removeGroup = function (...args) {
     const group = args[0]
@@ -60,8 +49,11 @@ DockviewComponent.prototype.removeGroup = function (...args) {
         })
         this.setVisible(group, false)
     }
+    else if (type == 'edge') {
+        closeEdgeGroup(this, group)
+        return
+    }
     else if (type == 'floating') {
-        removeDrawerBtn(group)
         // Close panels (like the grid path) so each fires _panelVisibleChanged; the last close re-enters empty and removes the group.
         const panels = [...group.panels]
         if (panels.length === 0) {
@@ -72,49 +64,75 @@ DockviewComponent.prototype.removeGroup = function (...args) {
 }
 
 const closePanel = DockviewGroupPanelModel.prototype.closePanel;
+
+// Locks guard user entry points only; programmatic closes must still proceed.
 DockviewGroupPanelModel.prototype.closePanel = function (panel, triggerVisibleChangedCallback = true, moveToTemplate = true) {
-    if (!panel.group?.locked) {
-        closePanel.call(this, panel);
-        if (triggerVisibleChangedCallback) {
-            this.accessor._panelVisibleChanged?.fire({ key: panel.params.key, status: false });
-        }
-        // locked groups keep panels intact — guard moveToTemplate too
-        if (moveToTemplate) {
-            movePanelContentToTemplate(panel, true);
-        }
+    closePanel.call(this, panel);
+    if (triggerVisibleChangedCallback) {
+        this.accessor._panelVisibleChanged?.fire({ key: panel.params.key, status: false });
+    }
+    if (moveToTemplate) {
+        movePanelContentToTemplate(panel, true);
     }
 }
 
 const setVisible = DockviewComponent.prototype.setVisible
 DockviewComponent.prototype.setVisible = function (...args) {
     setVisible.apply(this, args);
-    const branch = getBranchByGroup(args[0])
-    const { orientation, splitview: { sashes } } = branch
-
-    if (args[1] === true) {
-        args[0].element.parentElement.style.zIndex = 'initial'
-        sashes?.forEach(sash => {
-            if (sash.container.style.zIndex == '-1') {
-                sash.container.style.zIndex = '99'
-            }
-        });
-    }
-    else if (args[1] === false) {
-        args[0].element.parentElement.style.zIndex = '-1'
-        const sizeStr = branch.size - 2 + 'px'
-        sashes?.forEach(sash => {
-            const { left, top } = sash.container.style
-            if (
-                (left == '0px' && top == '0px')
-                || (orientation == 'HORIZONTAL' && left == sizeStr)
-                || (orientation == 'VERTICAL' && top == sizeStr)
-            ) {
-                sash.container.style.zIndex = '-1'
-            }
-        });
-    }
     markFirstVisibleElement(args[0])
 }
+
+// Lock sashes that no longer separate two visible views.
+const syncHiddenSash = dockview => {
+    const splitviews = []
+    const seen = new Set()
+    dockview.groups.forEach(group => {
+        const branch = getBranchByGroup(group)
+        const sv = branch?.splitview
+        if (!sv || seen.has(sv)) return
+        seen.add(sv)
+        splitviews.push({
+            sv,
+            horizontal: branch.orientation === 'HORIZONTAL',
+            fallbackViewContainer: group.element.parentElement?.parentElement
+        })
+    })
+
+    splitviews.forEach(({ sv, horizontal, fallbackViewContainer }) => {
+        const splitviewRoot = sv.sashes?.[0]?.container?.parentElement?.parentElement
+
+        const viewContainer = splitviewRoot?.querySelector(':scope > .dv-view-container')
+            ?? fallbackViewContainer
+        if (!viewContainer) return
+        const views = [...viewContainer.children].filter(el => el.classList.contains('dv-view'))
+
+        const hasHidden = views.some(el => !el.classList.contains('visible'))
+
+        const coord = el => parseFloat(horizontal ? el.style.left : el.style.top)
+        const size = el => parseFloat(horizontal ? el.style.width : el.style.height)
+        const visibles = views
+            .filter(el => el.classList.contains('visible'))
+            .map(el => ({ left: coord(el), size: size(el) }))
+            .filter(v => Number.isFinite(v.left) && Number.isFinite(v.size))
+
+        sv.sashes?.forEach(sash => {
+            const el = sash.container
+            if (!hasHidden) {
+                el.classList.remove('bb-sash-locked')
+                return
+            }
+            const raw = parseFloat(horizontal ? el.style.left : el.style.top)
+
+            if (!Number.isFinite(raw)) return
+            const boundary = raw + 2
+            const leftOk = visibles.some(v => Math.abs(v.left + v.size - boundary) <= 3)
+            const rightOk = visibles.some(v => Math.abs(v.left - boundary) <= 3)
+
+            el.classList.toggle('bb-sash-locked', !(leftOk && rightOk))
+        })
+    })
+}
+
 function getBranchByGroup(group) {
     const groupEle = group.element
     const root = group.api.accessor.gridview.root
@@ -132,3 +150,5 @@ function getBranch(branchNode, groupEle) {
         }
     }
 }
+
+export { syncHiddenSash }

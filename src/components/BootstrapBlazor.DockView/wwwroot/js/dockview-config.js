@@ -1,4 +1,19 @@
-import { getPanelsFromOptions, getRootContent } from "./dockview-panel.js"
+import { getPanelsFromOptions, getRootContent, movePanelContentToTemplate, normalizeRenderer } from "./dockview-panel.js"
+
+const EDGE_POSITIONS = ['left', 'right', 'top', 'bottom']
+const removeEdgeGroups = dockview => {
+    EDGE_POSITIONS.forEach(position => {
+        const group = dockview.getEdgeGroupPanel?.(position)
+        if (!group) return
+        const panels = [...group.panels]
+        dockview.removeEdgeGroup(position)
+        panels.forEach(panel => movePanelContentToTemplate(panel, true))
+    })
+}
+const loadLayout = (dockview, layout) => {
+    removeEdgeGroups(dockview)
+    dockview.fromJSON(layout)
+}
 
 const initDockviewFromConfig = (dockview, options) => {
     const { layoutConfig, enableLocalStorage } = options;
@@ -46,17 +61,21 @@ const initDockviewFromConfig = (dockview, options) => {
             const { layout, invisiblePanels } = config;
             normalizeMaximizeState(layout?.grid);
             pruneOrphanViews(layout);
-            dockview.fromJSON(layout);
+            loadLayout(dockview, layout);
             dockview.params.invisiblePanels = invisiblePanels || [];
             dockview.params.floatingGroups = layout.floatingGroups || []
+            reconcileComponentLock(dockview, options, config.lockState)
         }
         catch (error) {
             console.error('Invalid localStorage JSON string:', error);
-            dockview.fromJSON(getConfigFromContent(options));
+            loadLayout(dockview, getConfigFromContent(options));
+
+            dockview.params.invisiblePanels = [];
+            dockview.params.floatingGroups = [];
         }
     }
     else {
-        dockview.fromJSON(getConfigFromContent(options));
+        loadLayout(dockview, getConfigFromContent(options));
         dockview.params.invisiblePanels = [];
         dockview.params.floatingGroups = [];
     }
@@ -74,15 +93,15 @@ const syncLayoutToContainer = dockview => {
     dockview.layout(width, height, true);
 }
 
-
 const getConfigFromContent = options => {
     const { width, height } = { width: 800, height: 600 };
-    const getGroupId = getGroupIdFunc()
+    const groups = [];
+    const getGroupId = getGroupIdFunc(groups);
     options = filterEmptyContent(options)
     const rootContent = getRootContent(options)
     if (!rootContent) {
         return {
-            activeGroup: '1',
+            activeGroup: '',
             grid: { width, height, orientation: 'HORIZONTAL', root: { type: 'branch', size: 0, data: [] } },
             panels: {}
         }
@@ -91,11 +110,19 @@ const getConfigFromContent = options => {
     const panels = {}, rootType = rootContent.type
     const orientation = rootType === 'column' ? 'VERTICAL' : 'HORIZONTAL';
     const root = getTree(rootContent, { width, height, orientation }, rootParent, panels, getGroupId, options)
+
+    const gridRoot = root.type === 'branch' ? root : { type: 'branch', size: root.size, data: [root] }
     return {
-        activeGroup: '1',
-        grid: { width, height, orientation, root },
+        activeGroup: pickActiveGroup(groups),
+        grid: { width, height, orientation, root: gridRoot },
         panels
     }
+}
+
+const pickActiveGroup = groups => {
+    const second = groups[1];
+    if (second?.visible) return second.id;
+    return groups.find(g => g.visible)?.id ?? '';
 }
 
 const mergeLayoutWithOptions = (config, options) => {
@@ -118,10 +145,14 @@ const mergeLayoutWithOptions = (config, options) => {
     config.layout = syncLayoutWithOptions(layout, options, cleaned);
 }
 
-const getGroupIdFunc = () => {
+const getGroupIdFunc = groups => {
     let currentId = 0;
-    return () => `${currentId++}`;
-}
+    return visible => {
+        const id = `${currentId++}`;
+        groups.push({ id, visible });
+        return id;
+    };
+};
 
 const filterEmptyContent = function (data) {
     if (!data || typeof data !== 'object') return data;
@@ -170,15 +201,13 @@ const getSize = (size, rate) => {
     return rate ? size * (rate / 100) : false
 }
 
-const getActualSize = (width, height, widthRate, heightRate, defaultSize) => (width ?? height) === null
-    ? defaultSize
-    : width ? width * widthRate / 100 : height * heightRate / 100;
-
 const getGroupNode = (contentItem, size, boxSize, parent, panels, getGroupId, options) => {
+    const visible = contentItem.content.some(item => item.visible !== false);
     const views = contentItem.content.map(item => {
         panels[item.id] = {
             id: item.id,
             title: item.title,
+            renderer: normalizeRenderer(item.renderer, options.renderer),
             tabComponent: item.componentName,
             contentComponent: item.componentName,
             params: { ...item, parentId: parent.id }
@@ -191,7 +220,7 @@ const getGroupNode = (contentItem, size, boxSize, parent, panels, getGroupId, op
         size: getSize(boxSize, contentItem.width || contentItem.height) || size,
         visible: contentItem.content.length > 0 || contentItem.content.some(item => item.visible !== false),
         data: {
-            id: getGroupId(),
+            id: getGroupId(visible),
             activeView: contentItem.content[0]?.id || '',
             hideHeader: contentItem.content.length === 1 && contentItem.content[0].showHeader === false,
             views: views
@@ -206,7 +235,7 @@ const getLeafNode = (contentItem, size, boxSize, parent, panels, getGroupId, opt
         visible: true,
         size: getSize(boxSize, contentItem.width || contentItem.height) || size,
         data: {
-            id: getGroupId(),
+            id: getGroupId(visible),
             activeView: contentItem.id,
             hideHeader: contentItem.showHeader === false,
             views: [contentItem.id]
@@ -215,6 +244,7 @@ const getLeafNode = (contentItem, size, boxSize, parent, panels, getGroupId, opt
     panels[contentItem.id] = {
         id: contentItem.id,
         title: contentItem.title,
+        renderer: normalizeRenderer(contentItem.renderer, options.renderer),
         tabComponent: contentItem.componentName,
         contentComponent: contentItem.componentName,
         params: { ...contentItem, parentId: parent.id }
@@ -255,6 +285,23 @@ const pruneOrphanViews = layout => {
     walk(layout.grid?.root, null);
     if (Array.isArray(layout.floatingGroups)) {
         layout.floatingGroups = layout.floatingGroups.filter(fg => !pruneViews(fg.data));
+    }
+
+    if (layout.edgeGroups) {
+        Object.keys(layout.edgeGroups).forEach(position => {
+            const entry = layout.edgeGroups[position];
+            if (!entry?.group) {
+                delete layout.edgeGroups[position];
+                return;
+            }
+            pruneViews(entry.group);
+            if (!entry.group.views?.length) {
+                delete layout.edgeGroups[position];
+            }
+        });
+        if (Object.keys(layout.edgeGroups).length === 0) {
+            delete layout.edgeGroups;
+        }
     }
 };
 
@@ -300,6 +347,17 @@ const saveConfig = dockview => {
     }
     // Maximize is transient; don't persist it.
     normalizeMaximizeState(gridJson.grid);
+
+    if (gridJson.edgeGroups) {
+        Object.keys(gridJson.edgeGroups).forEach(position => {
+            if (!gridJson.edgeGroups[position]?.group?.views?.length) {
+                delete gridJson.edgeGroups[position];
+            }
+        });
+        if (Object.keys(gridJson.edgeGroups).length === 0) {
+            delete gridJson.edgeGroups;
+        }
+    }
     if (dockview.floatingGroups && dockview.floatingGroups.length > 0) {
         gridJson.floatingGroups.forEach((fg, index) => {
             const group = dockview.floatingGroups[index].group
@@ -310,7 +368,7 @@ const saveConfig = dockview => {
                 })
             }
             else {
-                fg.position.width = group.params.currentPosition.width || 500
+                fg.position.width = group.getParams().currentPosition?.width || 500
             }
             if (fg.position.height > 0) {
                 group.panels.forEach(panel => {
@@ -319,13 +377,15 @@ const saveConfig = dockview => {
                 })
             }
             else {
-                fg.position.height = group.params.currentPosition.height || 350
+                fg.position.height = group.getParams().currentPosition?.height || 350
             }
         })
     }
     const json = JSON.stringify({
         layout: gridJson,
-        invisiblePanels: dockview.params.invisiblePanels
+        invisiblePanels: dockview.params.invisiblePanels,
+
+        lockState: dockview.params.options.lock
     });
 
     if (dockview.params.options.enableLocalStorage) {
@@ -341,6 +401,24 @@ export const getInvisiblePanels = localStorageKey => {
     const storedStr = localStorage.getItem(localStorageKey);
     return storedStr ? JSON.parse(storedStr)?.invisiblePanels ?? [] : [];
 }
+
+const reconcileComponentLock = (dockview, options, savedLockState) => {
+    if (typeof options.lock !== 'boolean'
+        || typeof savedLockState !== 'boolean'
+        || savedLockState === options.lock) return;
+    const explicitKeys = new Set(getPanelsFromOptions(options)
+        .filter(p => p.params.isLock != null)
+        .map(p => p.params.key));
+    const apply = panel => {
+        if (!explicitKeys.has(panel.params.key)) panel.params.isLock = options.lock;
+    };
+    dockview.panels.forEach(apply);
+    dockview.params.invisiblePanels?.forEach(apply);
+    dockview.groups.forEach(group => {
+        const explicitLocked = group.panels.some(p => p.params.isLock === true);
+        group.locked = options.lock || explicitLocked ? 'no-drop-target' : false;
+    });
+};
 
 /**
  * @param {Object} layout
@@ -377,6 +455,7 @@ const syncLayoutWithOptions = (layout, options, invisiblePanels = []) => {
             title: optionPanel.title ?? localPanel.title,
             tabComponent: optionPanel.tabComponent ?? localPanel.tabComponent,
             contentComponent: optionPanel.contentComponent ?? localPanel.contentComponent,
+            renderer: optionPanel.renderer ?? localPanel.renderer,
             params: {
                 ...localPanel.params,
                 ...optionPanel.params,
@@ -419,11 +498,12 @@ const _removePanelIdsFromLayout = (layout, idsToDelete) => {
 
     const pruneNode = (node, parent) => {
         if (node.type === 'leaf') {
+            const before = node.data.views.length;
             node.data.views = node.data.views.filter(id => !idsToDelete.has(id));
             if (idsToDelete.has(node.data.activeView)) {
                 node.data.activeView = node.data.views[0] ?? '';
             }
-            if (node.data.views.length === 0 && parent) {
+            if (before > 0 && node.data.views.length === 0 && parent) {
                 parent.data = parent.data.filter(n => n !== node);
             }
         } else if (node.type === 'branch') {
@@ -434,6 +514,20 @@ const _removePanelIdsFromLayout = (layout, idsToDelete) => {
         }
     };
     pruneNode(layout.grid.root, null);
+
+    if (layout.edgeGroups) {
+        Object.keys(layout.edgeGroups).forEach(position => {
+            const group = layout.edgeGroups[position]?.group;
+            if (!group?.views) return;
+            group.views = group.views.filter(id => !idsToDelete.has(id));
+            if (idsToDelete.has(group.activeView)) {
+                group.activeView = group.views[0] ?? '';
+            }
+            if (group.views.length === 0) {
+                delete layout.edgeGroups[position];
+            }
+        });
+    }
 
     if (layout.floatingGroups?.length) {
         layout.floatingGroups.forEach(fg => {
@@ -478,6 +572,15 @@ const _insertPanelIntoLayout = (layout, optionPanel, optionPanels, localIdByKey)
                         return;
                     }
                 }
+            }
+
+            for (const position of EDGE_POSITIONS) {
+                const edge = layout.edgeGroups?.[position]?.group;
+                if (!edge?.views?.includes(siblingLocalId)) continue;
+                edge.views.push(optionPanel.id);
+                const origin = layout.panels[siblingLocalId]?.params?.edgeOrigin;
+                if (origin) layout.panels[optionPanel.id].params.edgeOrigin = origin;
+                return;
             }
         }
     }
@@ -527,10 +630,7 @@ const _insertIntoLeafWithSibling = (node, siblingId, newPanelId) => {
     return false;
 }
 
-
-
 const _createIndependentLeaf = (layout, optionPanel, optionPanels, localIdByKey) => {
-    const optionIndex = optionPanels.findIndex(p => p.params.key === optionPanel.params.key);
     const parentId = optionPanel.params.parentId;
     const siblingsInOptions = optionPanels.filter(p =>
         p.params.parentId === parentId &&
@@ -590,17 +690,6 @@ const _insertLeafNextToSibling = (node, siblingId, newPanelId) => {
 const _findFirstBranch = node => {
     if (node.type === 'branch') return node;
     if (node.type === 'leaf') return null;
-    return null;
-}
-
-const _findFirstLeaf = node => {
-    if (node.type === 'leaf') return node;
-    if (node.type === 'branch') {
-        for (const child of node.data) {
-            const found = _findFirstLeaf(child);
-            if (found) return found;
-        }
-    }
     return null;
 }
 

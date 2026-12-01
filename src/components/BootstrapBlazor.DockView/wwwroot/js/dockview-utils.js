@@ -1,29 +1,109 @@
 import { DockviewComponent } from "./dockview-core.esm.js"
 import { DockviewPanelContent } from "./dockview-content.js"
-import { onAddGroup, addGroupWithPanel, toggleLock, observeFloatingGroupLocationChange, observeOverlayChange, createDrawerHandle, onMaximizedGroupChange } from "./dockview-group.js"
-import { onAddPanel, onRemovePanel, getPanelsFromOptions, findContentFromPanels } from "./dockview-panel.js"
+import { onAddGroup, addGroupWithPanel, toggleLock, observeFloatingGroupLocationChange, observeOverlayChange, onMaximizedGroupChange, refreshActionStates } from "./dockview-group.js"
+import { onAddPanel, onRemovePanel, getPanelsFromOptions, findContentFromPanels, syncLoadTabs, updateCloseButton } from "./dockview-panel.js"
 import { initDockviewFromConfig, saveConfig } from './dockview-config.js'
-import './dockview-extensions.js'
+import { syncHiddenSash } from './dockview-extensions.js'
+import './dockview-autohide.js'
+
+const viewportSize = () => ({
+    width: document.documentElement.clientWidth || window.innerWidth || 0,
+    height: document.documentElement.clientHeight || window.innerHeight || 0
+})
+// Allow floating windows outside the local dockview, but keep them inside the browser viewport.
+const keepFloatingInsideViewport = ({ group, proposed }) => {
+    const shell = group.element?.closest('.dv-resize-container')
+    const host = shell?.parentElement
+    if (!host || !(proposed.width > 0) || !(proposed.height > 0)) return undefined
+    const view = viewportSize()
+    if (!(view.width > 0) || !(view.height > 0)) return undefined
+
+    const rect = host.getBoundingClientRect()
+    const minLeft = -rect.left
+    const minTop = -rect.top
+    const maxLeft = Math.max(minLeft, view.width - proposed.width - rect.left)
+    const maxTop = Math.max(minTop, view.height - proposed.height - rect.top)
+    const left = Math.min(Math.max(proposed.left, minLeft), maxLeft)
+    const top = Math.min(Math.max(proposed.top, minTop), maxTop)
+    if (left === proposed.left && top === proposed.top) return undefined
+    return { left, top }
+}
+
+// Floating windows stay single-group; reject drops that would create a second group.
+const guardFloatingGroupDrop = event => {
+    if (event.group?.api?.location?.type !== 'floating') return
+    const data = event.getData()
+    if (!data) return
+
+    const isTabGroupDrag = data.panelId == null && data.tabGroupId != null
+    const isGroupDrag = data.panelId == null && !isTabGroupDrag
+    const isSelfGroupDrag = isGroupDrag && data.viewId === event.group.api.accessor?.id && data.groupId === event.group.id
+    if (isSelfGroupDrag) return
+
+    if ((isGroupDrag || isTabGroupDrag) && event.kind === 'tab') {
+        event.preventDefault()
+        return
+    }
+    if (isGroupDrag && !event.edge && !event.edgeGroup) {
+        event.preventDefault()
+        return
+    }
+
+    const wouldSplit = event.kind === 'content' && event.position !== 'center' && !event.edge && !event.edgeGroup
+    if (wouldSplit) {
+        event.preventDefault()
+    }
+}
 
 const cerateDockview = (el, options) => {
     const theme = options.theme || "dockview-theme-light";
     const template = el.querySelector('template');
+
+    // C# omits the default renderer value; normalize it for the wrapper's exact checks.
     options.renderer ??= 'onlyWhenVisible';
     const dockview = new DockviewComponent(el, {
         parentElement: el,
+        defaultRenderer: options.renderer,
         theme: {
             name: "bb-dockview",
             className: theme,
             dndOverlayMounting: 'absolute',
             dndPanelOverlay: 'group'
         },
-        disableTabsOverflowList: true,
+
+        floatingGroupBounds: {
+            minimumWidthWithinViewport: -10000,
+            minimumHeightWithinViewport: -10000
+        },
+
+        transformFloatingGroupDrag: keepFloatingInsideViewport,
+
+        floatingGroupDragHandle: 'tabbar',
         createComponent: option => new DockviewPanelContent(option)
     });
     guardCollapsedSaveProportions(dockview);
     guardMaximizeExit(dockview);
     initDockview(dockview, options, template);
+    promoteNestedPopupRoot(el, dockview);
     return dockview;
+}
+
+const promoteNestedPopupRoot = (el, dockview) => {
+    const parentHost = el.parentElement?.closest('.bb-dockview')
+    if (!parentHost) return
+
+    let topHost = parentHost
+    for (let parent = parentHost.parentElement?.closest('.bb-dockview'); parent; parent = parent.parentElement?.closest('.bb-dockview')) {
+        topHost = parent
+    }
+
+    const topShell = topHost.querySelector(':scope > .dv-shell') ?? topHost.querySelector('.dv-shell')
+    const popup = dockview.popupService
+    if (!topShell || !popup) return
+
+    popup.updateRoot(topShell)
+
+    popup.addDisposables({ dispose: () => popup._element?.remove() })
 }
 
 const guardMaximizeExit = dockview => {
@@ -56,44 +136,33 @@ const guardCollapsedSaveProportions = dockview => {
     };
 }
 
-const removeDrawerButtons = dockview => {
-    dockview.element?.querySelectorAll(':scope > .bb-dockview-aside').forEach(el => el.remove());
-}
-
-const postLayoutInit = (dockview, options) => {
+const postLayoutInit = dockview => {
     if (dockview._isDisposed) {
         return
     }
-    const { floatingGroups } = dockview.params
+
     dockview.floatingGroups.forEach(fg => {
-        const saved = floatingGroups.find(g => g.data.id == fg.group.id);
-        if (saved?.position) {
-            const { top, right, bottom, left } = saved.position;
-
-            fg.group.element.parentElement.style.inset = [top, right, bottom, left]
-                .map(item => typeof item == 'number' ? (item + 'px') : 'auto').join(' ')
-        }
-
         observeOverlayChange(fg.overlay, fg.group)
-        const { floatType, direction } = fg.group.getParams();
-        if (floatType == 'drawer') {
-            createDrawerHandle(fg.group, direction == 'right')
-        }
         observeFloatingGroupLocationChange(fg.group)
     })
 
-    dockview.groups.forEach(group => {
-        observeGroup(group)
-    })
+    dockview.groups.forEach(group => markFirstVisibleElement(group))
 
-    if (!dockview.params.drawerHandlerBound) {
-        dockview.params.drawerHandlerBound = true;
-        dockview.element.querySelector('&>.dv-dockview>.dv-branch-node')?.addEventListener('click', function (e) {
-            this.parentElement.querySelectorAll('&>.dv-resize-container-drawer, &>.dv-render-overlay-float-drawer')?.forEach(item => {
-                item.classList.remove('active')
-            })
-            this.closest('.bb-dockview').querySelectorAll('&>.bb-dockview-aside>.bb-dockview-aside-button')?.forEach(item => {
-                item.classList.remove('active')
+    syncHiddenSash(dockview)
+
+    if (!dockview.params.layoutEventsInited) {
+        dockview.params.layoutEventsInited = true
+        dockview.onDidLayoutFromJSON(() => {
+            dockview.groups.forEach(group => markFirstVisibleElement(group))
+        })
+        let pendingSashSync = false
+
+        dockview.onDidLayoutChange(() => {
+            if (pendingSashSync) return
+            pendingSashSync = true
+            requestAnimationFrame(() => {
+                pendingSashSync = false
+                if (!dockview._isDisposed) syncHiddenSash(dockview)
             })
         })
     }
@@ -116,23 +185,22 @@ const postLayoutInit = (dockview, options) => {
             }
         })
 
-        if (options.renderer === 'onlyWhenVisible') {
-            const visiblePanels = dockview.groups.filter(g => g.isVisible).map(g => g.activePanel)
-            dockview._loadTabs?.fire(visiblePanels.filter(p => p && p.params.key).map(p => p.params.key));
-        }
+        syncLoadTabs(dockview)
         dockview._initialized?.fire();
     })
 }
 
 const initDockview = (dockview, options, template) => {
-    dockview.params = { panels: [], options, template, observer: null, layoutSeq: 0 };
+    dockview.params = { options, template };
     dockview.init = function (options) {
         initDockviewFromConfig(this, options);
-        postLayoutInit(this, options);
+        postLayoutInit(this);
     }
 
     dockview.switchTheme = theme => {
-        const themeName = `dockview-theme-${theme}`;
+        if (!theme) return;
+
+        const themeName = theme.startsWith('dockview-theme-') ? theme : `dockview-theme-${theme}`;
         if (dockview.options.theme.className !== themeName) {
             dockview.options.theme.className = themeName;
             dockview.updateTheme();
@@ -147,24 +215,28 @@ const initDockview = (dockview, options, template) => {
             toggleGroupLock(dockview, options);
         }
         if (oldOptions.theme !== options.theme) {
-            dockview.updateTheme();
+            dockview.switchTheme(options.theme);
         }
 
         if (options.layoutConfig) {
             dockview.reset(dockview.params.options);
         }
         else {
-            toggleComponent(dockview, options);
+            toggleComponent(dockview, dockview.params.options);
         }
     }
 
     dockview.reset = options => {
+        const previousOptions = dockview.params.options;
+        dockview.params.options = { ...options, renderer: options.renderer || 'onlyWhenVisible' };
+
+        if (previousOptions?.theme !== dockview.params.options.theme) {
+            dockview.switchTheme(dockview.params.options.theme);
+        }
         dockview.params.inited = false;
         dockview.params.reset = true;
-        dockview.params.layoutSeq++;
-        removeDrawerButtons(dockview);
         try {
-            dockview.init(options);
+            dockview.init(dockview.params.options);
         }
         finally {
             dockview.params.reset = false;
@@ -172,8 +244,7 @@ const initDockview = (dockview, options, template) => {
     }
 
     dockview.switchLayout = options => {
-        dockview.params.options = { ...options, renderer: options.renderer || 'onlyWhenVisible' };
-        dockview.reset(dockview.params.options);
+        dockview.reset(options);
     }
 
     dockview.onDidRemovePanel(onRemovePanel);
@@ -181,6 +252,8 @@ const initDockview = (dockview, options, template) => {
     dockview.onDidAddPanel(onAddPanel);
 
     dockview.onDidAddGroup(onAddGroup);
+
+    dockview.onDidMutateLayout(() => refreshActionStates(dockview));
 
     dockview.onDidMaximizedGroupChange(onMaximizedGroupChange);
 
@@ -196,14 +269,10 @@ const initDockview = (dockview, options, template) => {
         }
     })
 
-    dockview.onDidLayoutFromJSON(() => {
-        dockview.groups.forEach(group => {
-            markFirstVisibleElement(group);
-        })
-    })
+    dockview.onWillShowOverlay(guardFloatingGroupDrop)
 
     dockview.gridview.onDidChange(event => {
-        dockview._groupSizeChanged.fire()
+        dockview._groupSizeChanged?.fire()
         saveConfig(dockview)
     })
 
@@ -221,81 +290,11 @@ const initDockview = (dockview, options, template) => {
         }, 0)
     })
 
-    dockview._rootDropTarget.onDrop(() => {
+    dockview._rootDropTargetService?.onDrop(() => {
         saveConfig(dockview)
     })
 
     dockview.init(options);
-}
-
-export const observeGroup = (group) => {
-    const dockview = group.api.accessor
-    if (dockview.params.observer === null) {
-        dockview.params.observer = new ResizeObserver(observerList => requestAnimationFrame(() => resizeObserverHandle(observerList, dockview)));
-    }
-    dockview.params.observer.observe(group.header.element)
-    dockview.params.observer.observe(group.header.tabs._tabsList)
-}
-
-const resizeObserverHandle = (observerList, dockview) => {
-    observerList.forEach(({ target }) => {
-        setWidth(target, dockview)
-    })
-}
-const setWidth = (target, dockview) => {
-    let header, tabsContainer
-    if (target.classList.contains('dv-tabs-container')) {
-        header = target.parentElement.parentElement
-        tabsContainer = target
-    }
-    else {
-        header = target
-        tabsContainer = header.querySelector('.dv-tabs-container')
-    }
-    if (header.offsetWidth == 0) return
-    let voidWidth = header.querySelector('.dv-void-container').offsetWidth
-    let dropdown = header.querySelector('.dv-right-actions-container>.dropdown')
-    if (!dropdown) return
-    let dropMenu = dropdown.querySelector('.dropdown-menu')
-    const group = dockview.params.inited ? dockview.groups.find(g => g.element === header.parentElement) : null
-    const shrinking = group && group._lastHeaderWidth !== undefined && header.offsetWidth < group._lastHeaderWidth
-    if (group) group._lastHeaderWidth = header.offsetWidth
-
-    if (voidWidth === 0) {
-        if (tabsContainer.children.length <= 1) return
-        if (shrinking) {
-            const activeTab = tabsContainer.querySelector('.dv-tab.dv-active-tab')
-            if (activeTab && activeTab.offsetLeft + activeTab.offsetWidth > tabsContainer.offsetWidth) {
-                group.panels[0]?.api.setActive()
-            }
-        }
-        const tabs = tabsContainer.querySelectorAll('.dv-tab')
-        for (let i = tabs.length - 1; i >= 0; i--) {
-            const lastTab = tabs[i]
-            if (lastTab.offsetLeft + lastTab.offsetWidth > tabsContainer.offsetWidth) {
-                const aEle = document.createElement('a')
-                const liEle = document.createElement('li')
-                aEle.className = 'dropdown-item'
-                liEle.tabWidth = lastTab.offsetWidth;
-                aEle.append(lastTab)
-                liEle.append(aEle)
-                dropMenu.insertAdjacentElement("afterbegin", liEle)
-            }
-        }
-    }
-    else {
-        const firstLi = dropMenu.children[0]
-        if (firstLi) {
-            const firstTab = firstLi.querySelector('.dv-tab')
-            if (voidWidth > firstLi.tabWidth || tabsContainer.children.length == 0) {
-                firstTab && tabsContainer.append(firstTab)
-                firstLi.remove()
-            }
-        }
-    }
-    if (group && !group.activePanel) {
-        group.panels[0]?.api.setActive()
-    }
 }
 
 const cleanUndefined = (obj) => Object.fromEntries(
@@ -329,6 +328,7 @@ const toggleComponent = (dockview, options) => {
                 ...pan.params,
                 ...p.params
             }
+            updateCloseButton(pan)
         }
     })
 
@@ -346,24 +346,32 @@ const toggleComponent = (dockview, options) => {
             }
         }
     })
+
+    refreshActionStates(dockview)
 }
 
 const toggleGroupLock = (dockview, options) => {
     dockview.groups.forEach(group => {
         toggleLock(group, group.header.rightActionsContainer, options.lock)
     })
+
+    refreshActionStates(dockview)
 }
+
 export const markFirstVisibleElement = group => {
     if (!group) return
-    const viewContainerEle = group.element.parentElement.parentElement;
-    if (!viewContainerEle) return
+    const viewContainerEle = group.element.parentElement?.parentElement;
+
+    if (!viewContainerEle?.classList.contains('dv-view-container')) return
     const className = 'first-visible';
+    let firstVisible = null;
     [...viewContainerEle.children].forEach(ele => {
-        if (ele.classList.contains(className)) {
-            ele.classList.remove(className)
+        ele.classList.remove(className);
+        if (!firstVisible && ele.classList.contains('dv-view') && ele.classList.contains('visible')) {
+            firstVisible = ele;
         }
     })
-    viewContainerEle.querySelector('.visible')?.classList.add(className);
+    firstVisible?.classList.add(className);
 }
 
 export { cerateDockview };

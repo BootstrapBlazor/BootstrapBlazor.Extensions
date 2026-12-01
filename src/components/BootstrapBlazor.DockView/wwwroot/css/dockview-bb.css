@@ -7,10 +7,6 @@
     --bb-dockview-control-icon-width: 12px;
     --bb-dockview-control-icon-color: var(--bs-body-color);
     --bb-dockview-control-icon-lock-color: #b5b5c3;
-    --bb-dockview-control-dropdown-padding-y: .25rem;
-    --bb-dockview-control-dropdown-item-padding-x: 0;
-    --bb-dockview-control-dropdown-item-padding-y: 3px;
-    --bb-dockview-aside-width: calc(1.5em + .25rem);
     --dv-tabs-and-actions-container-font-size: 13px;
     --dv-tabs-and-actions-container-height: 35px;
     --dv-active-sash-color: #bcbcbc;
@@ -27,14 +23,106 @@
         --dv-tabs-and-actions-container-font-size: 12px;
     }
 
+    /* Theme classes live on .dv-shell, so keep these rules scoped to the host. */
     .bb-dockview .dockview-theme-light {
         --dv-floating-box-shadow: 0px 0px 0px 1px var(--bs-border-color), 0px 6px 12px -3px #25292e0a, 0px 6px 18px 0px #25292e1f;
+        --dv-separator-border: var(--bs-border-color);
+        --dv-background-color: var(--bs-body-bg);
     }
 
+    /* Floating windows can extend beyond the dockview; keep anchored drop overlays visible. */
+    .bb-dockview .dv-drop-target-container {
+        overflow: visible;
+    }
+
+    /* Floating handles sit outside the rounded shell; clip the inner grid instead. */
     .bb-dockview .dv-resize-container {
         border: none;
         border-radius: var(--bs-border-radius);
+        overflow: visible;
+    }
+
+    .bb-dockview .dv-resize-container > .dv-grid-view {
+        border-radius: var(--bs-border-radius);
         overflow: hidden;
+    }
+
+    .bb-dockview .dv-resize-container-with-titlebar > .dv-grid-view {
+        border-radius: 0 0 var(--bs-border-radius) var(--bs-border-radius);
+    }
+
+    .bb-dockview .dv-resize-container-with-titlebar > .dv-floating-titlebar {
+        border-top-left-radius: var(--bs-border-radius);
+        border-top-right-radius: var(--bs-border-radius);
+    }
+
+    .bb-dockview .dv-resize-container > .dv-resize-handle-top,
+    .bb-dockview .dv-resize-container > .dv-resize-handle-bottom,
+    .bb-dockview .dv-resize-container > .dv-resize-handle-left,
+    .bb-dockview .dv-resize-container > .dv-resize-handle-right,
+    .bb-dockview .dv-resize-container > .dv-resize-handle-topleft,
+    .bb-dockview .dv-resize-container > .dv-resize-handle-topright,
+    .bb-dockview .dv-resize-container > .dv-resize-handle-bottomleft,
+    .bb-dockview .dv-resize-container > .dv-resize-handle-bottomright {
+        z-index: 10;
+    }
+
+    .bb-dockview .dv-resize-container > .dv-resize-handle-top,
+    .bb-dockview .dv-resize-container > .dv-resize-handle-bottom {
+        height: 6px;
+        left: 6px;
+        width: calc(100% - 12px);
+    }
+
+    .bb-dockview .dv-resize-container > .dv-resize-handle-top {
+        top: -4px;
+    }
+
+    .bb-dockview .dv-resize-container > .dv-resize-handle-bottom {
+        bottom: -4px;
+    }
+
+    .bb-dockview .dv-resize-container > .dv-resize-handle-left,
+    .bb-dockview .dv-resize-container > .dv-resize-handle-right {
+        width: 6px;
+        top: 6px;
+        height: calc(100% - 12px);
+    }
+
+    .bb-dockview .dv-resize-container > .dv-resize-handle-left {
+        left: -4px;
+    }
+
+    .bb-dockview .dv-resize-container > .dv-resize-handle-right {
+        right: -4px;
+    }
+
+    .bb-dockview .dv-resize-container > .dv-resize-handle-topleft,
+    .bb-dockview .dv-resize-container > .dv-resize-handle-topright,
+    .bb-dockview .dv-resize-container > .dv-resize-handle-bottomleft,
+    .bb-dockview .dv-resize-container > .dv-resize-handle-bottomright {
+        width: 8px;
+        height: 8px;
+    }
+
+    .bb-dockview .dv-resize-container > .dv-resize-handle-topleft {
+        top: -4px;
+        left: -4px;
+    }
+
+    .bb-dockview .dv-resize-container > .dv-resize-handle-topright {
+        top: -4px;
+        right: -4px;
+    }
+
+    .bb-dockview .dv-resize-container > .dv-resize-handle-bottomleft {
+        bottom: -4px;
+        left: -4px;
+    }
+
+    .bb-dockview .dv-resize-container > .dv-resize-handle-bottomright {
+        bottom: -4px;
+        right: -4px;
     }
 
     .bb-dockview .bb-dockview-panel {
@@ -42,7 +130,7 @@
         width: 100%;
     }
 
-    .bb-dockview .dv-groupview > .dv-content-container, .dv-render-overlay {
+    .bb-dockview .dv-groupview > .dv-content-container, .bb-dockview .dv-render-overlay {
         padding: var(--bb-dockview-padding);
     }
 
@@ -77,31 +165,20 @@
         outline-offset: 0;
     }
 
-    .bb-dockview.dockview-theme-light {
-        --dv-separator-border: var(--bs-border-color);
-        --dv-background-color: var(--bs-body-bg);
-        --dv-floating-box-shadow: var(--bs-box-shadow);
-        --dv-tab-divider-color: var(--bs-border-color);
-    }
-
-    .bb-dockview.dockview-theme-dark {
+    .bb-dockview .dockview-theme-dark {
         --bb-dockview-control-icon-color: #dee2e6;
     }
 
-    .bb-dockview.dockview-theme-vs {
+    .bb-dockview .dockview-theme-vs {
         --bb-dockview-control-icon-color: #dee2e6;
     }
 
-    .bb-dockview.dockview-theme-abyss {
+    .bb-dockview .dockview-theme-abyss {
         --bb-dockview-control-icon-color: #dee2e6;
     }
 
-    .bb-dockview.dockview-theme-dracula {
+    .bb-dockview .dockview-theme-dracula {
         --bb-dockview-control-icon-color: #dee2e6;
-    }
-
-    .bb-dockview .dv-tabs-and-actions-container .dv-tabs-container {
-        overflow: hidden;
     }
 
     .bb-dockview .dv-tabs-and-actions-container:has(.bb-lock) .void-container {
@@ -131,8 +208,8 @@
         .bb-dockview .dv-tabs-and-actions-container:has(.dv-tab-on) > .dv-right-actions-container > .bb-dockview-control-icon-close,
         .bb-dockview .dv-right-actions-container:not(.bb-show-pin) .bb-dockview-control-icon-pin,
         .bb-dockview .dv-right-actions-container:not(.bb-show-pin) .bb-dockview-control-icon-pushpin,
-        .bb-dockview .dv-right-actions-container:not(.bb-pin) .bb-dockview-control-icon-pin,
-        .bb-dockview .dv-right-actions-container.bb-pin .bb-dockview-control-icon-pushpin,
+        .bb-dockview .dv-right-actions-container:not(.bb-pin) .bb-dockview-control-icon-pushpin,
+        .bb-dockview .dv-right-actions-container.bb-pin .bb-dockview-control-icon-pin,
         .bb-dockview .dv-right-actions-container:not(.bb-show-lock) .bb-dockview-control-icon-lock,
         .bb-dockview .dv-right-actions-container:not(.bb-show-lock) .bb-dockview-control-icon-unlock,
         .bb-dockview .dv-right-actions-container:not(.bb-lock) .bb-dockview-control-icon-lock,
@@ -140,13 +217,15 @@
         .bb-dockview .dv-right-actions-container:not(.bb-show-float) .bb-dockview-control-icon-float,
         .bb-dockview .dv-right-actions-container:not(.bb-show-float) .bb-dockview-control-icon-dock,
         .bb-dockview .dv-right-actions-container:not(.bb-float) .bb-dockview-control-icon-dock,
+
+        .bb-dockview .dv-right-actions-container.bb-no-origin .bb-dockview-control-icon-dock,
         .bb-dockview .dv-right-actions-container:not(.bb-float) .bb-dockview-control-icon-down,
-        .bb-dockview .dv-right-actions-container:not(:has(.dv-tab)) .bb-dockview-control-icon-dropdown,
-        .bb-dockview .dv-right-actions-container .bb-dockview-control-icon-dropdown li:not(:has(.dv-tab)),
         .bb-dockview .dv-right-actions-container.bb-float .bb-dockview-control-icon-float,
         .bb-dockview .dv-right-actions-container:not(.bb-show-maximize) .bb-dockview-control-icon-full,
         .bb-dockview .dv-right-actions-container:not(.bb-show-maximize) .bb-dockview-control-icon-restore,
         .bb-dockview .dv-right-actions-container:not(.bb-maximize) .bb-dockview-control-icon-restore,
+
+        .bb-dockview .dv-right-actions-container.bb-maximize .bb-dockview-control-icon-down,
         .bb-dockview .dv-right-actions-container.bb-maximize .bb-dockview-control-icon-full {
             display: none;
         }
@@ -156,13 +235,12 @@
         .bb-dockview .dv-right-actions-container.bb-lock .bb-dockview-control-icon-float > svg > *,
         .bb-dockview .dv-right-actions-container.bb-lock .bb-dockview-control-icon-dock > svg > *,
         .bb-dockview .dv-right-actions-container.bb-lock .bb-dockview-control-icon-pin > svg > *,
-        .bb-dockview .dv-right-actions-container.bb-lock .bb-dockview-control-icon-pushpin > svg > *,
-        .bb-dockview .dv-groupview:has(.dv-resize-container) > .dv-tabs-and-actions-container > .dv-right-actions-container .bb-dockview-control-icon-pin > svg > *,
-        .bb-dockview .dv-groupview:has(.dv-resize-container) > .dv-tabs-and-actions-container > .dv-right-actions-container .bb-dockview-control-icon-float > svg > *,
-        .bb-dockview .dv-tabs-and-actions-container:has(.bb-show-pin):has(.dv-right-actions-container:not(.bb-pin)) + .dv-content-container .bb-dockview .bb-dockview-control-icon-pin > svg > *,
-        .bb-dockview .dv-tabs-and-actions-container:has(.bb-show-pin):has(.dv-right-actions-container:not(.bb-pin)) + .dv-content-container .bb-dockview .bb-dockview-control-icon-float > svg > *,
-        .bb-dockview .dv-tabs-and-actions-container:has(.bb-show-float.bb-float) + .dv-content-container .bb-dockview .bb-dockview-control-icon-pin > svg > *,
-        .bb-dockview .dv-tabs-and-actions-container:has(.bb-show-float.bb-float) + .dv-content-container .bb-dockview .bb-dockview-control-icon-float > svg > * {
+        .bb-dockview .dv-right-actions-container.bb-lock .bb-dockview-control-icon-pushpin > svg > * {
+            stroke: var(--bb-dockview-control-icon-lock-color);
+        }
+
+        .bb-dockview .dv-right-actions-container .bb-dockview-control-icon.bb-disabled > svg > *,
+        .bb-edge-peek-actions .bb-dockview-control-icon.bb-disabled > svg > * {
             stroke: var(--bb-dockview-control-icon-lock-color);
         }
 
@@ -183,12 +261,6 @@
         transition: transform .3s linear;
     }
 
-    .bb-dockview .bb-dockview-control-icon-dropdown .dropdown-menu {
-        --bs-dropdown-padding-y: var(--bb-dockview-control-dropdown-padding-y);
-        --bs-dropdown-item-padding-x: var(--bb-dockview-control-dropdown-item-padding-x);
-        --bs-dropdown-item-padding-y: var(--bb-dockview-control-dropdown-item-padding-y);
-    }
-
 .dv-split-view-container .dv-sash-container .dv-sash:not(.disabled):hover {
     transition-delay: unset;
     transition-duration: .3s;
@@ -204,90 +276,6 @@
         overflow: initial !important;
     }
 
-
-.bb-dockview > div:has(> .bb-dockview-aside-left > div) {
-    padding-left: var(--bb-dockview-aside-width);
-}
-
-.bb-dockview > div:has(> .bb-dockview-aside-right > div) {
-    padding-right: var(--bb-dockview-aside-width);
-}
-
-.bb-dockview .bb-dockview-aside {
-    position: absolute;
-    height: 100%;
-    top: 0;
-    width: var(--bb-dockview-aside-width);
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-start;
-    flex-direction: column;
-}
-
-    .bb-dockview .bb-dockview-aside:empty {
-        width: 0;
-    }
-
-.bb-dockview .bb-dockview-aside-left {
-    left: 0;
-    border-right: 1px solid var(--bs-border-color);
-}
-
-.bb-dockview .bb-dockview-aside-right {
-    right: 0;
-    border-left: 1px solid var(--bs-border-color);
-}
-
-.bb-dockview .bb-dockview-aside > .bb-dockview-aside-button {
-    position: relative;
-    margin: .25rem 2px;
-    padding-inline: .5rem;
-    cursor: pointer;
-    user-select: none;
-    writing-mode: vertical-lr;
-    text-orientation: sideways;
-    color: var(--dv-inactivegroup-visiblepanel-tab-color);
-    border-radius: 5px;
-}
-
-    .bb-dockview .bb-dockview-aside > .bb-dockview-aside-button:hover,
-    .bb-dockview .bb-dockview-aside > .bb-dockview-aside-button.active {
-        color: var(--dv-activegroup-visiblepanel-tab-color);
-        background-color: var(--dv-icon-hover-background-color);
-    }
-
-.bb-dockview .bb-dockview-aside-right > .bb-dockview-aside-button:hover::after,
-.bb-dockview .bb-dockview-aside-right > .bb-dockview-aside-button.active::after {
-    right: 0;
-}
-
-.bb-dockview .dv-resize-container-drawer {
-    height: 100% !important;
-}
-
-    .bb-dockview .dv-resize-container-drawer:not(.active),
-    .bb-dockview .dv-render-overlay-float-drawer:not(.active) {
-        z-index: -1 !important;
-    }
-
-.bb-dockview .dv-resize-container.dv-resize-container-drawer.bb-resize-container-right {
-    box-shadow: -8px 8px 8px 0px rgba(83, 89, 93, 0.5);
-}
-
-    .bb-dockview .dv-resize-container.dv-resize-container-drawer.bb-resize-container-right > div:not(.dv-resize-handle-left):not(.dv-groupview-floating),
-    .bb-dockview .dv-resize-container.dv-resize-container-drawer.bb-resize-container-left > div:not(.dv-resize-handle-right):not(.dv-groupview-floating),
-    .bb-dockview .dv-resize-container.dv-resize-container-drawer > .dv-groupview-floating > .dv-tabs-and-actions-container .bb-dockview-control-icon-float,
-    .bb-dockview .dv-resize-container.dv-resize-container-drawer > .dv-groupview-floating > .dv-tabs-and-actions-container .bb-dockview-control-icon-dock,
-    .bb-dockview .dv-resize-container.dv-resize-container-drawer > .dv-groupview-floating > .dv-tabs-and-actions-container .bb-dockview-control-icon-down,
-    .bb-dockview .dv-resize-container:not(.dv-resize-container-drawer) > .dv-groupview-floating > .dv-tabs-and-actions-container .bb-dockview-control-icon-pin,
-    .bb-dockview .dv-resize-container:not(.dv-resize-container-drawer) > .dv-groupview-floating > .dv-tabs-and-actions-container .bb-dockview-control-icon-pushpin {
-        display: none;
-    }
-
-.bb-dockview .dv-tabs-and-actions-container:has(.dropdown-item) .dv-scrollbar-horizontal {
-    display: none;
-}
-
 .bb-dockview .dv-tab.dv-inactive-tab .dv-default-tab .dv-default-tab-action {
     visibility: visible;
 }
@@ -296,12 +284,174 @@
     overflow: hidden;
 }
 
-.bb-dockview .dv-render-overlay-float {
-    z-index: -1 !important;
+/* Edge strip tabs hide the close action; the peek titlebar owns closing. */
+.bb-dockview .dv-groupview-edge .dv-default-tab-action:not(.bb-dockview-item-title-icon) {
+    display: none;
 }
 
+.bb-dockview .dv-groupview.dv-edge-collapsed:not(.bb-edge-peeking) > .dv-tabs-and-actions-container {
+    --dv-activegroup-visiblepanel-tab-background-color: var(--dv-activegroup-hiddenpanel-tab-background-color);
+    --dv-activegroup-visiblepanel-tab-color: var(--dv-activegroup-hiddenpanel-tab-color);
+    --dv-inactivegroup-visiblepanel-tab-background-color: var(--dv-inactivegroup-hiddenpanel-tab-background-color);
+    --dv-inactivegroup-visiblepanel-tab-color: var(--dv-inactivegroup-hiddenpanel-tab-color);
+}
+
+/* Hidden placeholder views keep no leading separator and no draggable boundary sash. */
 .bb-dockview .dv-split-view-container.dv-vertical > .dv-view-container > .dv-view:not(:first-child):not(.visible):before,
 .bb-dockview .dv-split-view-container.dv-vertical > .dv-view-container > .dv-view:first-child:not(.visible) + .dv-view.visible:before,
 .bb-dockview .dv-split-view-container.dv-vertical > .dv-view-container > .dv-view.first-visible::before {
     height: 0;
+}
+
+.bb-dockview .dv-sash.bb-sash-locked {
+    pointer-events: none;
+}
+
+.bb-dockview .dv-split-view-container.dv-horizontal > .dv-view-container > .dv-view:not(:first-child):not(.visible)::before,
+.bb-dockview .dv-split-view-container.dv-horizontal > .dv-view-container > .dv-view:first-child:not(.visible) + .dv-view.visible::before,
+.bb-dockview .dv-split-view-container.dv-horizontal > .dv-view-container > .dv-view.first-visible::before {
+    width: 0;
+}
+
+    .bb-dockview .dv-tabs-and-actions-container.dv-groupview-header-vertical > .dv-right-actions-container {
+        margin-right: 0;
+    }
+
+        .bb-dockview .dv-tabs-and-actions-container.dv-groupview-header-vertical > .dv-right-actions-container > div:not(:first-child) {
+            margin-left: 0;
+            margin-top: .5rem;
+        }
+
+.bb-dockview .dv-render-overlay[style*="visibility: hidden"],
+.bb-dockview .dv-render-overlay[style*="visibility:hidden"] {
+    opacity: 0;
+}
+
+/* Peek: fixed clip, sliding overlay and fixed titlebar. */
+.bb-dockview .bb-edge-peek-clip {
+    position: absolute;
+    box-sizing: border-box;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.bb-dockview .bb-edge-peek-frame {
+    position: absolute;
+    z-index: 1002;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+    .bb-dockview .bb-edge-peek-frame-left {
+        border-right: var(--bs-border-width) solid var(--bs-border-color);
+        box-shadow: 2px 0 10px rgba(0, 0, 0, .08);
+    }
+
+    .bb-dockview .bb-edge-peek-frame-right {
+        border-left: var(--bs-border-width) solid var(--bs-border-color);
+        box-shadow: -4px 0 10px rgba(0, 0, 0, .08);
+    }
+
+    .bb-dockview .bb-edge-peek-frame-top {
+        border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, .08);
+    }
+
+    .bb-dockview .bb-edge-peek-frame-bottom {
+        border-top: var(--bs-border-width) solid var(--bs-border-color);
+        box-shadow: 0 -4px 10px rgba(0, 0, 0, .08);
+    }
+
+.bb-dockview .bb-edge-peek {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    z-index: 999;
+    pointer-events: auto;
+    background: var(--dv-background-color, var(--dv-theme-background-color, #fff));
+}
+
+.bb-dockview .bb-edge-peek-titlebar {
+    position: absolute;
+    z-index: 1001;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--dv-tabs-and-actions-container-height, 30px);
+    box-sizing: border-box;
+    padding: 0 .5rem 0 .75rem;
+    pointer-events: auto;
+    background: var(--dv-groupview-background-color, var(--dv-background-color, #f3f3f3));
+    border-bottom: 1px solid var(--dv-groupview-border-color, var(--dv-border-color, #ddd));
+}
+
+    .bb-dockview .bb-edge-peek-titlebar .bb-edge-peek-title {
+        font-size: .8125rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .bb-dockview .bb-edge-peek-titlebar .bb-edge-peek-actions {
+        display: flex;
+        align-items: center;
+    }
+
+        .bb-dockview .bb-edge-peek-titlebar .bb-edge-peek-actions > div {
+            cursor: pointer;
+        }
+
+            .bb-dockview .bb-edge-peek-titlebar .bb-edge-peek-actions > div:not(:first-child) {
+                margin-left: .5rem;
+            }
+
+.bb-dockview .bb-edge-peek-handle {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    cursor: ew-resize;
+    background: transparent;
+    pointer-events: auto;
+}
+
+    .bb-dockview .bb-edge-peek-handle-left {
+        right: 0;
+    }
+
+    .bb-dockview .bb-edge-peek-handle-right {
+        left: 0;
+    }
+
+    .bb-dockview .bb-edge-peek-handle-top,
+    .bb-dockview .bb-edge-peek-handle-bottom {
+        top: auto;
+        bottom: auto;
+        left: 0;
+        right: 0;
+        width: auto;
+        height: 5px;
+        cursor: ns-resize;
+    }
+
+    .bb-dockview .bb-edge-peek-handle-top {
+        bottom: 0;
+    }
+
+    .bb-dockview .bb-edge-peek-handle-bottom {
+        top: 0;
+    }
+
+.bb-dockview .bb-edge-peek > .dv-content-container {
+    padding: var(--bb-dockview-padding);
+    overflow: auto;
+}
+
+.bb-dockview .dv-edge-collapsed .dv-right-actions-container {
+    display: none;
 }
