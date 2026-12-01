@@ -84,11 +84,21 @@ public partial class HikVisionWebRtc : IDisposable
         {
             if (Options is { } options)
             {
-                await MediaMtxService.EnsureStartedAsync(cancellationToken);
+                var started = await MediaMtxService.EnsureStartedAsync(cancellationToken);
                 cancellationToken.ThrowIfCancellationRequested();
+                if (!started)
+                {
+                    Log.LogError("Failed to start the MediaMTX gateway. Check the installation, network access, and listener ports.");
+                    return;
+                }
 
                 var registeredUrl = await MediaMtxService.AddOrUpdateAsync(options, cancellationToken);
                 cancellationToken.ThrowIfCancellationRequested();
+                if (string.IsNullOrEmpty(registeredUrl))
+                {
+                    Log.LogError("Failed to register the camera for WebRTC preview. Check the camera path and RTSP URL.");
+                    return;
+                }
                 _registeredUrl = registeredUrl;
             }
         }
