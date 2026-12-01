@@ -20,8 +20,8 @@ public sealed class MediaMtxCameraOptions
     public string? Path { get; set; }
 
     /// <summary>
-    /// <para lang="zh">获得/设置浏览器访问的完整 HTTP 或 HTTPS 播放页面地址，不应包含凭据。未设置时使用网关 WebRtcPublicUrl 或本机地址与 Path 生成播放地址；此选项不改变网关监听和 ICE 配置。</para>
-    /// <para lang="en">Gets or sets the complete browser-facing HTTP or HTTPS player URL without credentials. When unset, the URL is built from WebRtcPublicUrl or the loopback address and Path. This option does not change listener or ICE configuration.</para>
+    /// <para lang="zh">获得/设置浏览器访问的完整 HTTP 或 HTTPS 播放页面地址，不应包含凭据。为 null 时使用网关 WebRtcPublicUrl 或本机地址与 Path 生成播放地址；空字符串无效。此选项不改变网关监听和 ICE 配置。</para>
+    /// <para lang="en">Gets or sets the complete browser-facing HTTP or HTTPS player URL without credentials. When null, the URL is built from WebRtcPublicUrl or the loopback address and Path; an empty string is invalid. This option does not change listener or ICE configuration.</para>
     /// <para><version>11.0.1</version></para>
     /// </summary>
     public string? PlayUrl { get; set; }

@@ -8,19 +8,20 @@ namespace BootstrapBlazor.Components;
 /// <summary>
 /// <para lang="zh">服务端动态摄像头管理。调用方负责身份认证、权限检查和 RTSP 目标地址的访问策略。</para>
 /// <para lang="en">Server-side dynamic camera management. Callers must enforce authentication, authorization and RTSP destination access policies.</para>
-/// <para lang="zh">默认实现的摄像头登记和删除操作在网关未运行时抛出 <see cref="InvalidOperationException"/>。</para>
-/// <para lang="en">The default implementation throws <see cref="InvalidOperationException"/> for camera registration and deletion when the gateway is not running.</para>
+/// <para lang="zh">默认实现处理有效的摄像头登记和删除请求时，若网关未运行则抛出 <see cref="InvalidOperationException"/>。</para>
+/// <para lang="en">The default implementation throws <see cref="InvalidOperationException"/> for valid camera registration and deletion requests when the gateway is not running.</para>
 /// <para><version>11.0.0</version></para>
 /// </summary>
 public interface IMediaMtxService
 {
     /// <summary>
-    /// <para lang="zh">确保网关已启动并就绪，失败时抛出异常。默认实现复用本宿主的运行中进程，工具缺失时安装 CLI 并部署工具。</para>
-    /// <para lang="en">Ensures the gateway is running and ready, throwing an exception on failure. The default service reuses its running process and installs the CLI to deploy missing tools.</para>
+    /// <para lang="zh">确保网关已启动并就绪，失败时抛出异常。默认实现复用本宿主的运行中进程；工具缺失时需手动部署。</para>
+    /// <para lang="en">Ensures the gateway is running and ready, throwing an exception on failure. The default service reuses its running process; missing tools must be deployed manually.</para>
     /// <para><version>11.0.0</version></para>
     /// </summary>
     /// <param name="cancellationToken"><para lang="zh">取消令牌。</para><para lang="en">The cancellation token.</para></param>
     /// <returns><para lang="zh">网关就绪时完成的任务。</para><para lang="en">A task that completes when the gateway is ready.</para></returns>
+    /// <exception cref="MediaMtxToolNotFoundException"><para lang="zh">默认实现找不到网关工具。</para><para lang="en">The default implementation cannot find the gateway tool.</para></exception>
     Task EnsureStartedAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -33,8 +34,8 @@ public interface IMediaMtxService
     Task<bool> SetGatewayStateAsync(string? apiPassword);
 
     /// <summary>
-    /// <para lang="zh">登记新路径或更新已有路径的摄像头源配置，返回播放 URL。优先使用摄像头 PlayUrl，否则使用 WebRtcPublicUrl 或同机回环地址与 Path 生成地址。更新可能中断现有播放；成功不代表源已连通。</para>
-    /// <para lang="en">Registers a new path or updates the camera source configuration and returns its playback URL. Uses the camera's PlayUrl when set, otherwise builds the URL from WebRtcPublicUrl or the loopback address and Path. Updates may interrupt existing playback; success does not verify source connectivity.</para>
+    /// <para lang="zh">登记新路径或更新已有路径的摄像头源配置，返回播放 URL。摄像头 PlayUrl 为 null 时使用 WebRtcPublicUrl 或同机回环地址与 Path 生成地址；空字符串不是有效的播放地址。更新可能中断现有播放；成功不代表源已连通。</para>
+    /// <para lang="en">Registers a new path or updates the camera source configuration and returns its playback URL. When the camera's PlayUrl is null, builds the URL from WebRtcPublicUrl or the loopback address and Path; an empty string is not a valid playback URL. Updates may interrupt existing playback; success does not verify source connectivity.</para>
     /// <para><version>11.0.0</version></para>
     /// </summary>
     /// <param name="camera"><para lang="zh">由管理 UI 提交的摄像头配置。</para><para lang="en">Camera configuration submitted by the management UI.</para></param>

@@ -67,6 +67,11 @@ sealed partial class MediaMtxService
 
         var settings = options.Value;
         var executable = Path.GetFullPath(settings.MediaMtxPath, AppContext.BaseDirectory);
+        if (!File.Exists(executable))
+        {
+            throw new MediaMtxToolNotFoundException(executable);
+        }
+
         var httpAddress = $"{Loopback}:{settings.WebRtcPort}";
         var apiAddress = $"{Loopback}:{settings.ApiPort}";
         var iceAddress = $"{Loopback}:{settings.WebRtcIcePort}";
@@ -80,12 +85,6 @@ sealed partial class MediaMtxService
         {
             return false;
         }
-        if (!File.Exists(executable))
-        {
-            logger.LogInformation("MediaMTX was not found at {MediaMtxPath}; deploying it through BootstrapBlazor.MediaMtx.Cli.", executable);
-            await MediaMtxToolInstaller.EnsureInstalledAsync(executable, cancellationToken);
-        }
-
         var apiPassword = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(_startupTimeout);
