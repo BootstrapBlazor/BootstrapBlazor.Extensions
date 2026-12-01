@@ -7,8 +7,8 @@
 仓库级技能统一保存在 `.agents/skills/<skill-name>/SKILL.md`，每个技能只维护一份：
 
 - `bb-review`：按 Extensions 组件和 API 约定执行快捷代码审查。[bb-review](../../.agents/skills/bb-review/SKILL.md)
-- `github-issue-pr`：按仓库流程创建、查重、复用或更新 GitHub Issue / PR。[github-issue-pr](../../.agents/skills/github-issue-pr/SKILL.md)
-- `update-dependency`：按登记的组件参数更新 npm 内嵌产物或 NuGet 包。[update-dependency](../../.agents/skills/update-dependency/SKILL.md) · [依赖布局](dependencies.md)
+- `bb-pr`：按仓库流程创建、查重、复用或更新 GitHub Issue / PR。[bb-pr](../../.agents/skills/bb-pr/SKILL.md)
+- `bb-update`：按登记的组件参数更新 npm 内嵌产物或 NuGet 包。[bb-update](../../.agents/skills/bb-update/SKILL.md) · [依赖布局](dependencies.md)
 
 ## 各工具接入方式
 

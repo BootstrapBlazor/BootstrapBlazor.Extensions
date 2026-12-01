@@ -32,20 +32,20 @@
 ## 依赖更新
 
 ```text
-按 update-dependency 技能更新 [dom2image、tableexport、driverjs 或 html2pdf]。
+按 bb-update 技能更新 [dom2image、tableexport、driverjs 或 html2pdf]。
 报告当前与目标依赖版本，以及受影响的项目、静态产物或目标框架。
 交付范围为 [仅检查版本、准备改动或提交并创建 PR]。
 ```
 
-[依赖布局](../docs/agents/dependencies.md) · [依赖更新技能](../.agents/skills/update-dependency/SKILL.md)
+[依赖布局](../docs/agents/dependencies.md) · [依赖更新技能](../.agents/skills/bb-update/SKILL.md)
 
 ## Issue 或 Pull Request
 
 ```text
-在 [目标仓库] 中按 github-issue-pr 技能执行 [建 Issue、发 PR 或关联现有资源]。
+在 [目标仓库] 中按 bb-pr 技能执行 [建 Issue、发 PR 或关联现有资源]。
 涉及组件为 [项目]，问题或改动为 [描述]，验收标准为 [结果]。
 复现与验证为 [步骤和实际结果]，对应 Issue 为 [编号或无]。
 目标分支为 [默认分支或指定分支]，授权范围为 [起草、提交、推送或创建资源]。
 ```
 
-[GitHub Issue 和 PR 技能](../.agents/skills/github-issue-pr/SKILL.md) · [提交与 PR 指南](../docs/agents/pr-guide.md)
+[GitHub Issue 和 PR 技能](../.agents/skills/bb-pr/SKILL.md) · [提交与 PR 指南](../docs/agents/pr-guide.md)

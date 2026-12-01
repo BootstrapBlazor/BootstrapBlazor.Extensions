@@ -11,4 +11,4 @@
 - Razor 类库将浏览器资源放在项目的 `wwwroot/` 或组件相邻的 `.razor.js` 等文件中。第三方发布产物与本仓库维护的 JSInterop 封装职责不同，改动前通过模块导入和组件加载路径确认影响范围。[DriverJs 模块](../../src/components/BootstrapBlazor.DriverJs/Components/DriverJs.razor.js) · [Dom2Image 模块](../../src/components/BootstrapBlazor.Dom2Image/wwwroot/dom2image.js)
 - CodeEditor 有独立的 `package.json`、`package-lock.json` 和 Monaco 构建脚本。依赖声明、锁文件和静态产物的位置按该项目配置核对。[包配置](../../src/components/BootstrapBlazor.CodeEditor/package.json) · [锁文件](../../src/components/BootstrapBlazor.CodeEditor/package-lock.json) · [构建脚本](../../src/components/BootstrapBlazor.CodeEditor/scripts/build-monaco.mjs)
 
-已登记组件的版本查询、发布产物提取、替换、验证和 PR 流程见对应技能。选择版本或新增依赖时，说明使用范围、目标框架兼容性和打包影响。[update-dependency](../../.agents/skills/update-dependency/SKILL.md)
+已登记组件的版本查询、发布产物提取、替换、验证和 PR 流程见对应技能。选择版本或新增依赖时，说明使用范围、目标框架兼容性和打包影响。[bb-update](../../.agents/skills/bb-update/SKILL.md)
