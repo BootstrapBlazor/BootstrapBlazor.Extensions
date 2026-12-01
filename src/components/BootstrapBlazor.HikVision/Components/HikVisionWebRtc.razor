@@ -17,7 +17,14 @@
     else if (string.IsNullOrEmpty(_registeredUrl))
     {
         <div class="bg-black text-white d-flex align-items-center justify-content-center" role="alert">
-            @Localizer["InitializationFailedText"]
+            @if (_missingToolPath is not null)
+            {
+                @Localizer[_failureTextKey, _missingToolPath]
+            }
+            else
+            {
+                @Localizer[_failureTextKey]
+            }
         </div>
     }
     else if (PlayerUrl is { } url)

@@ -17,8 +17,8 @@ namespace BootstrapBlazor.Components;
 public partial class HikVisionWebRtc : IDisposable
 {
     /// <summary>
-    /// <para lang="zh">获得/设置摄像头配置。首次交互渲染时调用 IMediaMtxService 启动网关并登记摄像头，就绪后显示播放器。需在服务端注册 AddMediaMtxService。</para>
-    /// <para lang="en">Gets or sets the camera options. On the first interactive render, calls IMediaMtxService to start the gateway and register the camera before displaying the player. Requires AddMediaMtxService on the server.</para>
+    /// <para lang="zh">获得/设置摄像头配置。首次交互渲染时调用 IMediaMtxService 启动网关并登记摄像头，成功后显示播放器。需在服务端注册 AddMediaMtxService；首次渲染后更改配置不会重新登记。</para>
+    /// <para lang="en">Gets or sets the camera options. On the first interactive render, calls IMediaMtxService to start the gateway and register the camera before displaying the player. Requires AddMediaMtxService on the server; changing the options after the first render does not re-register the camera.</para>
     /// <para><version>11.0.3</version></para>
     /// </summary>
     [Parameter]
@@ -33,8 +33,8 @@ public partial class HikVisionWebRtc : IDisposable
     public string Title { get; set; } = "WebRTC";
 
     /// <summary>
-    /// <para lang="zh">获得/设置是否静音，默认值为 true，此时保留原播放地址。设为 false 时添加 muted=false，有声自动播放仍受浏览器策略限制。</para>
-    /// <para lang="en">Gets or sets whether playback is muted. Defaults to true, preserving the original player URL. Set to false to add muted=false; audible autoplay remains subject to browser policies.</para>
+    /// <para lang="zh">获得/设置静音选项，默认值为 true，此时保留原播放地址，不覆盖已有的 muted 参数。设为 false 时写入 muted=false，有声自动播放仍受浏览器策略限制。</para>
+    /// <para lang="en">Gets or sets the mute option. Defaults to true, preserving the original player URL and any existing muted parameter. Set to false to write muted=false; audible autoplay remains subject to browser policies.</para>
     /// <para><version>11.0.2</version></para>
     /// </summary>
     [Parameter]
@@ -62,6 +62,10 @@ public partial class HikVisionWebRtc : IDisposable
     private bool _initializing = true;
 
     private string? _registeredUrl;
+
+    private string _failureTextKey = "RegistrationFailedText";
+
+    private string? _missingToolPath;
 
     private readonly CancellationTokenSource _initializationCancellation = new();
 
@@ -108,9 +112,21 @@ public partial class HikVisionWebRtc : IDisposable
         {
             // cancellation requested, do not log as an error
         }
+        catch (MediaMtxToolNotFoundException ex)
+        {
+            Log.LogError(ex, "The MediaMTX gateway executable is missing.");
+            var path = ex.FileName;
+            if (!string.IsNullOrEmpty(path))
+            {
+                var relativePath = Path.IsPathFullyQualified(path) ? Path.GetRelativePath(AppContext.BaseDirectory, path) : path;
+                _missingToolPath = Path.IsPathRooted(relativePath) ? null : relativePath;
+            }
+            _failureTextKey = _missingToolPath is null ? "MediaMtxToolMissingText" : "MediaMtxToolMissingPathText";
+        }
         catch (Exception ex)
         {
-            Log.LogError(ex, "Failed to start the MediaMTX gateway. Check the installation, network access, and listener ports.");
+            _failureTextKey = "GatewayStartFailedText";
+            Log.LogError(ex, "Failed to start the MediaMTX gateway. Check the installation and listener ports.");
         }
         return started;
     }
