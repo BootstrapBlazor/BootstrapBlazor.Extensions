@@ -80,43 +80,61 @@ public partial class HikVisionWebRtc : IDisposable
         }
 
         var cancellationToken = _initializationCancellation.Token;
+        if (Options is { } options)
+        {
+            var started = await EnsureStartedAsync(cancellationToken);
+            if (started)
+            {
+                _registeredUrl = await RegisterUrl(options, cancellationToken);
+            }
+        }
+        _initializing = false;
+        if (!_disposed)
+        {
+            StateHasChanged();
+        }
+    }
+
+    private async Task<bool> EnsureStartedAsync(CancellationToken cancellationToken)
+    {
+        var started = false;
         try
         {
-            if (Options is { } options)
+            started = await MediaMtxService.EnsureStartedAsync(cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!started)
             {
-                var started = await MediaMtxService.EnsureStartedAsync(cancellationToken);
-                cancellationToken.ThrowIfCancellationRequested();
-                if (!started)
-                {
-                    Log.LogError("Failed to start the MediaMTX gateway. Check the installation, network access, and listener ports.");
-                    return;
-                }
-
-                var registeredUrl = await MediaMtxService.AddOrUpdateAsync(options, cancellationToken);
-                cancellationToken.ThrowIfCancellationRequested();
-                if (string.IsNullOrEmpty(registeredUrl))
-                {
-                    Log.LogError("Failed to register the camera for WebRTC preview. Check the camera path and RTSP URL.");
-                    return;
-                }
-                _registeredUrl = registeredUrl;
+                throw new InvalidOperationException("The MediaMTX gateway could not be started.");
             }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
+            // cancellation requested, do not log as an error
         }
         catch (Exception ex)
         {
-            Log.LogError(ex, "Failed to initialize the MediaMTX gateway or register the camera for WebRTC preview. Check the camera path and RTSP URL, MediaMTX installation, network access, and listener ports.");
+            Log.LogError(ex, "Failed to start the MediaMTX gateway. Check the installation, network access, and listener ports.");
         }
-        finally
+        return started;
+    }
+
+    private async Task<string?> RegisterUrl(MediaMtxCameraOptions options, CancellationToken cancellationToken)
+    {
+        string? registeredUrl = null;
+        try
         {
-            _initializing = false;
-            if (!_disposed)
-            {
-                StateHasChanged();
-            }
+            registeredUrl = await MediaMtxService.AddOrUpdateAsync(options, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // cancellation requested, do not log as an error
+        }
+        catch (Exception ex)
+        {
+            Log.LogError(ex, "Failed to register the camera for WebRTC preview. Check the camera path and RTSP URL.");
+        }
+        return registeredUrl;
     }
 
     private Uri? GetPlayerUrl()
