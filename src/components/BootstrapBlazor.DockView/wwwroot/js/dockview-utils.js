@@ -307,7 +307,6 @@ const syncPanelsFromOptions = (dockview, options) => {
     localPanels.forEach(item => {
         let pan = findContentFromPanels(panels, item);
         if (pan === void 0) {
-            item.group.delPanelIndex = item.group.panels.findIndex(p => p.params.key == item.params.key);
             const group = item.group;
 
             const moveToTemplate = optionsPanels.some(p => p.params.key == item.params.key);

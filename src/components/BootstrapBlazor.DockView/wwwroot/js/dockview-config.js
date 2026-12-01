@@ -63,7 +63,6 @@ const initDockviewFromConfig = (dockview, options) => {
             pruneOrphanViews(layout);
             loadLayout(dockview, layout);
             dockview.params.invisiblePanels = invisiblePanels || [];
-            dockview.params.floatingGroups = layout.floatingGroups || []
             reconcileComponentLock(dockview, options, config.lockState)
         }
         catch (error) {
@@ -71,13 +70,11 @@ const initDockviewFromConfig = (dockview, options) => {
             loadLayout(dockview, buildLayoutFromContent(options));
 
             dockview.params.invisiblePanels = [];
-            dockview.params.floatingGroups = [];
         }
     }
     else {
         loadLayout(dockview, buildLayoutFromContent(options));
         dockview.params.invisiblePanels = [];
-        dockview.params.floatingGroups = [];
     }
 
     syncLayoutToContainer(dockview);
@@ -165,11 +162,6 @@ const saveConfig = dockview => {
     else {
         dockview._saveConfig?.fire(json);
     }
-}
-
-export const getInvisiblePanels = localStorageKey => {
-    const storedStr = localStorage.getItem(localStorageKey);
-    return storedStr ? JSON.parse(storedStr)?.invisiblePanels ?? [] : [];
 }
 
 const reconcileComponentLock = (dockview, options, savedLockState) => {

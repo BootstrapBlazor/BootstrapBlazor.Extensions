@@ -29,12 +29,6 @@ const installPrototypeCompat = () => {
         })
     }
 
-    DockviewGroupPanel.prototype.removePropsOfParams = function (keys) {
-        return (keys instanceof Array)
-            ? keys.map(key => this.panels.forEach(panel => delete panel.params[key]))
-            : typeof keys == 'string' ? this.panels.forEach(panel => delete panel.params[keys]) : false
-    }
-
     // core removeGroup has no edge or floating branch; close their panels so visibility events fire.
     const removeGroup = DockviewComponent.prototype.removeGroup
     DockviewComponent.prototype.removeGroup = function (...args) {

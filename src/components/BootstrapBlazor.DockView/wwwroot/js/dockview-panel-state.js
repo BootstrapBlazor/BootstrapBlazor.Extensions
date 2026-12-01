@@ -58,7 +58,6 @@ const onRemovePanel = event => {
             left: geoEle.offsetLeft
         };
     }
-    params.index = event.group.delPanelIndex;
     let invisiblePanel = {
         id: event.id,
         title: event.title,

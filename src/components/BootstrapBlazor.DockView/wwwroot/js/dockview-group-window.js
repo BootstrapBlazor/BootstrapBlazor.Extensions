@@ -105,8 +105,6 @@ const isLocked = group => {
         : group.panels.some(p => p.params.isLock === true)
 }
 
-const isGroupLocked = isLocked
-
 const isFloatingGroup = (group) => {
     return group.model.location.type == 'floating'
 }
@@ -628,4 +626,4 @@ const floatingExitMaximized = group => {
     group.setParams({ rect: { ...rect, isMaximized: false } })
 }
 
-export { getOriginKey, findOriginGroup, findEdgeGroupByOrigin, findEdgeGroup, getEdgeSide, pinToEdge, unpinFromEdge, closeEdgeGroup, floatGroup, createFloatingGroup, dockGroup, toggleFloatingPackup, floatingMaximize, floatingExitMaximized, observeOverlayChange, observeFloatingGroupLocationChange, toggleFloatingGroupId, floatingShell, floatingOverlay, canFloat, canPin, isLocked, isGroupLocked, isGroupMaximized, isFloatingGroup, isEdgeGroup, isFloatingPackup, shouldShowLock, shouldShowPin, shouldShowFloat, shouldShowMaximize, applyGroupLock, setGroupMaximizeClass, onMaximizedGroupChange, resetActionStates, reRenderActionStates, toggleIconDisabled };
+export { getOriginKey, findOriginGroup, findEdgeGroupByOrigin, findEdgeGroup, getEdgeSide, pinToEdge, unpinFromEdge, closeEdgeGroup, floatGroup, createFloatingGroup, dockGroup, toggleFloatingPackup, floatingMaximize, floatingExitMaximized, observeOverlayChange, observeFloatingGroupLocationChange, toggleFloatingGroupId, floatingShell, floatingOverlay, canFloat, canPin, isLocked, isGroupMaximized, isFloatingGroup, isEdgeGroup, isFloatingPackup, shouldShowLock, shouldShowPin, shouldShowFloat, shouldShowMaximize, applyGroupLock, setGroupMaximizeClass, onMaximizedGroupChange, resetActionStates, reRenderActionStates, toggleIconDisabled };
