@@ -4,6 +4,14 @@ ASP.NET Core 动态 RTSP 摄像头服务。调用方通过 `EnsureStartedAsync` 
 启动不连接摄像头；首次观看时通过 RTSP/TCP 按需拉流，转发为 WebRTC。
 主包提供默认进程启动器，但不附带 MediaMTX；通过 `bb-mediamtx` CLI 从 GitHub 下载或自行部署工具，详见“工具部署与进程生命周期”。
 
+## 安装
+
+在服务端项目中安装：
+
+```powershell
+dotnet add package BootstrapBlazor.MediaMtx
+```
+
 ## 注册与网关配置
 
 ```csharp

@@ -6,8 +6,8 @@
 namespace BootstrapBlazor.Components;
 
 /// <summary>
-/// <para lang="zh">找不到 MediaMTX 可执行文件时抛出的异常。</para>
-/// <para lang="en">The exception thrown when the MediaMTX executable is missing.</para>
+/// <para lang="zh">找不到 MediaMTX 可执行文件时抛出的异常。默认服务将解析后的绝对路径放在 FileName 中；需部署工具后重试。</para>
+/// <para lang="en">The exception thrown when the MediaMTX executable is missing. The default service puts the resolved absolute path in FileName; deploy the tool before retrying.</para>
 /// <para><version>11.0.1</version></para>
 /// </summary>
 public sealed class MediaMtxToolNotFoundException : FileNotFoundException

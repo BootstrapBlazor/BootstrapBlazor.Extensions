@@ -6,6 +6,8 @@ description: 提供 BootstrapBlazor.MediaMtx 的配置与 API 参考。适用于
 # MediaMTX API 参考
 
 此 skill 随 `BootstrapBlazor.MediaMtx` NuGet 包分发，用于在服务端托管 MediaMTX 网关并动态管理 RTSP 摄像头。参考文档从打包时的工程源码生成。
+`BootstrapBlazor.MediaMtx` 是面向 .NET 6 至 .NET 11 的服务端 NuGet 包，不是 .NET Tool，也不支持独立浏览器端宿主。
+`BootstrapBlazor.MediaMtx.Cli` 是另行安装、目标为 .NET 11 的 .NET Tool，用于下载和复制 MediaMTX 原生网关程序；仅安装更高版本运行时时需为 CLI 启用运行时 roll-forward。
 
 先阅读 [references/llms.txt](references/llms.txt) 确认当前包收录的服务和选项，再按需读取对应的 API 文档。
 

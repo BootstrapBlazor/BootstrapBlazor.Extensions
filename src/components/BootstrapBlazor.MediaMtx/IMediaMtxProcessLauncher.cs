@@ -22,8 +22,8 @@ public interface IMediaMtxProcessLauncher
     bool IsSupported { get; }
 
     /// <summary>
-    /// <para lang="zh">使用宿主提供的配置启动 MediaMTX 进程。</para>
-    /// <para lang="en">Starts the MediaMTX process using the host-provided configuration.</para>
+    /// <para lang="zh">使用服务提供的配置启动 MediaMTX 进程。默认服务负责就绪探测和清理返回的进程。</para>
+    /// <para lang="en">Starts the MediaMTX process using the service-provided configuration. The default service probes readiness and cleans up the returned process.</para>
     /// <para><version>11.0.0</version></para>
     /// </summary>
     /// <param name="startInfo"><para lang="zh">进程启动配置。</para><para lang="en">The process start configuration.</para></param>
