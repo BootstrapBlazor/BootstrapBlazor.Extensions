@@ -13,4 +13,4 @@ fix(LLMsDocsGenerator): recognize BootstrapBlazor core repository
 doc(Region): update documentation
 ```
 
-标题写明可核对的结果。依赖更新用上游库的版本号，组件自身的发布版本放在对应项目配置中。需要说明原因、兼容性或验证时可补写正文，只添加适用的 trailer。[依赖更新技能](../../.agents/skills/update-dependency/SKILL.md) · [提交与 PR 指南](pr-guide.md)
+标题写明可核对的结果。依赖更新用上游库的版本号，组件自身的发布版本放在对应项目配置中。需要说明原因、兼容性或验证时可补写正文，只添加适用的 trailer。[依赖更新技能](../../.agents/skills/bb-update/SKILL.md) · [提交与 PR 指南](pr-guide.md)

@@ -1,5 +1,5 @@
 ---
-name: update-dependency
+name: bb-update
 description: >-
   按依赖参数检查或更新 BootstrapBlazor.Extensions 的组件依赖，并按用户授权验证和交付。
   适用于更新 dom2image、tableexport、driverjs、html2pdf、embedpdf 等已登记组件的内嵌产物或 NuGet 包。
@@ -13,7 +13,7 @@ description: >-
 
 ## 选择依赖
 
-调用时传入映射表中的参数，例如 `$update-dependency dom2image`。缺少参数或参数未知时，列出表内可用选项并请用户选择。包名、当前版本或新版产物无法核实，或者发布包的入口与映射不符时，说明缺少的证据并询问用户，暂停更新。
+调用时传入映射表中的参数，例如 `$bb-update dom2image`。缺少参数或参数未知时，列出表内可用选项并请用户选择。包名、当前版本或新版产物无法核实，或者发布包的入口与映射不符时，说明缺少的证据并询问用户，暂停更新。
 
 | 参数 | 依赖类型 | 包名 | 需替换或升级的文件（相对于仓库根目录） | 版本号记录位置 | 提交标题中的组件和库 |
 | --- | --- | --- | --- | --- | --- |
@@ -205,4 +205,4 @@ EmbedPDF 的上游生成文件可能包含空白告警；不得为了消除告�
 
 按 `feat(<Component>): update <Lib> to vX.Y.Z` 生成提交信息。组件名和库名用映射表中的写法，版本号用此次更新的依赖版本。例如 `feat(Dom2Image): update SnapDOM to v3.8.3`。
 
-构建通过且差异核对完成后，仅按用户授权提交、推送和创建或复用 PR。返回依赖版本变化、实际构建结果和已创建或复用的 PR 链接；PR 保持待审，禁止自动合并。[github-issue-pr 技能](../github-issue-pr/SKILL.md)
+构建通过且差异核对完成后，仅按用户授权提交、推送和创建或复用 PR。返回依赖版本变化、实际构建结果和已创建或复用的 PR 链接；PR 保持待审，禁止自动合并。[bb-pr 技能](../bb-pr/SKILL.md)
