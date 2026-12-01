@@ -1,7 +1,7 @@
 import { DockviewComponent, DockviewGroupPanel, DockviewGroupPanelModel, DockviewEmitter } from "./dockview-core.esm.js"
 import { movePanelContentToTemplate } from "./dockview-panel.js"
 import { disposeGroup, closeEdgeGroup } from "./dockview-group.js"
-import { markFirstVisibleElement } from "./dockview-utils.js"
+import { markFirstVisibleElement } from "./dockview-layout.js"
 
 DockviewComponent.prototype.on = function (eventType, callback) {
     this['_' + eventType] = new DockviewEmitter();

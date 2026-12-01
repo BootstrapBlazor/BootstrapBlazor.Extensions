@@ -1,9 +1,11 @@
 import { DockviewComponent } from "./dockview-core.esm.js"
-import { DockviewPanelContent } from "./dockview-content.js"
+import { DockviewPanelContent } from "./dockview-panel.js"
 import { onAddGroup, addGroupWithPanel, toggleLock, observeFloatingGroupLocationChange, observeOverlayChange, onMaximizedGroupChange, refreshActionStates } from "./dockview-group.js"
-import { onAddPanel, onRemovePanel, getPanelsFromOptions, findContentFromPanels, syncLoadTabs, updateCloseButton } from "./dockview-panel.js"
+import { getPanelsFromOptions, findContentFromPanels, updateCloseButton } from "./dockview-panel.js"
+import { onAddPanel, onRemovePanel, syncLoadTabs } from "./dockview-panel-state.js"
 import { initDockviewFromConfig, saveConfig } from './dockview-config.js'
-import { syncHiddenSash } from './dockview-extensions.js'
+import { markFirstVisibleElement } from './dockview-layout.js'
+import { syncHiddenSash } from './dockview-core-compat.js'
 import './dockview-autohide.js'
 
 const viewportSize = () => ({
@@ -358,20 +360,5 @@ const toggleGroupLock = (dockview, options) => {
     refreshActionStates(dockview)
 }
 
-export const markFirstVisibleElement = group => {
-    if (!group) return
-    const viewContainerEle = group.element.parentElement?.parentElement;
-
-    if (!viewContainerEle?.classList.contains('dv-view-container')) return
-    const className = 'first-visible';
-    let firstVisible = null;
-    [...viewContainerEle.children].forEach(ele => {
-        ele.classList.remove(className);
-        if (!firstVisible && ele.classList.contains('dv-view') && ele.classList.contains('visible')) {
-            firstVisible = ele;
-        }
-    })
-    firstVisible?.classList.add(className);
-}
-
+export { markFirstVisibleElement };
 export { cerateDockview };
