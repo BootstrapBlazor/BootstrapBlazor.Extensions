@@ -1,0 +1,8 @@
+{
+  "BootstrapBlazor.Components.HikVisionWebRtc": {
+    "OptionsMissingText": "未配置摄像头，无法初始化播放器。",
+    "InitializingText": "正在初始化摄像头，请稍后 ...",
+    "InitializationFailedText": "摄像头初始化失败。",
+    "InvalidUrlText": "播放地址必须是不含凭据的绝对 HTTP 或 HTTPS 地址。"
+  }
+}

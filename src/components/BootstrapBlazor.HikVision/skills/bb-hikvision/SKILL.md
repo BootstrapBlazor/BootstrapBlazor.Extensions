@@ -5,93 +5,77 @@ description: 随 BootstrapBlazor.HikVision NuGet 包提供的 API 参考。需�
 
 # HikVision API 参考
 
-此 skill 随 `BootstrapBlazor.HikVision` NuGet 包分发，用于集成海康威视 Web 插件或无插件 WebRTC 预览。参考文档从打包时的工程源码生成。
-
-先阅读 [references/llms.txt](references/llms.txt) 确认当前包收录的组件和服务，再按需读取对应的 API 文档：
+此 skill 随 `BootstrapBlazor.HikVision` NuGet 包分发。先阅读 [references/llms.txt](references/llms.txt) 确认当前包收录的组件，再读取对应的 API 文档：
 
 - [HikVisionWebPlugin](references/components/HikVisionWebPlugin.txt)
 - [HikVisionWebRtc](references/components/HikVisionWebRtc.txt)
 
-## 两种预览方式
+## 项目依赖与职责
 
-- `HikVisionWebPlugin`：在浏览器加载海康 WebSDK 静态资源，用摄像机账号登录，支持实时预览、抓图、通道列表和声音开关。
-- `HikVisionWebRtc`：只嵌入 MediaMTX 的 WebRTC 播放页，浏览器不需要海康插件，摄像机凭据留在服务端，但需要另行托管网关。
+HikVision 引用 `BootstrapBlazor.MediaMtx`，网关需要支持运行进程的服务端宿主，不适用于独立 WebAssembly 宿主。
+
+- `HikVisionWebPlugin` 在浏览器加载海康 WebSDK，通过摄像机账号登录，支持预览、抓图、通道列表和声音开关。
+- `HikVisionWebRtc` 负责初始化占位、错误提示和 iframe 展示。首次交互渲染时调用注入的 `IMediaMtxService`，不管理进程、下载工具或直接调用 Control API。
+- `BootstrapBlazor.MediaMtx` 负责共享网关的启动、就绪探测、摄像头登记及进程清理；CLI 只负责工具下载和复制。不使用 HostedService。
 
 ## WebRTC 预览
 
-`HikVisionWebRtc` 将 MediaMTX 的 WebRTC 播放页面嵌入 16:9 的 iframe，无需安装海康威视 Web 插件。组件只显示播放地址，不负责登记摄像头、读取凭据或启动网关。
+在服务端注册：
 
-网关和摄像头可由 `BootstrapBlazor.MediaMtx` 核心包管理：所有平台统一调用 `AddMediaMtxService()`，核心包提供默认进程启动器，但不附带原生工具。宿主维护根目录 `dotnet-tools.json` 和 `Directory.Build.targets`，在 Build、Publish 完成后还原 CLI，再到输出目录执行 `dotnet bb-mediamtx`。`BootstrapBlazor.MediaMtx.Cli` 按目标 RID 准备并复制 MediaMTX 可执行文件和许可证，本机平台自动识别，跨平台传入 `--rid`；也可由宿主自行部署原生工具。调用页面在服务端自行登记摄像头，再将返回的播放地址传给组件。注册、配置和摄像头管理的细节以该包的 `bb-mediamtx` skill 为准。
+```csharp
+builder.Services.AddBootstrapBlazor();
+builder.Services.AddMediaMtxService();
+```
 
-下面的示例同时引用 `BootstrapBlazor.HikVision` 与 `BootstrapBlazor.MediaMtx`，宿主已准备工具并调用 `AddMediaMtxService()`；`IMediaMtxService` 由 MediaMtx 包提供，不属于 HikVision 包。
+在已授权的 Interactive Server 页面使用：
 
 ```razor
-@inject IMediaMtxService MediaMtxService
-
-<Button Text="预览" OnClick="PreviewAsync" />
-
-@if (_webRtcUrl is not null)
-{
-    <HikVisionWebRtc WebRtcUrl="@_webRtcUrl" Title="入口摄像头" />
-}
+<HikVisionWebRtc Options="@_camera" Title="入口摄像头" />
 
 @code {
     private readonly MediaMtxCameraOptions _camera = new()
     {
         Path = "entrance",
-        Url = "rtsp://192.168.1.100:554/Streaming/Channels/101"
+        RtspUrl = "rtsp://192.168.1.100:554/Streaming/Channels/101"
     };
-
-    private string? _webRtcUrl;
-
-    private async Task PreviewAsync()
-    {
-        _webRtcUrl = await MediaMtxService.AddOrUpdateAsync(_camera);
-    }
 }
 ```
 
-- `Url` 是摄像机 RTSP 地址，不应包含用户名或密码；`WebRtcUrl` 是浏览器访问的完整播放页面地址。两者互不替代。
-- 登记由调用页面发起，不要在可能重复执行的预渲染生命周期中调用。`IMediaMtxService.AddOrUpdateAsync` 按 `Path` 登记新路径或更新已有路径，并返回播放地址；更新可能中断该路径的现有播放。
-- `IMediaMtxService` 只能在服务端调用（如 Interactive Server 页面）；`UserName`、`Password` 由服务端管理界面提交原始值，不要写入地址、页面标记或浏览器存储。
-- 关闭页面或移除组件不会删除路径；需要删除时由服务端调用 `RemoveAsync(path)`，这会影响该路径的所有观看者。
+- `Options` 类型为 `MediaMtxCameraOptions`；摄像头源地址使用 `RtspUrl`，不支持旧的 `Url` 配置键。`UserName`、`Password` 通过服务端安全配置提供，不要传入浏览器存储或写入日志。
+- 组件先渲染黑底 16:9 占位和本地化初始化文字，再依次等待 `EnsureStartedAsync()`、`AddOrUpdateAsync(Options)`，成功后切换为 iframe。预渲染不启动网关。
+- 默认 MediaMtx 服务是 DI 单例，分别串行处理启动和登记请求；组件各自维护加载状态。
+- `Path` 唯一标识摄像头；不同组件使用同一路径提交不同源或凭据时，后一次登记会更新该路径，影响所有观看者并可能中断播放。显式调用服务的 `RemoveAsync` 删除路径也会影响所有观看者。
+- `Options` 未设置时显示配置缺失提示，不启动网关；首次交互渲染后才赋值不会触发初始化。异步加载配置时，应等配置就绪后再用 `@if` 创建组件。
+- 服务启动或登记失败时记录服务端日志并显示本地化错误，不渲染 iframe，也不自动重试。重试或修改摄像头源、凭据时，需要重新创建组件实例。
+- 组件实现 `IDisposable`，销毁时通过取消令牌请求取消尚未完成的启动和登记，不再刷新已销毁组件。取消不保证撤销已提交的登记请求；移除组件不会删除已登记路径或停止已就绪的共享网关，默认服务会清理未就绪的启动。
+- 不提供 `WebRtcUrl`、`OnInitAsync` 参数。即使设置 `Options.PlayUrl`，组件仍会启动网关并登记摄像头，不能像旧版一样只传入已有播放地址。
+- 自定义 `IMediaMtxService` 必须实现 `EnsureStartedAsync` 和 `AddOrUpdateAsync`；接口默认的 `EnsureStartedAsync` 会抛出 `NotSupportedException`。
 
-## 播放地址
+## 配置与播放地址
 
-`AddOrUpdateAsync` 默认返回 `http://127.0.0.1:<WebRtcPort>/<Path>/`；也可配置 `MediaMtx:WebRtcPublicUrl`。网关的 HTTP 和 ICE 端口仅监听回环地址。远程浏览器的 `127.0.0.1` 指向客户端自身，需要另外配置可达的信令和媒体路径、HTTPS 与鉴权，仅替换主机名不够；HTTPS 页面应使用 HTTPS 播放地址。已配置好的远程网关可直接传入完整播放地址：
+`MediaMtxOptions` 包括 `MediaMtxPath`、`ApiPort`、`WebRtcPort`、`WebRtcIcePort`、`WebRtcPublicUrl` 及 `Cameras`。当前默认注册通过 `AddOptionsMonitor<MediaMtxOptions>()` 读取 `MediaMtxOptions` 配置节，而不是 MediaMtx 文档中的 `MediaMtx` 节；使用后者时配置不会生效，也可通过 `AddMediaMtxService(configureOptions)` 回调显式设置。
 
-```razor
-<HikVisionWebRtc WebRtcUrl="https://video.example.com/entrance/" />
-```
+工具默认从应用目录的 `mediamtx-tools\<RID>` 查找；默认路径缺失时，服务在 `mediamtx-tools\cli` 下安装并运行 CLI，不会全局安装。自定义路径缺失时需自行部署。自动部署需要 .NET SDK、应用目录写权限及 NuGet/GitHub 访问或有效缓存；工具部署、平台支持和服务 API 详见 MediaMtx 包的 `bb-mediamtx` skill。
 
-- `WebRtcUrl` 是 MediaMTX 播放页面地址，不是摄像机 RTSP 地址或 Control API 地址，也不应包含凭据；播放路径不是访问令牌。
-- 播放地址是播放路径页面，形如 `/<Path>/`，应保留结尾的 `/`；换成 Control API 接口地址或 RTSP 地址都无法播放。
-- 如需启停预览，在调用页面中用 `@if` 显示或移除组件；这不会修改 MediaMTX 的流配置。
-- 反向代理不应返回 `X-Frame-Options: DENY`、`SAMEORIGIN` 或限制性的 CSP `frame-ancestors`，否则浏览器拒绝嵌入 iframe，表现为空白区域，与地址本身是否正确无关。
-- `IsMuted` 默认为 `true`，此时保留原播放地址，不添加或覆盖 `muted` 查询参数，使用播放页或地址中已有的静音设置。设置 `IsMuted="false"` 会写入或覆盖 `muted=false` 并保留其他参数；是否因此取消静音取决于 MediaMTX 播放页，仍可能需要在播放器内手动取消静音。有声自动播放受浏览器策略限制；无声音时检查摄像头是否启用浏览器支持的音频编码（如 PCMU、PCMA）。
+- `RtspUrl` 是摄像机源地址；`PlayUrl` 是浏览器访问的完整 HTTP/HTTPS 播放页面地址，不能包含凭据。
+- 播放地址优先使用摄像头 `PlayUrl`，否则按 `WebRtcPublicUrl` 和 `Path` 生成；未设置公开基址时使用 `http://127.0.0.1:<WebRtcPort>/<Path>/`。保留路径结尾的 `/`。
+- `PlayUrl` 只是单路播放地址覆盖，不改变监听地址、允许的信令来源或 ICE 配置。反向代理应同时配置对应的 `WebRtcPublicUrl`。
+- HTTP、Control API、ICE 默认仅监听回环地址。远程浏览器的 `127.0.0.1` 指向客户端自身，需要可达的信令和媒体路径、HTTPS 与鉴权；仅替换播放 URL 不够。
+- 服务仅管理自己启动的网关，不接管或停止其他进程。端口占用会导致初始化失败。宿主正常释放服务容器时清理自有进程和临时配置，强制终止宿主不保证清理。
+- 网关和摄像头登记就绪不代表摄像机在线或已有首帧。实际观看时 MediaMTX 按需拉流，不自动转码，编码应与浏览器兼容。
 
-## 组件行为
+## 展示行为
 
-- `WebRtcUrl` 为 `null`、空字符串、非绝对 HTTP(S) 地址或包含用户名、密码时，不渲染 iframe，而渲染 `role="alert"` 的提示 `WebRtcUrl must be an absolute HTTP or HTTPS player URL without credentials.`；不会抛出异常，提示文本固定为英文，不能本地化。
-- 尚未取得播放地址时，调用页面可用 `@if` 暂不渲染组件，避免先显示上述提示。
-- `Title` 默认为 `WebRTC`，只作为 iframe 的 `title`（无障碍名称），不显示可见标题。
-- iframe 带 `allow="autoplay; fullscreen"` 和 `referrerpolicy="no-referrer"`，播放器可进入全屏。
-- 外层容器固定使用 Bootstrap 的 `ratio ratio-16x9`，尺寸由父容器宽度决定；`class`、`style` 等附加属性并入该容器，需要其他比例或固定高度时调整父元素。
-- `WebRtcUrl` 或 `IsMuted` 变化会更新 iframe 的 `src`，浏览器通常会重新加载播放页；`IsMuted` 不是播放器运行时的音量控制。
-- 组件自身没有事件回调或额外公开方法，不使用 JS 互操作，也不加载额外静态资源或要求服务注册；播放状态由 MediaMTX 播放页自身负责。
-
-## 排错
-
-- 区域空白：先确认渲染出的是 iframe 还是 `role="alert"` 提示，再检查反代响应头、HTTPS 页面是否嵌入了 HTTP 地址。
-- 播放器长时间转圈：网关是否运行、路径是否已登记、摄像机源是否连通；`AddOrUpdateAsync` 成功只表示配置被接受。
-- 画面正常但无声：确认 `IsMuted`、播放器静音状态和摄像头音频编码。
+- `IsMuted` 默认为 `true`，保留原播放地址；设为 `false` 时写入 `muted=false` 并保留其他查询参数。有声自动播放仍受浏览器策略限制。
+- `Title` 默认为 `WebRTC`，用作 iframe 无障碍标题，不显示可见标题。
+- iframe 带 `allow="autoplay; fullscreen"` 和 `referrerpolicy="no-referrer"`。
+- 外层使用 Bootstrap `ratio ratio-16x9`，附加的 `class`、`style` 合并到容器。初始化和失败时保持黑底画面。
+- 初始化中设置 `aria-busy="true"`；未配置、初始化中、初始化失败和播放地址无效的文字均通过 `IStringLocalizer<HikVisionWebRtc>` 提供。
+- 默认服务在登记前校验 `PlayUrl`；地址不合法时显示初始化失败，具体原因记录在服务端日志中。
+- 反向代理不应使用阻止嵌入的 `X-Frame-Options` 或 CSP `frame-ancestors`；HTTPS 页面应嵌入 HTTPS 播放地址。
 
 ## 注意事项
 
-以文档中的参数、事件回调和公开方法签名为准；需要服务注册时，检查对应文档中的注册说明。不要将其他包中名称相似的组件或服务混用。
-
-优先读取当前项目实际还原版本的文档，不要选择全局缓存中的最高版本，也不要凭记忆编造 API。
-
-文档仅分析当前工程源码，外部基类和 Razor `@code` 中的成员可能未收录。需要继承成员、配套类型或未收录的注册方式时，应查询项目实际引用版本的源码或资料；资料不可用时说明缺失，不要猜测。
+优先读取当前项目实际还原版本的文档，不要选择全局缓存中的最高版本，也不要凭记忆编造 API。外部基类或未收录的服务入口应查询实际引用的源码。摄像头管理页面须进行身份认证、摄像头级权限检查和 RTSP 目标地址限制。
 
 此 skill 为只读参考资料，不包含脚本。

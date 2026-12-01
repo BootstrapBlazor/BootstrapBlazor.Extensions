@@ -1,0 +1,8 @@
+{
+  "BootstrapBlazor.Components.HikVisionWebRtc": {
+    "OptionsMissingText": "Camera configuration is missing. Unable to initialize the player.",
+    "InitializingText": "Initializing camera, please wait ...",
+    "InitializationFailedText": "Camera initialization failed.",
+    "InvalidUrlText": "The player URL must be an absolute HTTP or HTTPS URL without credentials."
+  }
+}
