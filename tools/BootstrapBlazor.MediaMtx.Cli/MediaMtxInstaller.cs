@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 // Maintainer: Argo Zhang(argo@live.ca) Website: https://www.blazor.zone
 
+using System.Diagnostics;
 using System.Formats.Tar;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
@@ -25,16 +26,19 @@ static class MediaMtxInstaller
         ["osx-arm64"] = "darwin_arm64.tar.gz"
     };
 
-    public static async Task DeployAsync(string? rid, CancellationToken cancellationToken, bool force = false)
+    public static async Task DeployAsync(string? rid, string? output, CancellationToken cancellationToken, bool download, bool copy,
+        bool force, bool skipExistingOutput)
     {
         rid ??= GetCurrentRid();
         if (!_platforms.TryGetValue(rid, out var platform))
         {
             throw new ArgumentException($"Unsupported RID '{rid}'. Supported RIDs: {string.Join(", ", _platforms.Keys)}.");
         }
-        var outputDirectory = Path.Combine(Directory.GetCurrentDirectory(), "mediamtx-tools", rid);
+        var outputDirectory = copy
+            ? Path.Combine(Path.GetFullPath(output ?? Directory.GetCurrentDirectory()), "mediamtx-tools", rid)
+            : string.Empty;
         var executableName = rid == "win-x64" ? "mediamtx.exe" : "mediamtx";
-        if (!force && File.Exists(Path.Combine(outputDirectory, executableName)) &&
+        if (copy && skipExistingOutput && !force && File.Exists(Path.Combine(outputDirectory, executableName)) &&
             File.Exists(Path.Combine(outputDirectory, "LICENSE.MediaMTX")))
         {
             await Console.Out.WriteLineAsync($"MediaMTX tools already exist at {outputDirectory}; skipping deployment.");
@@ -58,8 +62,16 @@ static class MediaMtxInstaller
         {
             SetExecutablePermission(executable);
             await Console.Out.WriteLineAsync($"MediaMTX {tag} for {rid}: verified cached tools at {toolDirectory}");
-            await CopyToolsAsync(toolDirectory, rid, outputDirectory, cancellationToken, force);
+            if (copy)
+            {
+                await CopyToolsAsync(toolDirectory, rid, outputDirectory, cancellationToken, force);
+            }
             return;
+        }
+
+        if (!download)
+        {
+            throw new InvalidDataException($"MediaMTX cache for {rid} is missing or invalid at {toolDirectory}. Run bb-mediamtx --download --rid {rid} first.");
         }
 
         using var client = CreateClient();
@@ -83,11 +95,7 @@ static class MediaMtxInstaller
         {
             var archivePath = Path.Combine(staging, platform.EndsWith(".zip", StringComparison.Ordinal) ? "archive.zip" : "archive.tar.gz");
             await Console.Out.WriteLineAsync($"Downloading {assetName} from GitHub...");
-            await using (var source = await client.GetStreamAsync(GetAssetUrl(asset), cancellationToken))
-            await using (var destination = File.Create(archivePath))
-            {
-                await source.CopyToAsync(destination, cancellationToken);
-            }
+            await DownloadAsync(client, GetAssetUrl(asset), archivePath, cancellationToken);
             if (await GetHashAsync(archivePath, cancellationToken) != digest)
             {
                 throw new InvalidDataException($"SHA-256 verification failed for '{assetName}'. No tool files were installed.");
@@ -112,7 +120,10 @@ static class MediaMtxInstaller
             File.Move(stagedMarker, markerPath, overwrite: true);
             await Console.Out.WriteLineAsync($"Prepared MediaMTX {tag} for {rid}.");
             await Console.Out.WriteLineAsync($"Tools: {toolDirectory}");
-            await CopyToolsAsync(toolDirectory, rid, outputDirectory, cancellationToken, force);
+            if (copy)
+            {
+                await CopyToolsAsync(toolDirectory, rid, outputDirectory, cancellationToken, force);
+            }
         }
         finally
         {
@@ -132,7 +143,7 @@ static class MediaMtxInstaller
         }
         catch (JsonException exception)
         {
-            await Console.Error.WriteLineAsync($"Invalid MediaMTX cache record '{markerPath}': {exception.Message}. Tools will be verified and downloaded again.");
+            await Console.Error.WriteLineAsync($"Invalid MediaMTX cache record '{markerPath}': {exception.Message}.");
             return null;
         }
     }
@@ -142,6 +153,39 @@ static class MediaMtxInstaller
         var client = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("BootstrapBlazor.MediaMtx.Cli/11.0");
         return client;
+    }
+
+    private static async Task DownloadAsync(HttpClient client, Uri uri, string archivePath, CancellationToken cancellationToken)
+    {
+        using var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        var total = response.Content.Headers.ContentLength;
+        await using var source = await response.Content.ReadAsStreamAsync(cancellationToken);
+        await using var destination = File.Create(archivePath);
+        var buffer = new byte[81920];
+        long downloaded = 0;
+        var lastPercent = -5;
+        var timer = Stopwatch.StartNew();
+        while (await source.ReadAsync(buffer, cancellationToken) is var count && count > 0)
+        {
+            await destination.WriteAsync(buffer.AsMemory(0, count), cancellationToken);
+            downloaded += count;
+            if (total is > 0)
+            {
+                var percent = (int)Math.Min(100, downloaded * 100.0 / total.Value);
+                if (percent >= lastPercent + 5)
+                {
+                    await Console.Out.WriteLineAsync($"Downloaded {downloaded} / {total} bytes ({percent}%).");
+                    lastPercent = percent;
+                }
+            }
+            else if (timer.Elapsed >= TimeSpan.FromSeconds(1))
+            {
+                await Console.Out.WriteLineAsync($"Downloaded {downloaded} bytes.");
+                timer.Restart();
+            }
+        }
+        await Console.Out.WriteLineAsync($"Download complete: {downloaded} bytes.");
     }
 
     private static async Task CopyToolsAsync(string toolDirectory, string rid, string destinationDirectory, CancellationToken cancellationToken, bool force)
