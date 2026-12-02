@@ -29,7 +29,7 @@ builder.Services.AddMediaMtxService();
 ```
 
 - `BootstrapBlazor.MediaMtx` 核心包负责网关进程生命周期和摄像头管理，不附带原生工具；`BootstrapBlazor.MediaMtx.Cli` 负责按目标 RID 准备并复制可执行文件和许可证。CLI 不读取或修改工程，不创建或更新工具清单，也不生成或清理构建规则。宿主可维护本地工具清单，手动还原 CLI 并使用 `dotnet bb-mediamtx --copy --output <输出目录>`；跨平台传入 `--rid`。
-- CLI 的 `--download` 只准备缓存并在下载时显示进度；`--copy` 只从已校验缓存复制，不联网，缓存缺失或损坏需先执行 `--download`。两者可组合。通过 `--rid` 指定目标平台，默认本机平台；固定版本 `1.21.4` 的缓存位于本机应用数据目录的 `BootstrapBlazor\mediamtx\v<version>\<RID>`，下载需校验 SHA-256。
+- CLI 的 `--download` 只准备缓存并在下载时显示进度；未传 `--rid` 时准备本机平台，传入具体 RID 时准备指定平台，传入 `--rid all` 时准备全部平台，单个平台失败会提示并继续处理其他平台。`--copy` 只从已校验缓存复制，不联网，未传 `--rid` 时复制本机平台。两者组合且传入 `--rid all` 时准备全部平台，只复制本机平台；`all` 不能单独用于 `--copy`。显式传入空 RID 时使用本机平台。固定版本 `1.21.4` 的缓存位于本机应用数据目录的 `BootstrapBlazor\mediamtx\v<version>\<RID>`，下载需校验 SHA-256。
 - CLI 失败或取消时输出警告并以成功状态退出，不阻断宿主构建或发布；需检查警告并确认工具已部署。
 - CLI 将工具和许可证部署到 `--output` 指定目录下的 `mediamtx-tools\<RID>`，默认使用当前工作目录，不自动查询工程输出目录；无参数或仅 `--copy` 时，默认两者都存在即结束，不读取内容或检查缓存，缺文件时只从缓存补齐缺失文件。升级或修复使用 `--copy --force`，校验缓存后覆盖两个输出文件，不强制重新下载。普通 NuGet restore 不下载 MediaMTX；运行时不安装 CLI 或下载工具。
 - MSBuild 调用时，`MediaMtxRidArgument` 若只包含 RID 值，使用 `--rid "$(MediaMtxRidArgument)"`；若已包含 `--rid` 和 RID，则直接传入该属性。Build、Publish 输出目录需通过 `--output` 显式指定；为避免 Windows 路径末尾反斜杠转义引号，可使用 `"$([MSBuild]::EnsureTrailingSlash('$(TargetDir)'))."` 或 `"$([MSBuild]::EnsureTrailingSlash('$(PublishDir)'))."`。

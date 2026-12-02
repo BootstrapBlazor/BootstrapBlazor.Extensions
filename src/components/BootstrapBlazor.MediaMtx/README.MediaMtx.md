@@ -254,7 +254,7 @@ bb-mediamtx --copy --rid linux-arm64 --output .\publish
 
 从 MSBuild 调用时，若 `MediaMtxRidArgument` 仅包含 RID 值，使用 `--rid "$(MediaMtxRidArgument)"`；若属性已包含 `--rid` 和 RID，直接传入该属性。Build 或 Publish 输出目录需通过 `--output` 显式指定；Windows 上目录末尾反斜杠可能转义结束引号，可分别使用 `"$([MSBuild]::EnsureTrailingSlash('$(TargetDir)'))."` 或 `"$([MSBuild]::EnsureTrailingSlash('$(PublishDir)'))."`。
 
-CLI 准备固定版本 MediaMTX `1.21.4`，缓存位于本机应用数据目录的 `BootstrapBlazor\mediamtx\v<version>\<RID>`。`--download` 只检查或下载缓存，下载时显示进度；`--copy` 只从已校验缓存复制，不联网，缓存缺失或损坏时先运行 `--download`。两者可组合。未指定 `--rid` 时按本机系统和架构选择，跨平台需指定目标 RID。
+CLI 准备固定版本 MediaMTX `1.21.4`，缓存位于本机应用数据目录的 `BootstrapBlazor\mediamtx\v<version>\<RID>`。`--download` 只检查或下载缓存，未传 `--rid` 时准备本机平台，传入具体 RID 时准备指定平台，传入 `--rid all` 时准备全部平台；下载时显示进度，准备全部平台时单个平台失败会提示并继续处理其他平台。`--copy` 只从已校验缓存复制，不联网；未传 `--rid` 时复制本机平台。两者组合且传入 `--rid all` 时准备全部平台，只复制本机平台；`all` 不能单独用于 `--copy`。显式传入空 RID 时按本机系统和架构选择。
 `--copy` 将工具及 `LICENSE.MediaMTX` 复制到 `--output` 指定目录（默认当前工作目录）的 `mediamtx-tools\<RID>`，已存在的文件默认不覆盖；两个文件都存在时直接结束，不校验缓存。`--copy --force` 覆盖两个文件，但不强制下载。无参数时同样只从缓存补齐缺失文件。
 普通 NuGet restore 不下载 MediaMTX；运行时不安装 CLI 或下载工具。离线环境需提前安装 CLI 并通过 `--download` 准备目标 RID 缓存。`--download` 在缓存无效时下载并验证 SHA-256；CLI 失败或取消时输出警告并以成功状态退出，不阻断构建或发布，需检查警告并确认工具已部署。
 例如 Windows x64 工具位于 `mediamtx-tools\win-x64\mediamtx.exe`，许可证位于 `mediamtx-tools\win-x64\LICENSE.MediaMTX`；Linux ARMv7 工具位于 `mediamtx-tools\linux-arm\mediamtx`。默认启动路径按运行时操作系统及系统架构选择。
