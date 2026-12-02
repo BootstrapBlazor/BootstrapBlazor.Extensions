@@ -4,7 +4,7 @@ import { deleteInvisiblePanel, syncLoadTabs } from "./dockview-panel-state.js"
 import { saveConfig } from "./dockview-config.js"
 import { markFirstVisibleElement } from "./dockview-layout.js"
 import EventHandler from '../../BootstrapBlazor/modules/event-handler.js'
-import { findEdgeGroupByOrigin, getOriginKey, toggleFloatingGroupId, floatGroup, dockGroup, toggleFloatingPackup, pinToEdge, closeEdgeGroup, applyGroupLock, setGroupMaximizeClass, onMaximizedGroupChange, observeOverlayChange, observeFloatingGroupLocationChange, resetActionStates, reRenderActionStates, isLocked, floatingMaximize, floatingExitMaximized, isFloatingGroup, isFloatingPackup } from "./dockview-group-window.js"
+import { findEdgeGroupByOrigin, getOriginKey, toggleFloatingGroupId, floatGroup, dockGroup, toggleFloatingPackup, pinToEdge, closeEdgeGroup, applyGroupLock, setGroupMaximizeClass, onMaximizedGroupChange, observeOverlayChange, observeFloatingGroupLocationChange, resetActionStates, reRenderActionStates, isLocked, floatingMaximize, floatingExitMaximized, isFloatingGroup, isFloatingPackup } from "./dockview-group-actions.js"
 
 // Wrapper-created floating groups bypass core's onDidAddGroup; initialize them here.
 const initGroup = group => {
@@ -336,4 +336,4 @@ const closeGroup = group => {
 }
 
 export { onAddGroup, addPanelFromOptions, applyGroupLock, disposeGroup, closeEdgeGroup, onMaximizedGroupChange, refreshActionStates, isLocked };
-export { unpinFromEdge, observeFloatingGroupLocationChange, observeOverlayChange } from "./dockview-group-window.js";
+export { unpinFromEdge, observeFloatingGroupLocationChange, observeOverlayChange } from "./dockview-group-actions.js";
