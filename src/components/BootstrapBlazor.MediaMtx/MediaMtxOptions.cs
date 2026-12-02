@@ -22,8 +22,29 @@ public sealed class MediaMtxOptions
     public int ApiPort { get; set; } = 9997;
 
     /// <summary>
-    /// <para lang="zh">获得/设置网关启动时配置的摄像头，键为播放路径，值中的 Path 和 PlayUrl 被忽略。密码应通过安全配置源提供；环境变量可能被子进程继承。</para>
-    /// <para lang="en">Gets or sets the cameras configured when the gateway starts. Keys are playback paths; Path and PlayUrl in each value are ignored. Supply passwords through a secure configuration source; environment variables may be inherited by child processes.</para>
+    /// <para lang="zh">获得/设置是否连接由外部管理的本机 MediaMTX 网关。默认值为 false。</para>
+    /// <para lang="en">Gets or sets whether to connect to an externally managed local MediaMTX gateway. Defaults to false.</para>
+    /// <para><version>11.0.2</version></para>
+    /// </summary>
+    public bool UseExternalGateway { get; set; }
+
+    /// <summary>
+    /// <para lang="zh">获得/设置外部网关 Control API 的用户名，默认为 gateway。仅在外部网关模式下使用。</para>
+    /// <para lang="en">Gets or sets the external gateway Control API user name. Defaults to gateway and is used only in external gateway mode.</para>
+    /// <para><version>11.0.2</version></para>
+    /// </summary>
+    public string ExternalApiUserName { get; set; } = "gateway";
+
+    /// <summary>
+    /// <para lang="zh">获得/设置外部网关 Control API 的密码。仅在外部网关模式下使用，应通过安全配置源提供。</para>
+    /// <para lang="en">Gets or sets the external gateway Control API password. Used only in external gateway mode; supply it through a secure configuration source.</para>
+    /// <para><version>11.0.2</version></para>
+    /// </summary>
+    public string? ExternalApiPassword { get; set; }
+
+    /// <summary>
+    /// <para lang="zh">获得/设置网关启动或连接外部网关时登记的摄像头，键为播放路径，值中的 Path 和 PlayUrl 被忽略。密码应通过安全配置源提供；环境变量可能被子进程继承。</para>
+    /// <para lang="en">Gets or sets the cameras configured when starting or connecting to the gateway. Keys are playback paths; Path and PlayUrl in each value are ignored. Supply passwords through a secure configuration source; environment variables may be inherited by child processes.</para>
     /// <para><version>11.0.0</version></para>
     /// </summary>
     public Dictionary<string, MediaMtxCameraOptions> Cameras { get; set; } = new();
