@@ -7,10 +7,13 @@ const onAddPanel = panel => {
     observePanelActiveChange(panel)
 }
 
+// The layout is being built or is mid-transition; visibility/loadTabs notifications would be noise.
+const isSettling = dockview => dockview._isDisposed || !dockview.params || dockview.params.maximizing || dockview.params.floatingTransition || !dockview.params.inited
+
 const observePanelActiveChange = panel => {
     panel.api.onDidVisibilityChange(({ isVisible }) => {
         const dockview = panel.accessor;
-        if (dockview._isDisposed || dockview.params.maximizing || dockview.params.floatingTransition || !dockview.params.inited) return;
+        if (isSettling(dockview)) return;
 
         // Move inactive onlyWhenVisible content back to the template.
         if (!isVisible && panel.api.renderer === 'onlyWhenVisible') {
@@ -21,7 +24,7 @@ const observePanelActiveChange = panel => {
 
 // Publish each group's active tab, hidden groups included, so C# renders onlyWhenVisible content.
 const syncLoadTabs = dockview => {
-    if (dockview._isDisposed || !dockview.params || dockview.params.maximizing || dockview.params.floatingTransition || !dockview.params.inited) return;
+    if (isSettling(dockview)) return;
     if (dockview.params.options.renderer !== 'onlyWhenVisible') return;
 
     const keys = dockview.groups
@@ -35,7 +38,7 @@ const syncLoadTabs = dockview => {
 const onRemovePanel = event => {
     const dockview = event.accessor
 
-    if (dockview.params.reset) {
+    if (dockview.params.resetting) {
         movePanelContentToTemplate(event, true)
     }
     // Data-driven channels (showClose=false) must not enter invisiblePanels, else suppressed by the visible filter

@@ -8,6 +8,9 @@ import { markFirstVisibleElement } from './dockview-layout.js'
 import { installCoreCompat, syncHiddenSash } from './dockview-core-compat.js'
 import { registerEdgePeekModule } from './dockview-autohide.js'
 
+// Per-instance guard: layout listeners are registered once per dockview.
+const layoutEventsInited = new WeakSet()
+
 const viewportSize = () => ({
     width: document.documentElement.clientWidth || window.innerWidth || 0,
     height: document.documentElement.clientHeight || window.innerHeight || 0
@@ -122,8 +125,8 @@ const postLayoutInit = dockview => {
 
     syncHiddenSash(dockview)
 
-    if (!dockview.params.layoutEventsInited) {
-        dockview.params.layoutEventsInited = true
+    if (!layoutEventsInited.has(dockview)) {
+        layoutEventsInited.add(dockview)
         dockview.onDidLayoutFromJSON(() => {
             dockview.groups.forEach(group => markFirstVisibleElement(group))
         })
@@ -163,6 +166,11 @@ const postLayoutInit = dockview => {
 }
 
 const initDockview = (dockview, options, template) => {
+    // Wrapper-private state on the component instance; core never touches `this.params`.
+    // - data: options / template / invisiblePanels (options and invisiblePanels are persisted by saveConfig)
+    // - transition gates: inited / resetting / maximizing / floatingTransition — suppress content moves and
+    //   layout notifications while the layout is being built or is mid-transition.
+    // Check that dockview-core still leaves `this.params` free before upgrading the bundle.
     dockview.params = { options, template };
     dockview.init = function (options) {
         initDockviewFromConfig(this, options);
@@ -206,12 +214,12 @@ const initDockview = (dockview, options, template) => {
             dockview.switchTheme(dockview.params.options.theme);
         }
         dockview.params.inited = false;
-        dockview.params.reset = true;
+        dockview.params.resetting = true;
         try {
             dockview.init(dockview.params.options);
         }
         finally {
-            dockview.params.reset = false;
+            dockview.params.resetting = false;
         }
     }
 

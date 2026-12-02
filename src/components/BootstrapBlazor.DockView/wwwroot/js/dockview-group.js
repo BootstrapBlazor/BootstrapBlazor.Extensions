@@ -206,12 +206,14 @@ const createGroupActions = group => {
 
 const disposeGroup = group => removeActionEvent(group)
 
+// Coalesce refreshes per instance: at most one microtask pending.
+const actionStatesPending = new WeakSet()
 const refreshActionStates = dockview => {
     if (!dockview?.params || dockview._isDisposed) return
-    if (dockview.params.actionStatesPending) return
-    dockview.params.actionStatesPending = true
+    if (actionStatesPending.has(dockview)) return
+    actionStatesPending.add(dockview)
     queueMicrotask(() => {
-        dockview.params.actionStatesPending = false
+        actionStatesPending.delete(dockview)
         if (dockview._isDisposed) return
         dockview.groups.forEach(reRenderActionStates)
 

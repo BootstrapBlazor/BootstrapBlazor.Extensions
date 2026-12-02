@@ -33,7 +33,9 @@ const installPrototypeCompat = () => {
     const removeGroup = DockviewComponent.prototype.removeGroup
     DockviewComponent.prototype.removeGroup = function (...args) {
         const group = args[0]
-        if (this.params.reset) {
+        // While the layout is resetting (or reclaiming a float origin), removal only returns panel
+        // content to the template instead of closing panels.
+        if (this.params.resetting) {
             const panels = [...group.panels];
             removeGroup.apply(this, args)
             panels.forEach(panel => {
