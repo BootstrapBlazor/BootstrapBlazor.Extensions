@@ -87,6 +87,7 @@ const saveInvisiblePanel = (dockview, invisiblePanel) => {
 
 const deleteInvisiblePanel = (dockview, invisiblePanel) => {
     const { invisiblePanels } = dockview.params;
+    if (!invisiblePanels) return
 
     dockview.params.invisiblePanels = invisiblePanels.filter(p => p.params.key !== invisiblePanel.params.key)
     saveConfig(dockview)

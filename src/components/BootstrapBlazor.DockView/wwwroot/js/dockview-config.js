@@ -157,7 +157,12 @@ const saveConfig = dockview => {
 
     if (dockview.params.options.enableLocalStorage) {
         const key = `${dockview.params.options.localStorageKey}-layout`;
-        localStorage.setItem(key, json);
+        try {
+            localStorage.setItem(key, json);
+        }
+        catch (error) {
+            console.error('Failed to save DockView layout to localStorage:', error);
+        }
     }
     else {
         dockview._saveConfig?.fire(json);

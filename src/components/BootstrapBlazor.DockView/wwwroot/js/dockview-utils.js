@@ -315,6 +315,8 @@ const syncPanelsFromOptions = (dockview, options) => {
             if (pan.title !== p.title) {
                 pan.setTitle(p.title)
             }
+            // Write the core field directly: DockviewPanel exposes no params setter, and
+            // api.updateParameters does not update DockviewPanel._params, which toJSON() serializes.
             pan._params = {
                 ...pan.params,
                 ...p.params
