@@ -17,8 +17,8 @@ namespace BootstrapBlazor.Components;
 public partial class HikVisionWebRtc : IDisposable
 {
     /// <summary>
-    /// <para lang="zh">获得/设置摄像头配置。首次交互渲染时调用 IMediaMtxService 启动网关并登记摄像头，成功后显示播放器。需在服务端注册 AddMediaMtxService；首次渲染后更改配置不会重新登记。</para>
-    /// <para lang="en">Gets or sets the camera options. On the first interactive render, calls IMediaMtxService to start the gateway and register the camera before displaying the player. Requires AddMediaMtxService on the server; changing the options after the first render does not re-register the camera.</para>
+    /// <para lang="zh">获得/设置摄像头配置。首次交互渲染时调用 IMediaMtxService 启动网关并登记摄像头，成功后显示播放器。需在服务端注册 AddMediaMtxService 并提前部署 MediaMTX 工具；组件不负责下载工具。首次渲染后更改配置不会重新登记。</para>
+    /// <para lang="en">Gets or sets the camera options. On the first interactive render, calls IMediaMtxService to start the gateway and register the camera before displaying the player. Requires AddMediaMtxService on the server and pre-deployed MediaMTX tools; the component does not download tools. Changing the options after the first render does not re-register the camera.</para>
     /// <para><version>11.0.3</version></para>
     /// </summary>
     [Parameter]

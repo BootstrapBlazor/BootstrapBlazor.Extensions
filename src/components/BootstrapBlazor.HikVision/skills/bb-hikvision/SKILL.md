@@ -56,7 +56,7 @@ builder.Services.AddMediaMtxService();
 
 `MediaMtxOptions` 包括 `MediaMtxPath`、`ApiPort`、`WebRtcPort`、`WebRtcIcePort`、`WebRtcPublicUrl` 及 `Cameras`。默认注册通过 `AddOptionsMonitor<MediaMtxOptions>()` 读取 `MediaMtxOptions` 配置节，也可通过 `AddMediaMtxService(configureOptions)` 回调显式设置。
 
-工具默认从应用目录的 `mediamtx-tools\<RID>` 查找；缺失时服务抛出异常，不自动安装或下载。需提前手动运行 CLI 的 `--download` 和 `--copy` 或自行部署；工具部署、平台支持和服务 API 详见 MediaMtx 包的 `bb-mediamtx` skill。
+工具默认从应用目录的 `mediamtx-tools\<RID>` 查找；缺失时服务抛出异常，不自动安装或下载。需提前运行 CLI 的 `--download` 和 `--copy` 或自行部署；未指定 `--rid` 时使用本机平台，指定具体 RID 时处理对应平台。`--download --rid all` 准备全部支持平台；与 `--copy` 组合时仍只复制本机平台，不能单独对 `--copy` 使用 `--rid all`。工具部署、平台支持和服务 API 详见 MediaMtx 包的 `bb-mediamtx` skill。
 
 - `RtspUrl` 是摄像机源地址；`PlayUrl` 是浏览器访问的完整 HTTP/HTTPS 播放页面地址，不能包含凭据。
 - 默认服务在摄像头 `PlayUrl` 为 `null` 时按 `WebRtcPublicUrl` 和 `Path` 生成播放地址；空字符串无效。未设置公开基址时使用 `http://127.0.0.1:<WebRtcPort>/<Path>/`。保留路径结尾的 `/`。

@@ -47,7 +47,7 @@ bb-mediamtx --download
 bb-mediamtx --copy --output .\publish
 ```
 
-`--download` 准备本机缓存，`--copy` 从缓存复制到指定目录的 `mediamtx-tools\<RID>`；跨平台部署需分别指定目标 `--rid`。CLI 失败时输出警告，但仍以成功状态退出，应检查提示和目标文件。服务不会自动下载工具；工具缺失、网关启动失败和摄像头登记失败分别显示对应提示。
+`--download` 未指定 `--rid` 时准备本机平台的缓存，指定具体 RID 时只准备该平台，指定 `--rid all` 时准备全部支持平台。`--copy` 从缓存复制到指定目录的 `mediamtx-tools\<RID>`，未指定 RID 时复制本机平台；跨平台复制需指定目标 `--rid`。组合 `--download --copy --rid all` 时会准备全部平台缓存，但只复制本机平台；`--copy --rid all` 无效。CLI 失败时输出警告，但仍以成功状态退出，应检查提示和目标文件。服务不会自动下载工具；工具缺失、网关启动失败和摄像头登记失败分别显示对应提示。
 
 默认网关的 HTTP、Control API 和 ICE 仅监听回环地址。远程播放需要可达的信令和媒体路径、HTTPS 与鉴权；仅设置 `WebRtcPublicUrl` 或 `PlayUrl` 不会改变 ICE 地址。工具部署、配置及安全限制详见 `BootstrapBlazor.MediaMtx` 包文档。
 
