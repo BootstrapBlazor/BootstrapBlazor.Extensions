@@ -1,26 +1,19 @@
 # BootstrapBlazor.MediaMtx.Cli
 
-独立的轻量 .NET CLI 工具，负责部署 MediaMTX 可执行文件和许可证。通过 `--download` 按目标 RID 从 [MediaMTX GitHub Releases](https://github.com/bluenviron/mediamtx/releases) 下载并校验缓存，再复制到输出目录的 `mediamtx-tools\<RID>`。NuGet 工具包不内置 MediaMTX 二进制文件。需要 .NET 11 或更高版本。
+独立的 .NET CLI 工具，用于下载、校验和缓存 [MediaMTX](https://github.com/bluenviron/mediamtx/releases)，并将可执行文件和许可证复制到应用目录。工具包不包含 MediaMTX 二进制文件；`BootstrapBlazor.MediaMtx` 主包也不会自动安装 CLI 或下载 MediaMTX。
 
-## 使用
+CLI 目标为 .NET 11：安装工具需要 .NET SDK，运行需要 .NET 11 运行时。若只有更高主版本的运行时，需另行启用运行时 roll-forward。
 
-```powershell
-dotnet tool install -g BootstrapBlazor.MediaMtx.Cli --prerelease
-```
+## 安装
 
-先准备缓存，再在编译或发布后的应用目录复制工具：
+全局安装后使用 `bb-mediamtx`：
 
 ```powershell
-bb-mediamtx --download
-Push-Location .\publish
-bb-mediamtx --copy
-Pop-Location
+dotnet tool install -g BootstrapBlazor.MediaMtx.Cli
+bb-mediamtx --help
 ```
 
-`--download` 只检查或下载缓存，不写入当前目录；未传 `--rid` 时准备当前平台，传入具体 RID 时准备指定平台，传入 `--rid all` 时准备全部支持平台。下载时显示进度，有文件大小时显示百分比，否则显示已下载字节数；准备全部平台时，单个平台失败会输出警告并继续处理其他平台。
-`--copy` 只从已校验的缓存复制，不联网；缓存缺失或损坏时先执行 `--download`。两个参数可组合使用。
-CLI 失败或取消时输出警告并以成功状态退出，不阻断宿主构建或发布；需检查警告并确认工具已部署。
-也支持宿主手动维护的根目录 `dotnet-tools.json` 工具清单。例如：
+如需安装预览版，可在安装命令中添加 `--prerelease`。也可在宿主中维护本地工具清单；例如项目根目录的 `dotnet-tools.json`：
 
 ```json
 {
@@ -28,52 +21,92 @@ CLI 失败或取消时输出警告并以成功状态退出，不阻断宿主构�
   "isRoot": true,
   "tools": {
     "bootstrapblazor.mediamtx.cli": {
-      "version": "11.0.1-beta01",
+      "version": "11.0.2",
       "commands": ["bb-mediamtx"]
     }
   }
 }
 ```
 
-以下示例假定应用已发布到仓库根目录下的 `.\publish`。本地工具使用 `dotnet bb-mediamtx` 调用，不需要全局安装：
+从包含该清单的目录还原和调用本地工具：
 
 ```powershell
 dotnet tool restore --tool-manifest .\dotnet-tools.json
-dotnet bb-mediamtx --download --rid linux-arm64
-Push-Location .\publish
-dotnet bb-mediamtx --copy --rid linux-arm64
-Pop-Location
+dotnet bb-mediamtx --help
 ```
 
-无参数时从已校验的缓存复制缺失文件；缓存缺失或损坏时先执行 `--download`。`--rid` 指定目标平台，未传或显式传入空值时使用当前系统和架构。`--download --rid all` 准备全部平台；组合 `--download --copy --rid all` 时准备全部平台，但只复制当前平台。`all` 不能单独用于复制。`--output` 指定输出基目录，省略时使用当前工作目录；相对路径相对于当前工作目录。固定 MediaMTX 版本为 `1.21.4`，工具复制到输出基目录的 `mediamtx-tools\<RID>`。单独 `--download` 不复制文件，`--output` 对其无影响。
+清单和工具包由宿主维护；普通 NuGet restore 不会还原本地工具。以下示例使用全局工具，本地工具将 `bb-mediamtx` 替换为 `dotnet bb-mediamtx` 即可。
+
+## 参数
+
+```text
+bb-mediamtx [--download] [--copy] [--rid <rid>] [--output <directory>] [--force]
+bb-mediamtx --help
+```
+
+参数顺序不限；参数名和 RID 区分大小写，动作及其选项不能重复。包含 `--help` 或 `-h` 时只显示帮助。
+
+| 参数 | 说明 |
+| --- | --- |
+| `--download` | 检查目标 RID 的缓存，缺失或校验失败时从 GitHub 下载并校验；不单独复制到输出目录。下载时显示资源地址和进度。 |
+| `--copy` | 从已校验的缓存复制工具和许可证，不联网；缓存缺失或损坏时输出警告。可与 `--download` 组合。 |
+| `--rid <rid>` | 指定目标平台。省略或显式传入空字符串时使用当前操作系统和架构。`--download --rid all` 准备全部支持平台；与 `--copy` 组合时只复制本机平台。`all` 不能单独用于复制。 |
+| `--output <directory>` | 复制的输出基目录。省略时使用命令执行时的当前工作目录；相对路径也以当前工作目录为基准。仅下载时不使用此参数。 |
+| `--force` | 复制时覆盖输出目录中已有的可执行文件和许可证，不强制重新下载；有效缓存仍会复用。单独 `--download` 不能与 `--force` 组合。 |
+| `--help`、`-h` | 显示帮助，不执行下载或复制。 |
+
+支持的 RID 为 `win-x64`、`linux-x64`、`linux-arm64`、`linux-arm`（ARMv7）、`osx-x64` 和 `osx-arm64`。未指定动作时，默认从缓存复制到当前目录；例如 `bb-mediamtx --rid linux-x64 --output .\publish` 等同于使用相同参数的 `--copy`。
+
+复制到 `<输出基目录>\mediamtx-tools\<RID>`，文件为 `mediamtx.exe`（Windows）或 `mediamtx`（其他平台），以及 `LICENSE.MediaMTX`。CLI 不查找工程，也不自动推断编译或发布输出目录。
+
+不带 `--force` 时，输出文件已存在就保留，缺少的文件才会复制。无参数或仅复制时，如果两个文件都已存在，CLI 会直接跳过，不校验缓存或输出文件内容。需要更新已有输出时使用 `--force`。
+
+## 常用示例
+
+准备本机平台缓存，并复制到发布目录：
 
 ```powershell
+bb-mediamtx --download
+bb-mediamtx --copy --output .\publish
+```
+
+准备指定平台并复制；也可以合并两个动作：
+
+```powershell
+bb-mediamtx --download --rid linux-arm64
+bb-mediamtx --copy --rid linux-arm64 --output .\publish
+
 bb-mediamtx --download --copy --rid linux-arm64 --output .\publish
 ```
 
-强制覆盖已有工具和许可证，可与 `--rid` 组合，参数顺序不限：
+预热全部平台缓存，或者预热全部平台并只复制本机平台：
 
 ```powershell
-bb-mediamtx --copy --force
-bb-mediamtx --copy --rid linux-arm64 --force
+bb-mediamtx --download --rid all
+bb-mediamtx --download --copy --rid all --output .\publish
 ```
 
-支持 `win-x64`、`linux-x64`、`linux-arm64`、`linux-arm`（ARMv7）、`osx-x64` 和 `osx-arm64`。该工具只部署 MediaMTX，不增加核心包引用；应用仍需引用 `BootstrapBlazor.MediaMtx` 并调用 `AddMediaMtxService()`。
+覆盖目标平台已有工具和许可证：
+
+```powershell
+bb-mediamtx --copy --rid linux-arm64 --output .\publish --force
+```
+
+## 缓存和故障排查
+
+CLI 固定使用 MediaMTX `1.21.4`，缓存位于本机应用数据目录下的 `BootstrapBlazor\mediamtx\v1.21.4\<RID>`，构建和发布共用。下载通过 GitHub 发布 API 获取资源，校验 SHA-256 后只提取可执行文件和许可证，不使用压缩包中的 `mediamtx.yml`。有效缓存会校验后复用；下载进度在可获取文件大小时显示百分比，否则显示已下载字节数。
+
+`--download --rid all` 逐个平台处理，某个平台失败会输出警告并继续；其他模式处理指定或本机平台。参数、下载、校验、复制失败或取消时 CLI 输出警告，但仍以成功状态退出，以免阻断宿主构建或发布。因此不能只依据退出码判断是否部署成功，应检查警告及目标文件。
+
+离线构建前需在有网络时准备目标 RID 的缓存，并提前安装 CLI。若复制时提示缓存缺失或损坏，先用相同 RID 执行 `--download`。如需更新已经存在的输出文件，复制时添加 `--force`；它不强制从 GitHub 重新下载。
+
+在 Linux/macOS 上安装时会设置可执行权限；从 Windows 跨平台复制后，需在目标机器上设置执行权限。`--force` 不能绕过文件占用或权限限制。
 
 ## 宿主构建与发布
 
-- 通过 GitHub 发布 API 选择资源，验证 SHA-256 后只解压可执行文件和许可证，不使用压缩包内的 `mediamtx.yml`。
-- CLI 不读取或修改工程，不创建或更新工具清单，不生成、导入、迁移或清理构建规则和 `.targets` 文件。
-- 构建、发布调用由宿主维护：先执行 `dotnet tool restore` 还原 CLI，再使用 `--output "$([MSBuild]::EnsureTrailingSlash('$(TargetDir)'))."` 或 `--output "$([MSBuild]::EnsureTrailingSlash('$(PublishDir)'))."` 指定目录；末尾的 `.` 可避免 Windows 上目录末尾反斜杠转义结束引号。跨平台使用 `--rid "$(MediaMtxRidArgument)"` 传入 RID 值，属性为空时使用本机 RID。普通 NuGet restore 不会自动还原 .NET 本地工具，也不下载 MediaMTX。
-- 无参数或仅 `--copy` 时先检查输出目录的 `mediamtx-tools\<RID>`：可执行文件和许可证都存在时立即结束，不读取文件内容、不校验缓存、不下载或覆盖；缺少文件时只补齐缺失文件。`--force` 跳过输出存在性判断，覆盖两个输出文件；有效缓存仍可复用，不强制重新下载。单独 `--download` 不能与 `--force` 组合。
-- 默认缓存位于本机应用数据目录的 `BootstrapBlazor\mediamtx\v<version>\<RID>`，构建和发布共用。`--download` 校验有效缓存并复用，缺失或损坏时下载；`--copy` 和无参数模式在缓存缺失或校验失败时输出警告，不会下载。按缓存项加锁，临时解压并在完成后写入安装记录；损坏的 JSON 记录会先输出诊断。
-- 宿主的 `dotnet publish --no-build` 仍可通过 Publish Target 调用 CLI；单文件发布时工具仍作为外部文件保留。这不是 CLI 的 `publish` 子命令。
-- 默认 MediaMTX 版本和缓存位置由 CLI 固定；输出位置由 `--output` 或工作目录决定。升级默认版本时更新 CLI 包，并在已有输出目录执行 `--force`，否则默认存在性检查会保留旧工具。
-- 使用 `dotnet tool restore --add-source` 添加私有或本地 CLI 包源。工具包和清单由宿主提前准备，不由 CLI 生成。
-- 宿主可在构建、发布后手动调用 CLI，必要时将操作纳入宿主维护的构建规则并跳过 IDE 设计时构建。MediaMtx 服务运行时不安装 CLI 或下载工具。参数、下载、校验或复制失败以及取消时输出警告，但退出码仍为零。`--force` 不绕过操作系统的权限和文件占用限制，必要时先停止使用该工具的应用。
-- 在 Linux/macOS 上安装时自动设置可执行权限。从 Windows 跨平台发布后，需要在目标机器上设置执行权限。
+CLI 不读取或修改工程，不创建或更新工具清单，也不生成构建规则或 `.targets` 文件。宿主负责还原工具，并在构建或发布后调用 CLI；应用仍需引用 `BootstrapBlazor.MediaMtx` 并调用 `AddMediaMtxService()`。
 
-宿主可先发布，再复制目标 RID 的缓存：
+例如先发布，再从缓存复制目标平台的工具：
 
 ```powershell
 dotnet publish .\MyApp.csproj -r linux-x64 --self-contained false --output .\publish
@@ -81,11 +114,13 @@ dotnet bb-mediamtx --download --rid linux-x64
 dotnet bb-mediamtx --copy --rid linux-x64 --output .\publish
 ```
 
-离线构建需要预先准备 CLI 包，并在有网络时执行 `bb-mediamtx --download --rid <RID>` 预热对应缓存，再在输出目录执行 `--copy`。
+从 MSBuild 调用时，若 `MediaMtxRidArgument` 只包含 RID 值，可使用 `--rid "$(MediaMtxRidArgument)"`；属性为空时使用本机 RID。Build 和 Publish 输出目录需通过 `--output` 显式指定，例如 `--output "$([MSBuild]::EnsureTrailingSlash('$(TargetDir)'))."` 或 `--output "$([MSBuild]::EnsureTrailingSlash('$(PublishDir)'))."`。末尾的 `.` 可避免 Windows 目录末尾反斜杠转义结束引号。宿主维护的构建规则应跳过 IDE 设计时构建。
+
+`dotnet publish --no-build` 仍可通过宿主的 Publish Target 调用 CLI；单文件发布时工具仍作为外部文件保留。升级 CLI 固定的 MediaMTX 版本后，已有输出文件不会自动覆盖，应使用 `--force`。
 
 ## 源码开发
 
-源码开发时先手动打包 CLI，并通过 `dotnet tool restore --tool-manifest .\dotnet-tools.json --add-source <本地包目录>` 还原工具。CLI 不向宿主工程添加打包或包源配置。全局安装本地预览包时仍需 `--prerelease`：
+源码开发时先手动打包 CLI，并通过 `dotnet tool restore --tool-manifest .\dotnet-tools.json --add-source <本地包目录>` 还原工具。全局安装本地预览包时可使用：
 
 ```powershell
 dotnet tool install -g BootstrapBlazor.MediaMtx.Cli --prerelease --add-source <本地包目录>
