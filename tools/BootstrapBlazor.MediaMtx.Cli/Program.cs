@@ -8,20 +8,39 @@ using BootstrapBlazor.MediaMtx.Cli;
 if (args.Contains("--help") || args.Contains("-h"))
 {
     await Console.Out.WriteLineAsync("""
-        bb-mediamtx [--download] [--copy] [--rid <rid>] [--output <directory>] [--force]
+        Usage: bb-mediamtx [--download] [--copy] [--rid <rid>] [--output <directory>] [--force]
+               bb-mediamtx --help
+               bb-mediamtx -h
 
-        Without an action, copies missing tools from the verified cache to the output directory.
-        The tool cache is stored under local application data in BootstrapBlazor/mediamtx.
-        --download Prepare and verify the cache for the selected RID.
-        --copy     Copy from a verified cache to mediamtx-tools/<rid> in the output directory.
-                   Missing or invalid cache fails without downloading. Can be combined with --download.
-        --rid      win-x64, linux-x64, linux-arm64, linux-arm, osx-x64, osx-arm64.
-                   Defaults to the current platform; an empty value also selects it.
-                   With --download, all prepares every platform; --copy then copies the current platform.
-        --output   Base directory for copied tools; defaults to the current working directory.
-        --force    Overwrite the output executable and license; does not force a download.
-        Failures are reported as warnings and do not produce a nonzero exit code.
-        """);
+        Without --download or --copy, copy missing files from the cache.
+        --download          Verify the cache for the selected RID; download from GitHub if missing
+                            or invalid. Shows the download URL and progress. Does not copy by itself.
+        --copy              Copy the executable and license from the verified cache without downloading.
+                            Can be combined with --download.
+        --rid <rid>         Select win-x64, linux-x64, linux-arm64, linux-arm, osx-x64, or osx-arm64.
+                            Omitted or empty selects the current OS and architecture.
+                            With --download, all prepares every supported RID; combined with --copy,
+                            only the current RID is copied. all cannot be used for copy alone.
+                            When preparing all RIDs, failures are reported and processing continues.
+        --output <directory> Base directory for copies; defaults to the current working directory.
+                            Relative paths are based on the current working directory.
+                            Files go to mediamtx-tools/<rid> under this directory.
+        --force             Overwrite existing output files; does not force a download.
+                            Cannot be used with --download unless --copy is also specified.
+        --help, -h          Show this help without performing other actions.
+
+        Existing output files are preserved unless --force is used. Copy-only skips cache validation
+        when both output files already exist. The cache is under local application data in
+        BootstrapBlazor/mediamtx. Options and RIDs are case-sensitive; options other than help
+        cannot be repeated.
+        Failures and cancellations are warnings and do not produce a nonzero exit code.
+
+        Examples:
+          bb-mediamtx --download
+          bb-mediamtx --download --rid all
+          bb-mediamtx --download --copy --rid linux-arm64 --output publish
+          bb-mediamtx --copy --rid linux-arm64 --output publish --force
+        """, CancellationToken.None);
     return;
 }
 
