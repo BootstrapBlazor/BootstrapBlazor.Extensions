@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 // Maintainer: Argo Zhang(argo@live.ca) Website: https://www.blazor.zone
 
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Net;
 using System.Net.Http.Json;
@@ -10,7 +11,8 @@ using System.Text.Json;
 
 namespace BootstrapBlazor.Components;
 
-sealed class MediaMtxService(IOptions<MediaMtxOptions> options) : IMediaMtxService, IDisposable
+sealed partial class MediaMtxService(IOptions<MediaMtxOptions> options, ILogger<MediaMtxService> logger,
+    IMediaMtxProcessLauncher launcher) : IMediaMtxService, IAsyncDisposable
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly HashSet<string?> _registeredPaths = new(StringComparer.Ordinal);
@@ -20,14 +22,16 @@ sealed class MediaMtxService(IOptions<MediaMtxOptions> options) : IMediaMtxServi
         Timeout = TimeSpan.FromSeconds(10)
     };
     private string? _apiPassword;
+    private int _disposeState;
 
-    public async Task SetGatewayStateAsync(string? apiPassword)
+    public async Task<bool> SetGatewayStateAsync(string? apiPassword)
     {
-        await _gate.WaitAsync();
+        await _gate.WaitAsync().ConfigureAwait(false);
         try
         {
             _apiPassword = apiPassword;
             _registeredPaths.Clear();
+            return true;
         }
         finally
         {
@@ -35,18 +39,28 @@ sealed class MediaMtxService(IOptions<MediaMtxOptions> options) : IMediaMtxServi
         }
     }
 
-    public async Task<string> AddOrUpdateAsync(MediaMtxCameraOptions camera, CancellationToken cancellationToken = default)
+    public async Task<string?> AddOrUpdateAsync(MediaMtxCameraOptions camera, CancellationToken cancellationToken = default)
     {
         var path = camera.Path;
+        if (string.IsNullOrEmpty(path))
+        {
+            throw new ArgumentException("Camera Path is required.", nameof(camera));
+        }
         var source = BuildRtspSourceUrl(camera) ?? throw new ArgumentException("Camera URL must be an absolute RTSP or RTSPS URL.", nameof(camera));
         var playerBaseUrl = options.Value.GetWebRtcPublicUri()?.AbsoluteUri ?? $"http://127.0.0.1:{options.Value.WebRtcPort}/";
+        var playerUrl = camera.PlayUrl ?? $"{playerBaseUrl}{path}/";
+        if (!Uri.TryCreate(playerUrl, UriKind.Absolute, out var player) ||
+            player.Scheme is not ("http" or "https") || player.UserInfo.Length != 0)
+        {
+            throw new ArgumentException("Camera PlayUrl must be an absolute HTTP or HTTPS URL without credentials.", nameof(camera));
+        }
         var content = new { source, rtspTransport = "tcp", sourceOnDemand = true };
         await _gate.WaitAsync(cancellationToken);
         try
         {
             await AddOrUpdatePathAsync(path, content, cancellationToken);
             _registeredPaths.Add(path);
-            return $"{playerBaseUrl}{path}/";
+            return playerUrl;
         }
         finally
         {
@@ -54,13 +68,14 @@ sealed class MediaMtxService(IOptions<MediaMtxOptions> options) : IMediaMtxServi
         }
     }
 
-    public async Task RemoveAsync(string path, CancellationToken cancellationToken = default)
+    public async Task<bool> RemoveAsync(string path, CancellationToken cancellationToken = default)
     {
         await _gate.WaitAsync(cancellationToken);
         try
         {
             await SendAsync(HttpMethod.Delete, $"config/paths/delete/{path}", null, cancellationToken);
             _registeredPaths.Remove(path);
+            return true;
         }
         finally
         {
@@ -137,8 +152,8 @@ sealed class MediaMtxService(IOptions<MediaMtxOptions> options) : IMediaMtxServi
 
     internal static string? BuildRtspSourceUrl(MediaMtxCameraOptions camera)
     {
-        if (!Uri.TryCreate(camera.Url, UriKind.Absolute, out var source) ||
-            source.Scheme is not ("rtsp" or "rtsps") || source.Host.Length == 0)
+        if (!Uri.TryCreate(camera.RtspUrl, UriKind.Absolute, out var source) ||
+            source.Scheme is not ("rtsp" or "rtsps") || source.Host.Length == 0 || source.UserInfo.Length != 0)
         {
             return null;
         }
@@ -154,9 +169,25 @@ sealed class MediaMtxService(IOptions<MediaMtxOptions> options) : IMediaMtxServi
         return url.Insert(authorityStart, credentials);
     }
 
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
-        _client.Dispose();
-        _gate.Dispose();
+        if (Interlocked.Exchange(ref _disposeState, 1) != 0)
+        {
+            return;
+        }
+
+        _stopping.Cancel();
+        await _startupGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            await StopGatewayAsync().ConfigureAwait(false);
+            _client.Dispose();
+            _gate.Dispose();
+        }
+        finally
+        {
+            _startupGate.Release();
+            _stopping.Dispose();
+        }
     }
 }
