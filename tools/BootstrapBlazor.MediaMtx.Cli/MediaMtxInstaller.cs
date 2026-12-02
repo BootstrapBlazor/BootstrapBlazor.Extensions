@@ -13,9 +13,13 @@ using System.Text.RegularExpressions;
 
 namespace BootstrapBlazor.MediaMtx.Cli;
 
-static class MediaMtxInstaller
+static partial class MediaMtxInstaller
 {
     private const string Repository = "https://api.github.com/repos/bluenviron/mediamtx";
+    private static readonly JsonSerializerOptions _jsonOptions = new()
+    {
+        WriteIndented = true
+    };
     private static readonly Dictionary<string, string> _platforms = new(StringComparer.Ordinal)
     {
         ["win-x64"] = "windows_amd64.zip",
@@ -26,13 +30,13 @@ static class MediaMtxInstaller
         ["osx-arm64"] = "darwin_arm64.tar.gz"
     };
 
-    public static async Task DownloadAllAsync(string? output, CancellationToken cancellationToken, bool copy, bool force)
+    public static async Task DownloadAllAsync(string? output, bool copy, bool force, CancellationToken cancellationToken)
     {
         foreach (var rid in _platforms.Keys)
         {
             try
             {
-                await DeployAsync(rid, null, cancellationToken, download: true, copy: false, force: false, skipExistingOutput: false);
+                await DeployAsync(rid, null, download: true, copy: false, force: false, skipExistingOutput: false, cancellationToken);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -40,18 +44,18 @@ static class MediaMtxInstaller
             }
             catch (Exception exception)
             {
-                await Console.Out.WriteLineAsync($"[MediaMTX] Warning - deployment failed for {rid}: {exception.Message}");
+                await Console.Out.WriteLineAsync($"[MediaMTX] Warning - deployment failed for {rid}: {exception.Message}", cancellationToken);
             }
         }
 
         if (copy)
         {
-            await DeployAsync(null, output, cancellationToken, download: false, copy: true, force, skipExistingOutput: false);
+            await DeployAsync(null, output, download: false, copy: true, force, skipExistingOutput: false, cancellationToken);
         }
     }
 
-    public static async Task DeployAsync(string? rid, string? output, CancellationToken cancellationToken, bool download, bool copy,
-        bool force, bool skipExistingOutput)
+    public static async Task DeployAsync(string? rid, string? output, bool download, bool copy,
+        bool force, bool skipExistingOutput, CancellationToken cancellationToken)
     {
         rid ??= GetCurrentRid();
         if (!_platforms.TryGetValue(rid, out var platform))
@@ -65,7 +69,7 @@ static class MediaMtxInstaller
         if (copy && skipExistingOutput && !force && File.Exists(Path.Combine(outputDirectory, executableName)) &&
             File.Exists(Path.Combine(outputDirectory, "LICENSE.MediaMTX")))
         {
-            await Console.Out.WriteLineAsync($"MediaMTX tools already exist at {outputDirectory}; skipping deployment.");
+            await Console.Out.WriteLineAsync($"MediaMTX tools already exist at {outputDirectory}; skipping deployment.", cancellationToken);
             return;
         }
 
@@ -85,10 +89,10 @@ static class MediaMtxInstaller
             await GetHashAsync(license, cancellationToken) == installed.LicenseSha256)
         {
             SetExecutablePermission(executable);
-            await Console.Out.WriteLineAsync($"MediaMTX {tag} for {rid}: verified cached tools at {toolDirectory}");
+            await Console.Out.WriteLineAsync($"MediaMTX {tag} for {rid}: verified cached tools at {toolDirectory}", cancellationToken);
             if (copy)
             {
-                await CopyToolsAsync(toolDirectory, rid, outputDirectory, cancellationToken, force);
+                await CopyToolsAsync(toolDirectory, rid, outputDirectory, force, cancellationToken);
             }
             return;
         }
@@ -119,7 +123,7 @@ static class MediaMtxInstaller
         {
             var archivePath = Path.Combine(staging, platform.EndsWith(".zip", StringComparison.Ordinal) ? "archive.zip" : "archive.tar.gz");
             var assetUrl = GetAssetUrl(asset);
-            await Console.Out.WriteLineAsync($"Downloading {assetName} from {assetUrl}");
+            await Console.Out.WriteLineAsync($"Downloading {assetName} from {assetUrl}", cancellationToken);
             await DownloadAsync(client, assetUrl, archivePath, cancellationToken);
             if (await GetHashAsync(archivePath, cancellationToken) != digest)
             {
@@ -141,13 +145,13 @@ static class MediaMtxInstaller
             File.Move(stagedExecutable, executable, overwrite: true);
             File.Move(stagedLicense, license, overwrite: true);
             var stagedMarker = Path.Combine(staging, "installation.json");
-            await File.WriteAllTextAsync(stagedMarker, JsonSerializer.Serialize(installation, new JsonSerializerOptions { WriteIndented = true }), cancellationToken);
+            await File.WriteAllTextAsync(stagedMarker, JsonSerializer.Serialize(installation, _jsonOptions), cancellationToken);
             File.Move(stagedMarker, markerPath, overwrite: true);
-            await Console.Out.WriteLineAsync($"Prepared MediaMTX {tag} for {rid}.");
-            await Console.Out.WriteLineAsync($"Tools: {toolDirectory}");
+            await Console.Out.WriteLineAsync($"Prepared MediaMTX {tag} for {rid}.", cancellationToken);
+            await Console.Out.WriteLineAsync($"Tools: {toolDirectory}", cancellationToken);
             if (copy)
             {
-                await CopyToolsAsync(toolDirectory, rid, outputDirectory, cancellationToken, force);
+                await CopyToolsAsync(toolDirectory, rid, outputDirectory, force, cancellationToken);
             }
         }
         finally
@@ -168,7 +172,7 @@ static class MediaMtxInstaller
         }
         catch (JsonException exception)
         {
-            await Console.Error.WriteLineAsync($"Invalid MediaMTX cache record '{markerPath}': {exception.Message}.");
+            await Console.Error.WriteLineAsync($"Invalid MediaMTX cache record '{markerPath}': {exception.Message}.", cancellationToken);
             return null;
         }
     }
@@ -200,20 +204,20 @@ static class MediaMtxInstaller
                 var percent = (int)Math.Min(100, downloaded * 100.0 / total.Value);
                 if (percent >= lastPercent + 5)
                 {
-                    await Console.Out.WriteLineAsync($"Downloaded {downloaded} / {total} bytes ({percent}%).");
+                    await Console.Out.WriteLineAsync($"Downloaded {downloaded} / {total} bytes ({percent}%).", cancellationToken);
                     lastPercent = percent;
                 }
             }
             else if (timer.Elapsed >= TimeSpan.FromSeconds(1))
             {
-                await Console.Out.WriteLineAsync($"Downloaded {downloaded} bytes.");
+                await Console.Out.WriteLineAsync($"Downloaded {downloaded} bytes.", cancellationToken);
                 timer.Restart();
             }
         }
-        await Console.Out.WriteLineAsync($"Download complete: {downloaded} bytes.");
+        await Console.Out.WriteLineAsync($"Download complete: {downloaded} bytes.", cancellationToken);
     }
 
-    private static async Task CopyToolsAsync(string toolDirectory, string rid, string destinationDirectory, CancellationToken cancellationToken, bool force)
+    private static async Task CopyToolsAsync(string toolDirectory, string rid, string destinationDirectory, bool force, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(destinationDirectory);
         var executableName = rid == "win-x64" ? "mediamtx.exe" : "mediamtx";
@@ -244,7 +248,7 @@ static class MediaMtxInstaller
                 File.Delete(temporary);
             }
         }
-        await Console.Out.WriteLineAsync($"MediaMTX tools copied to {destinationDirectory}");
+        await Console.Out.WriteLineAsync($"MediaMTX tools copied to {destinationDirectory}", cancellationToken);
     }
 
     private static async Task<FileStream> AcquireCacheLockAsync(string path, CancellationToken cancellationToken)
@@ -307,12 +311,15 @@ static class MediaMtxInstaller
 
     private static string ValidateHash(string value)
     {
-        if (!Regex.IsMatch(value, "^[0-9a-fA-F]{64}$", RegexOptions.CultureInvariant))
+        if (!Sha256Regex().IsMatch(value))
         {
             throw new InvalidDataException("The release SHA-256 checksum is invalid.");
         }
         return value.ToLowerInvariant();
     }
+
+    [GeneratedRegex("^[0-9a-fA-F]{64}$", RegexOptions.CultureInvariant)]
+    private static partial Regex Sha256Regex();
 
     private static async Task<string> GetHashAsync(string path, CancellationToken cancellationToken)
     {

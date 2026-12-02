@@ -83,19 +83,19 @@ try
     if (download && rid == "all")
     {
         cancellation.CancelAfter(TimeSpan.FromMinutes(30));
-        await MediaMtxInstaller.DownloadAllAsync(output, cancellation.Token, copy, force);
+        await MediaMtxInstaller.DownloadAllAsync(output, copy, force, cancellation.Token);
     }
     else
     {
-        await MediaMtxInstaller.DeployAsync(rid, output, cancellation.Token, download, copy || defaultAction, force,
-            skipExistingOutput: !download);
+        await MediaMtxInstaller.DeployAsync(rid, output, download, copy || defaultAction, force,
+            skipExistingOutput: !download, cancellationToken: cancellation.Token);
     }
 }
 catch (OperationCanceledException)
 {
-    await Console.Out.WriteLineAsync("[MediaMTX] Warning - deployment was canceled or timed out.");
+    await Console.Out.WriteLineAsync("[MediaMTX] Warning - deployment was canceled or timed out.", CancellationToken.None);
 }
 catch (Exception exception)
 {
-    await Console.Out.WriteLineAsync($"[MediaMTX] Warning - deployment failed: {exception.Message}");
+    await Console.Out.WriteLineAsync($"[MediaMTX] Warning - deployment failed: {exception.Message}", CancellationToken.None);
 }
