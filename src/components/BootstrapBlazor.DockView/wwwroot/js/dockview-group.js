@@ -335,5 +335,5 @@ const closeGroup = group => {
     group.api.close()
 }
 
-export { onAddGroup, addPanelFromOptions, addPanelFromOptions as addGroupWithPanel, applyGroupLock, applyGroupLock as toggleLock, disposeGroup, closeEdgeGroup, onMaximizedGroupChange, refreshActionStates, isLocked };
+export { onAddGroup, addPanelFromOptions, applyGroupLock, disposeGroup, closeEdgeGroup, onMaximizedGroupChange, refreshActionStates, isLocked };
 export { unpinFromEdge, observeFloatingGroupLocationChange, observeOverlayChange } from "./dockview-group-window.js";

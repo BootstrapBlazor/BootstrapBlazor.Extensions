@@ -183,4 +183,3 @@ const reconcileComponentLock = (dockview, options, savedLockState) => {
 };
 
 export { initDockviewFromConfig, saveConfig };
-export { syncLayoutWithOptions } from "./dockview-layout.js";

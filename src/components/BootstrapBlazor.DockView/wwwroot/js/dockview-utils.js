@@ -338,4 +338,4 @@ const applyGlobalGroupLock = (dockview, options) => {
 }
 
 export { markFirstVisibleElement };
-export { createDockview, createDockview as cerateDockview };
+export { createDockview };

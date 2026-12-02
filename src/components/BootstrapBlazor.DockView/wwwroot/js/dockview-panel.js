@@ -116,4 +116,4 @@ export const movePanelContentToTemplate = (panel, titleMenu = false) => {
     }
 }
 
-export { updateCloseButton, updateTitle, getOptionPanels, getOptionPanels as getPanelsFromOptions, findContentFromPanels, normalizeRenderer };
+export { updateCloseButton, updateTitle, getOptionPanels, findContentFromPanels, normalizeRenderer };
