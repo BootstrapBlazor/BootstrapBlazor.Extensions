@@ -27,12 +27,12 @@ const resetActionStates = (group, actionContainer) => {
     const noOrigin = group.model.location.type == 'floating' && !findOriginGroup(group)
     actionContainer.classList.toggle('bb-no-origin', noOrigin)
     // bb-show-lock only gates the button; apply the lock STATE regardless so a locked group stays locked when showLock=false.
-    actionContainer.classList.toggle('bb-show-lock', !!shouldShowLock(dockview, group))
+    actionContainer.classList.toggle('bb-show-lock', optionShown(dockview, group, 'showLock'))
     if (isLocked(group)) {
         applyGroupLock(group, actionContainer, true, false)
     }
 
-    const showPinButton = isEdge || !!(shouldShowPin(dockview, group) && shouldShowFloat(dockview, group) && !noOrigin)
+    const showPinButton = isEdge || (optionShown(dockview, group, 'showPin') && optionShown(dockview, group, 'showFloat') && !noOrigin)
     actionContainer.classList.toggle('bb-show-pin', showPinButton)
     if (showPinButton) {
         actionContainer.classList.toggle('bb-pin', isEdgeGroup(group));
@@ -40,12 +40,12 @@ const resetActionStates = (group, actionContainer) => {
         toggleIconDisabled(actionContainer, '.bb-dockview-control-icon-pin, .bb-dockview-control-icon-pushpin', !canPin(group))
     }
 
-    const showMaxButton = !isEdge && (!!shouldShowMaximize(dockview, group) || !!isGroupMaximized(group))
+    const showMaxButton = !isEdge && (optionShown(dockview, group, 'showMaximize') || !!isGroupMaximized(group))
     actionContainer.classList.toggle('bb-show-maximize', showMaxButton)
     if (showMaxButton && isGroupMaximized(group)) {
         setGroupMaximizeClass(group, true);
     }
-    const showFloatButton = !isEdge && (!!shouldShowFloat(dockview, group) || isFloatingGroup(group))
+    const showFloatButton = !isEdge && (optionShown(dockview, group, 'showFloat') || isFloatingGroup(group))
     actionContainer.classList.toggle('bb-show-float', showFloatButton)
     if (showFloatButton) {
         if (isFloatingGroup(group)) {
@@ -69,17 +69,12 @@ const toggleIconDisabled = (actionContainer, selector, disabled) => {
     actionContainer.querySelectorAll(selector).forEach(icon => icon.classList.toggle('bb-disabled', !!disabled))
 }
 
-const shouldShowLock = (dockview, group) => {
+// A panel follows the DockView option when its own value is unset (null or missing).
+const optionShown = (dockview, group, key) => {
     const { options } = dockview.params;
-    return group.panels.every(panel => panel.params.showLock === null)
-        ? options.showLock
-        : group.panels.some(panel => panel.params.showLock === true)
-}
-const shouldShowPin = (dockview, group) => {
-    const { options } = dockview.params;
-    return group.panels.every(panel => panel.params.showPin === null || panel.params.showPin === undefined)
-        ? options.showPin
-        : group.panels.some(panel => panel.params.showPin === true)
+    return group.panels.every(panel => panel.params[key] == null)
+        ? !!options[key]
+        : group.panels.some(panel => panel.params[key] === true)
 }
 const isEdgeGroup = group => {
     return group.model.location.type == 'edge'
@@ -97,12 +92,6 @@ const isFloatingGroup = (group) => {
     return group.model.location.type == 'floating'
 }
 const isFloatingPackup = (group) => !!group.getParams().packup?.isPackup
-const shouldShowMaximize = (dockview, group) => {
-    const { options } = dockview.params;
-    return group.panels.every(p => p.params.showMaximize === null)
-        ? options.showMaximize
-        : group.panels.some(p => p.params.showMaximize === true);
-}
 
 const isGroupMaximized = (group) => {
     const type = group.model.location.type
@@ -110,13 +99,6 @@ const isGroupMaximized = (group) => {
         ? group.api.isMaximized()
         // A floating group's maximize state is stored in rect.isMaximized.
         : (type === 'floating' ? group.getParams().rect?.isMaximized === true : false)
-}
-
-const shouldShowFloat = (dockview, group) => {
-    const { options } = dockview.params;
-    return group.panels.every(panel => panel.params.showFloat === null)
-        ? options.showFloat
-        : group.panels.some(panel => panel.params.showFloat === true)
 }
 
 const EDGE_PREFIX = 'bb-edge-'
@@ -614,4 +596,4 @@ const floatingExitMaximized = group => {
     group.setParams({ rect: { ...rect, isMaximized: false } })
 }
 
-export { getOriginKey, findOriginGroup, findEdgeGroupByOrigin, findEdgeGroup, getEdgeSide, pinToEdge, unpinFromEdge, closeEdgeGroup, floatGroup, createFloatingGroup, dockGroup, toggleFloatingPackup, floatingMaximize, floatingExitMaximized, observeOverlayChange, observeFloatingGroupLocationChange, toggleFloatingGroupId, floatingShell, floatingOverlay, canFloat, canPin, isLocked, isGroupMaximized, isFloatingGroup, isEdgeGroup, isFloatingPackup, shouldShowLock, shouldShowPin, shouldShowFloat, shouldShowMaximize, applyGroupLock, setGroupMaximizeClass, onMaximizedGroupChange, resetActionStates, reRenderActionStates, toggleIconDisabled };
+export { getOriginKey, findOriginGroup, findEdgeGroupByOrigin, findEdgeGroup, getEdgeSide, pinToEdge, unpinFromEdge, closeEdgeGroup, floatGroup, createFloatingGroup, dockGroup, toggleFloatingPackup, floatingMaximize, floatingExitMaximized, observeOverlayChange, observeFloatingGroupLocationChange, toggleFloatingGroupId, floatingShell, floatingOverlay, canFloat, canPin, isLocked, isGroupMaximized, isFloatingGroup, isEdgeGroup, isFloatingPackup, applyGroupLock, setGroupMaximizeClass, onMaximizedGroupChange, resetActionStates, reRenderActionStates, toggleIconDisabled };
