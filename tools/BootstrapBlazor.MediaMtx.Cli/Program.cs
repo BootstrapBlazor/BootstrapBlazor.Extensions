@@ -4,21 +4,44 @@
 // Maintainer: Argo Zhang(argo@live.ca) Website: https://www.blazor.zone
 
 using BootstrapBlazor.MediaMtx.Cli;
-using System.Text.Json;
 
 if (args.Contains("--help") || args.Contains("-h"))
 {
     await Console.Out.WriteLineAsync("""
-        bb-mediamtx [--rid <rid>] [--force]
+        Usage: bb-mediamtx [--download] [--copy] [--rid <rid>] [--output <directory>] [--force]
+               bb-mediamtx --help
+               bb-mediamtx -h
 
-        Copies missing MediaMTX 1.21.4 tools to mediamtx-tools/<rid> in the current directory.
-        By default, existing files are not overwritten and complete output skips cache checks and downloads.
-        The tool cache is stored under local application data in BootstrapBlazor/mediamtx.
-        --rid      win-x64, linux-x64, linux-arm64, linux-arm, osx-x64, osx-arm64.
-                   Defaults to the current operating system and architecture.
-        --force    Verify/prepare the cache and overwrite the output executable and license.
-        """);
-    return 0;
+        Without --download or --copy, copy missing files from the cache.
+        --download          Verify the cache for the selected RID; download from GitHub if missing
+                            or invalid. Shows the download URL and progress. Does not copy by itself.
+        --copy              Copy the executable and license from the verified cache without downloading.
+                            Can be combined with --download.
+        --rid <rid>         Select win-x64, linux-x64, linux-arm64, linux-arm, osx-x64, or osx-arm64.
+                            Omitted or empty selects the current OS and architecture.
+                            With --download, all prepares every supported RID; combined with --copy,
+                            only the current RID is copied. all cannot be used for copy alone.
+                            When preparing all RIDs, failures are reported and processing continues.
+        --output <directory> Base directory for copies; defaults to the current working directory.
+                            Relative paths are based on the current working directory.
+                            Files go to mediamtx-tools/<rid> under this directory.
+        --force             Overwrite existing output files; does not force a download.
+                            Cannot be used with --download unless --copy is also specified.
+        --help, -h          Show this help without performing other actions.
+
+        Existing output files are preserved unless --force is used. Copy-only skips cache validation
+        when both output files already exist. The cache is under local application data in
+        BootstrapBlazor/mediamtx. Options and RIDs are case-sensitive; options other than help
+        cannot be repeated.
+        Failures and cancellations are warnings and do not produce a nonzero exit code.
+
+        Examples:
+          bb-mediamtx --download
+          bb-mediamtx --download --rid all
+          bb-mediamtx --download --copy --rid linux-arm64 --output publish
+          bb-mediamtx --copy --rid linux-arm64 --output publish --force
+        """, CancellationToken.None);
+    return;
 }
 
 using var cancellation = new CancellationTokenSource();
@@ -32,7 +55,11 @@ Console.CancelKeyPress += (_, e) =>
 try
 {
     string? rid = null;
+    string? output = null;
+    var ridSpecified = false;
     var force = false;
+    var download = false;
+    var copy = false;
     for (var index = 0; index < args.Length; index++)
     {
         switch (args[index])
@@ -40,28 +67,54 @@ try
             case "--force" when !force:
                 force = true;
                 break;
-            case "--rid" when rid is null:
+            case "--download" when !download:
+                download = true;
+                break;
+            case "--copy" when !copy:
+                copy = true;
+                break;
+            case "--rid" when !ridSpecified:
                 if (index + 1 == args.Length || args[index + 1].StartsWith("--", StringComparison.Ordinal))
                 {
                     throw new ArgumentException("Option '--rid' requires a value.");
                 }
-                rid = args[++index];
+                ridSpecified = true;
+                var ridArgument = args[++index].Trim();
+                rid = ridArgument.Length == 0 ? null : ridArgument;
+                break;
+            case "--output" when output is null:
+                if (index + 1 == args.Length || args[index + 1].StartsWith("--", StringComparison.Ordinal) ||
+                    string.IsNullOrWhiteSpace(args[index + 1]))
+                {
+                    throw new ArgumentException("Option '--output' requires a directory.");
+                }
+                output = args[++index];
                 break;
             default:
-                throw new ArgumentException("Usage: bb-mediamtx [--rid <rid>] [--force].");
+                throw new ArgumentException("Usage: bb-mediamtx [--download] [--copy] [--rid <rid>] [--output <directory>] [--force].");
         }
     }
-    await MediaMtxInstaller.DeployAsync(rid, cancellation.Token, force);
-    return 0;
+    if (download && !copy && force)
+    {
+        throw new ArgumentException("Option '--force' requires copying; use it with '--copy'.");
+    }
+    var defaultAction = !download && !copy;
+    if (download && rid == "all")
+    {
+        cancellation.CancelAfter(TimeSpan.FromMinutes(30));
+        await MediaMtxInstaller.DownloadAllAsync(output, copy, force, cancellation.Token);
+    }
+    else
+    {
+        await MediaMtxInstaller.DeployAsync(rid, output, download, copy || defaultAction, force,
+            skipExistingOutput: !download, cancellationToken: cancellation.Token);
+    }
 }
 catch (OperationCanceledException)
 {
-    await Console.Error.WriteLineAsync("MediaMTX deployment was canceled or timed out.");
-    return 130;
+    await Console.Out.WriteLineAsync("[MediaMTX] Warning - deployment was canceled or timed out.", CancellationToken.None);
 }
-catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or
-    IOException or UnauthorizedAccessException or HttpRequestException or JsonException or NotSupportedException)
+catch (Exception exception)
 {
-    await Console.Error.WriteLineAsync($"MediaMTX deployment failed: {exception.Message}");
-    return 1;
+    await Console.Out.WriteLineAsync($"[MediaMTX] Warning - deployment failed: {exception.Message}", CancellationToken.None);
 }
