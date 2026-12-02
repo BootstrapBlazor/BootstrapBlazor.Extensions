@@ -68,19 +68,6 @@ const toggleIconDisabled = (actionContainer, selector, disabled) => {
     actionContainer.querySelectorAll(selector).forEach(icon => icon.classList.toggle('bb-disabled', !!disabled))
 }
 
-const refreshActionStates = dockview => {
-    if (!dockview?.params || dockview._isDisposed) return
-    if (dockview.params.actionStatesPending) return
-    dockview.params.actionStatesPending = true
-    queueMicrotask(() => {
-        dockview.params.actionStatesPending = false
-        if (dockview._isDisposed) return
-        dockview.groups.forEach(reRenderActionStates)
-
-        dockview.element?.dispatchEvent(new Event('bb-dockview-actions-refreshed'))
-    })
-}
-
 const shouldShowLock = (dockview, group) => {
     const { options } = dockview.params;
     return group.panels.every(panel => panel.params.showLock === null)
