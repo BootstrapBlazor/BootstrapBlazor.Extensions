@@ -3,7 +3,7 @@
 //   config       layout load/save (localStorage or C# callback) and lock reconciliation
 //   layout       pure layout-JSON build/merge/prune helpers
 //   core-compat  one-time dockview-core prototype patches and per-instance guards
-//   group        group initialization, action container wiring, panel add/remove orchestration
+//   group        group initialization, action container wiring, panel add/remove orchestration, first-visible marking
 //   group-actions floating/edge/pin/packup/maximize operations and action button state
 //   panel        panel content component, title/close helpers, option-panel parsing
 //   panel-state  visibility/loadTabs publishes and closed-panel bookkeeping
@@ -11,11 +11,10 @@
 //   icon         icon cache/clone
 import { DockviewComponent } from "./dockview-core.esm.js"
 import { DockviewPanelContent } from "./dockview-panel.js"
-import { onAddGroup, addPanelFromOptions, applyGroupLock, observeFloatingGroupLocationChange, observeOverlayChange, onMaximizedGroupChange, refreshActionStates } from "./dockview-group.js"
+import { onAddGroup, addPanelFromOptions, applyGroupLock, observeFloatingGroupLocationChange, observeOverlayChange, onMaximizedGroupChange, refreshActionStates, markFirstVisibleElement } from "./dockview-group.js"
 import { getOptionPanels, findContentFromPanels, updateCloseButton } from "./dockview-panel.js"
 import { onAddPanel, onRemovePanel, syncLoadTabs } from "./dockview-panel-state.js"
 import { initDockviewFromConfig, saveConfig } from './dockview-config.js'
-import { markFirstVisibleElement } from './dockview-layout.js'
 import { installCoreCompat, syncHiddenSash } from './dockview-core-compat.js'
 import { registerEdgePeekModule } from './dockview-autohide.js'
 
@@ -350,5 +349,4 @@ const applyGlobalGroupLock = (dockview, options) => {
     refreshActionStates(dockview)
 }
 
-export { markFirstVisibleElement };
 export { createDockview };

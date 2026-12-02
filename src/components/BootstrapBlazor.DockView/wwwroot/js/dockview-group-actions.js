@@ -596,4 +596,4 @@ const floatingExitMaximized = group => {
     group.setParams({ rect: { ...rect, isMaximized: false } })
 }
 
-export { getOriginKey, findOriginGroup, findEdgeGroupByOrigin, findEdgeGroup, getEdgeSide, pinToEdge, unpinFromEdge, closeEdgeGroup, floatGroup, createFloatingGroup, dockGroup, toggleFloatingPackup, floatingMaximize, floatingExitMaximized, observeOverlayChange, observeFloatingGroupLocationChange, toggleFloatingGroupId, floatingShell, floatingOverlay, canFloat, canPin, isLocked, isGroupMaximized, isFloatingGroup, isEdgeGroup, isFloatingPackup, applyGroupLock, setGroupMaximizeClass, onMaximizedGroupChange, resetActionStates, reRenderActionStates, toggleIconDisabled };
+export { getOriginKey, findEdgeGroupByOrigin, pinToEdge, unpinFromEdge, closeEdgeGroup, floatGroup, createFloatingGroup, dockGroup, toggleFloatingPackup, floatingMaximize, floatingExitMaximized, observeOverlayChange, observeFloatingGroupLocationChange, toggleFloatingGroupId, canFloat, canPin, isLocked, isFloatingGroup, isEdgeGroup, isFloatingPackup, applyGroupLock, setGroupMaximizeClass, onMaximizedGroupChange, resetActionStates, reRenderActionStates };

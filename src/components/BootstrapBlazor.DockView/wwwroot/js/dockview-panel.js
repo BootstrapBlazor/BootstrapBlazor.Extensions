@@ -1,3 +1,4 @@
+// Panel content component plus title/close helpers and option-panel parsing.
 import { getIcon } from "./dockview-icon.js"
 
 export class DockviewPanelContent {

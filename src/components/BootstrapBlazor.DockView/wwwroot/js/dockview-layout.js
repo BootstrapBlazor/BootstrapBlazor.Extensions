@@ -530,20 +530,4 @@ const _appendToRootAsIndependentLeaf = (layout, optionPanel) => {
     targetBranch.data.forEach(leaf => leaf.size = avgSize);
 }
 
-export const markFirstVisibleElement = group => {
-    if (!group) return
-    const viewContainerEle = group.element.parentElement?.parentElement;
-
-    if (!viewContainerEle?.classList.contains('dv-view-container')) return
-    const className = 'first-visible';
-    let firstVisible = null;
-    [...viewContainerEle.children].forEach(ele => {
-        ele.classList.remove(className);
-        if (!firstVisible && ele.classList.contains('dv-view') && ele.classList.contains('visible')) {
-            firstVisible = ele;
-        }
-    })
-    firstVisible?.classList.add(className);
-}
-
 export { EDGE_POSITIONS, buildLayoutFromContent, mergeLayoutWithOptions, syncLayoutWithOptions, pruneOrphanViews, normalizeMaximizeState };

@@ -1,3 +1,4 @@
+// Layout load/save (localStorage or C# callback) and lock reconciliation.
 import { getOptionPanels, movePanelContentToTemplate } from "./dockview-panel.js"
 import { EDGE_POSITIONS, buildLayoutFromContent, mergeLayoutWithOptions, normalizeMaximizeState, pruneOrphanViews } from "./dockview-layout.js"
 

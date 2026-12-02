@@ -1,8 +1,7 @@
 // Installs the wrapper's dockview-core patches: prototype overrides plus per-instance guards.
 import { DockviewComponent, DockviewGroupPanel, DockviewGroupPanelModel, DockviewEmitter } from "./dockview-core.esm.js"
 import { movePanelContentToTemplate } from "./dockview-panel.js"
-import { disposeGroup, closeEdgeGroup } from "./dockview-group.js"
-import { markFirstVisibleElement } from "./dockview-layout.js"
+import { disposeGroup, closeEdgeGroup, markFirstVisibleElement } from "./dockview-group.js"
 
 let prototypesInstalled = false
 

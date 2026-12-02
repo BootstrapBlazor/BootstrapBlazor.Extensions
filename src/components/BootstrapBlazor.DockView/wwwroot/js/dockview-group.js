@@ -1,10 +1,27 @@
+// Group initialization, header action wiring, and panel add/remove orchestration.
 import { getIcons, getIcon } from "./dockview-icon.js"
 import { findContentFromPanels } from "./dockview-panel.js"
 import { deleteInvisiblePanel, syncLoadTabs } from "./dockview-panel-state.js"
 import { saveConfig } from "./dockview-config.js"
-import { markFirstVisibleElement } from "./dockview-layout.js"
 import EventHandler from '../../BootstrapBlazor/modules/event-handler.js'
 import { findEdgeGroupByOrigin, getOriginKey, toggleFloatingGroupId, floatGroup, dockGroup, toggleFloatingPackup, pinToEdge, closeEdgeGroup, applyGroupLock, setGroupMaximizeClass, onMaximizedGroupChange, observeOverlayChange, observeFloatingGroupLocationChange, resetActionStates, reRenderActionStates, isLocked, floatingMaximize, floatingExitMaximized, isFloatingGroup, isFloatingPackup } from "./dockview-group-actions.js"
+
+// Mark the first visible sibling view so CSS can drop the container-edge separator.
+const markFirstVisibleElement = group => {
+    if (!group) return
+    const viewContainerEle = group.element.parentElement?.parentElement;
+
+    if (!viewContainerEle?.classList.contains('dv-view-container')) return
+    const className = 'first-visible';
+    let firstVisible = null;
+    [...viewContainerEle.children].forEach(ele => {
+        ele.classList.remove(className);
+        if (!firstVisible && ele.classList.contains('dv-view') && ele.classList.contains('visible')) {
+            firstVisible = ele;
+        }
+    })
+    firstVisible?.classList.add(className);
+}
 
 // Wrapper-created floating groups bypass core's onDidAddGroup; initialize them here.
 const initGroup = group => {
@@ -335,5 +352,5 @@ const closeGroup = group => {
     group.api.close()
 }
 
-export { onAddGroup, addPanelFromOptions, applyGroupLock, disposeGroup, closeEdgeGroup, onMaximizedGroupChange, refreshActionStates, isLocked };
+export { onAddGroup, addPanelFromOptions, applyGroupLock, disposeGroup, closeEdgeGroup, onMaximizedGroupChange, refreshActionStates, markFirstVisibleElement, isLocked };
 export { unpinFromEdge, observeFloatingGroupLocationChange, observeOverlayChange } from "./dockview-group-actions.js";

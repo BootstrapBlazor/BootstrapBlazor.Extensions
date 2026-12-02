@@ -93,4 +93,4 @@ const deleteInvisiblePanel = (dockview, invisiblePanel) => {
     saveConfig(dockview)
 }
 
-export { onAddPanel, observePanelActiveChange, onRemovePanel, deleteInvisiblePanel, syncLoadTabs };
+export { onAddPanel, onRemovePanel, deleteInvisiblePanel, syncLoadTabs };
