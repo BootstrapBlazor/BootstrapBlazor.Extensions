@@ -3,10 +3,7 @@
 // See the LICENSE file in the project root for more information.
 // Maintainer: Argo Zhang(argo@live.ca) Website: https://www.blazor.zone
 
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
@@ -16,50 +13,48 @@ using System.Text.Json;
 
 namespace BootstrapBlazor.Components;
 
-sealed class MediaMtxHostedService(IOptions<MediaMtxOptions> options, ILogger<MediaMtxHostedService> logger, IMediaMtxService service, IMediaMtxProcessLauncher launcher) : BackgroundService
+sealed partial class MediaMtxService
 {
     private const string Loopback = "127.0.0.1";
-    private const string ReleaseUrl = "https://github.com/bluenviron/mediamtx/releases";
     private const string RestartHint = "Check the port configuration and stop any other process occupying the address, then restart the application.";
     private static readonly TimeSpan _startupTimeout = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan _probeInterval = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan _stopTimeout = TimeSpan.FromSeconds(5);
     private Process? _process;
     private string? _configPath;
+    private readonly SemaphoreSlim _startupGate = new(1, 1);
+    private readonly CancellationTokenSource _stopping = new();
 
-    /// <summary>
-    /// <inheritdoc/>
-    /// </summary>
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    public async Task EnsureStartedAsync(CancellationToken cancellationToken = default)
     {
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _stopping.Token);
+        await _startupGate.WaitAsync(linked.Token);
         try
         {
-            if (await StartGatewayAsync(stoppingToken))
+            linked.Token.ThrowIfCancellationRequested();
+            if (_process is { HasExited: false })
             {
                 return;
             }
+
+            await StopGatewayAsync();
+            try
+            {
+                if (!await StartGatewayAsync(linked.Token))
+                {
+                    throw new InvalidOperationException("The MediaMTX gateway could not be started. Check the server logs.");
+                }
+            }
+            catch
+            {
+                await StopGatewayAsync();
+                throw;
+            }
         }
-        catch (OperationCanceledException) when (!stoppingToken.IsCancellationRequested)
+        finally
         {
-            logger.LogError("MediaMTX did not become ready within {Timeout} seconds; the RTSP gateway is disabled. Verify the installed MediaMTX version and listener ports. {RestartHint}",
-                _startupTimeout.TotalSeconds, RestartHint);
+            _startupGate.Release();
         }
-        catch (Exception exception)
-        {
-            logger.LogError(exception, "Failed to start MediaMTX; the RTSP gateway is disabled. {RestartHint}", RestartHint);
-        }
-
-        await StopGatewayAsync();
-    }
-
-    /// <summary>
-    /// <inheritdoc/>
-    /// </summary>
-    public override async Task StopAsync(CancellationToken cancellationToken)
-    {
-        await StopGatewayAsync();
-
-        await base.StopAsync(cancellationToken);
     }
 
     private async Task<bool> StartGatewayAsync(CancellationToken cancellationToken)
@@ -74,8 +69,7 @@ sealed class MediaMtxHostedService(IOptions<MediaMtxOptions> options, ILogger<Me
         var executable = Path.GetFullPath(settings.MediaMtxPath, AppContext.BaseDirectory);
         if (!File.Exists(executable))
         {
-            logger.LogWarning("MediaMTX was not found at {MediaMtxPath}; the RTSP gateway is disabled. Download it from {ReleaseUrl}.", executable, ReleaseUrl);
-            return false;
+            throw new MediaMtxToolNotFoundException(executable);
         }
 
         var httpAddress = $"{Loopback}:{settings.WebRtcPort}";
@@ -84,8 +78,6 @@ sealed class MediaMtxHostedService(IOptions<MediaMtxOptions> options, ILogger<Me
         var publicUri = settings.GetWebRtcPublicUri();
         var cameraSources = new Dictionary<string, string>();
         var config = CreateConfiguration(settings.Cameras, httpAddress, iceAddress, apiAddress, publicUri, cameraSources);
-
-        await StopExistingGatewaysAsync(executable, cancellationToken);
 
         if (!IsPortAvailable(settings.WebRtcPort, ProtocolType.Tcp) |
             !IsPortAvailable(settings.ApiPort, ProtocolType.Tcp) |
@@ -123,7 +115,7 @@ sealed class MediaMtxHostedService(IOptions<MediaMtxOptions> options, ILogger<Me
             timeout.Cancel();
         }
 
-        await service.SetGatewayStateAsync(apiPassword);
+        await SetGatewayStateAsync(apiPassword);
         logger.LogInformation("MediaMTX gateway is ready (PID {ProcessId}). Executable: {ExecutablePath}; WebRTC base URL: {PlayerUrl}; ICE (UDP): {IceAddress}.",
             process.Id, executable, $"http://{httpAddress}/", iceAddress);
         return true;
@@ -171,39 +163,6 @@ sealed class MediaMtxHostedService(IOptions<MediaMtxOptions> options, ILogger<Me
         }
     }
 
-    private async Task StopExistingGatewaysAsync(string executable, CancellationToken cancellationToken)
-    {
-        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
-        foreach (var process in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(executable)))
-        {
-            using (process)
-            {
-                string? path;
-                try
-                {
-                    if (process.HasExited)
-                    {
-                        continue;
-                    }
-                    path = process.MainModule?.FileName;
-                }
-                catch (Exception exception) when (exception is Win32Exception or InvalidOperationException)
-                {
-                    logger.LogWarning(exception, "Could not inspect MediaMTX process {ProcessId}; it will not be stopped.", process.Id);
-                    continue;
-                }
-
-                if (!string.Equals(path, executable, comparison))
-                {
-                    continue;
-                }
-
-                logger.LogInformation("Stopping existing MediaMTX process {ProcessId} at {ExecutablePath}.", process.Id, executable);
-                await StopProcessAsync(process, cancellationToken);
-            }
-        }
-    }
-
     private static async Task StopProcessAsync(Process process, CancellationToken cancellationToken)
     {
         if (!process.HasExited)
@@ -219,7 +178,7 @@ sealed class MediaMtxHostedService(IOptions<MediaMtxOptions> options, ILogger<Me
         }
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(_stopTimeout);
-        await process.WaitForExitAsync(timeout.Token);
+        await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
     }
 
     private static string CreateConfiguration(Dictionary<string, MediaMtxCameraOptions> cameras, string httpAddress, string iceAddress,
@@ -333,13 +292,13 @@ sealed class MediaMtxHostedService(IOptions<MediaMtxOptions> options, ILogger<Me
     {
         try
         {
-            await service.SetGatewayStateAsync(null);
+            await SetGatewayStateAsync(null).ConfigureAwait(false);
             if (_process is { } process)
             {
                 _process = null;
                 using (process)
                 {
-                    await StopProcessAsync(process, CancellationToken.None);
+                    await StopProcessAsync(process, CancellationToken.None).ConfigureAwait(false);
                 }
             }
 

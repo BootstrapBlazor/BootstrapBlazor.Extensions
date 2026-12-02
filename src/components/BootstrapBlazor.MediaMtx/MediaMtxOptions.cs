@@ -8,8 +8,8 @@ using System.Runtime.InteropServices;
 namespace BootstrapBlazor.Components;
 
 /// <summary>
-/// <para lang="zh">从服务器配置的 MediaMtx 节读取的 MediaMTX 网关选项。</para>
-/// <para lang="en">MediaMTX gateway options bound from the server's MediaMtx configuration section.</para>
+/// <para lang="zh">从服务器配置的 MediaMtxOptions 节读取的 MediaMTX 网关选项。</para>
+/// <para lang="en">MediaMTX gateway options bound from the server's MediaMtxOptions configuration section.</para>
 /// <para><version>11.0.0</version></para>
 /// </summary>
 public sealed class MediaMtxOptions
@@ -22,15 +22,15 @@ public sealed class MediaMtxOptions
     public int ApiPort { get; set; } = 9997;
 
     /// <summary>
-    /// <para lang="zh">获得/设置网关启动时自动登记的摄像头，键为播放路径，值中的 Path 被忽略。密码应通过 User Secrets 或环境变量等安全配置源提供。</para>
-    /// <para lang="en">Gets or sets the cameras registered automatically when the gateway starts. Keys are playback paths, and the Path value of each entry is ignored. Supply passwords through a secure configuration source such as User Secrets or environment variables.</para>
+    /// <para lang="zh">获得/设置网关启动时配置的摄像头，键为播放路径，值中的 Path 和 PlayUrl 被忽略。密码应通过安全配置源提供；环境变量可能被子进程继承。</para>
+    /// <para lang="en">Gets or sets the cameras configured when the gateway starts. Keys are playback paths; Path and PlayUrl in each value are ignored. Supply passwords through a secure configuration source; environment variables may be inherited by child processes.</para>
     /// <para><version>11.0.0</version></para>
     /// </summary>
     public Dictionary<string, MediaMtxCameraOptions> Cameras { get; set; } = new();
 
     /// <summary>
-    /// <para lang="zh">获得/设置 MediaMTX 可执行文件路径，默认按当前系统和架构选择应用目录 mediamtx-tools 子目录下的工具。相对路径以应用目录为基准，文件不存在时不启动网关。</para>
-    /// <para lang="en">Gets or sets the MediaMTX executable path. By default, the tool is selected under the application directory's mediamtx-tools subdirectory according to the current OS and architecture. Relative paths are resolved against the application directory; the gateway is not started when the file does not exist.</para>
+    /// <para lang="zh">获得/设置 MediaMTX 可执行文件路径，默认按当前系统和架构选择应用目录 mediamtx-tools 子目录下的工具。相对路径以应用目录为基准；工具需预先手动部署。</para>
+    /// <para lang="en">Gets or sets the MediaMTX executable path. Defaults to the current platform's tool under the application's mediamtx-tools directory. Relative paths use the application directory; the tool must be deployed manually in advance.</para>
     /// <para><version>11.0.0</version></para>
     /// </summary>
     public string MediaMtxPath { get; set; } = Path.Combine("mediamtx-tools",
