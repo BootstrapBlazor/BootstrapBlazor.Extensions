@@ -12,11 +12,11 @@ static class HttpClientExtensions
 {
     extension(HttpClient client)
     {
-        internal HttpRequestMessage CreateAuthorizationRequest(HttpMethod method, string relativeUri, string password)
+        internal HttpRequestMessage CreateAuthorizationRequest(HttpMethod method, string relativeUri, string password, string userName = "gateway")
         {
             var baseAddress = client.BaseAddress!;
             var request = new HttpRequestMessage(method, new Uri(baseAddress, relativeUri));
-            var authValue = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"gateway:{password}")));
+            var authValue = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{userName}:{password}")));
             request.Headers.Authorization = authValue;
             return request;
         }

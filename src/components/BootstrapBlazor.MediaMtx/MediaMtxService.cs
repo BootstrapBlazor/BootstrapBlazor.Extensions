@@ -15,7 +15,7 @@ sealed partial class MediaMtxService(IOptions<MediaMtxOptions> options, ILogger<
     IMediaMtxProcessLauncher launcher) : IMediaMtxService, IAsyncDisposable
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
-    private readonly HashSet<string?> _registeredPaths = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _registeredPaths = new(StringComparer.Ordinal);
     private readonly HttpClient _client = new(new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false })
     {
         BaseAddress = new Uri($"http://127.0.0.1:{options.Value.ApiPort}/v3/"),
@@ -60,6 +60,9 @@ sealed partial class MediaMtxService(IOptions<MediaMtxOptions> options, ILogger<
         {
             await AddOrUpdatePathAsync(path, content, cancellationToken);
             _registeredPaths.Add(path);
+            logger.LogInformation("MediaMTX camera path registered or updated. RTSP source: {SourceUrl}; player URL: {PlayerUrl}.",
+                new Uri(camera.RtspUrl!, UriKind.Absolute).GetComponents(UriComponents.SchemeAndServer | UriComponents.Path, UriFormat.UriEscaped),
+                player.GetComponents(UriComponents.SchemeAndServer | UriComponents.Path, UriFormat.UriEscaped));
             return playerUrl;
         }
         finally
@@ -83,7 +86,7 @@ sealed partial class MediaMtxService(IOptions<MediaMtxOptions> options, ILogger<
         }
     }
 
-    private async Task AddOrUpdatePathAsync(string? path, object content, CancellationToken cancellationToken)
+    private async Task AddOrUpdatePathAsync(string path, object content, CancellationToken cancellationToken)
     {
         if (_registeredPaths.Contains(path))
         {
@@ -100,7 +103,7 @@ sealed partial class MediaMtxService(IOptions<MediaMtxOptions> options, ILogger<
         }
     }
 
-    private Task<bool> UpdatePathAsync(string? path, object content, CancellationToken cancellationToken, bool allowMissing = false) =>
+    private Task<bool> UpdatePathAsync(string path, object content, CancellationToken cancellationToken, bool allowMissing = false) =>
         SendAsync(HttpMethod.Patch, $"config/paths/patch/{path}", content, cancellationToken, allowMissing ? HttpStatusCode.NotFound : null);
 
     private async Task<bool> SendAsync(HttpMethod method, string route, object? content, CancellationToken cancellationToken,
@@ -110,7 +113,8 @@ sealed partial class MediaMtxService(IOptions<MediaMtxOptions> options, ILogger<
         {
             throw new InvalidOperationException("The MediaMTX gateway is not running.");
         }
-        using var request = _client.CreateAuthorizationRequest(method, route, apiPassword);
+        var userName = options.Value.UseExternalGateway ? options.Value.ExternalApiUserName : "gateway";
+        using var request = _client.CreateAuthorizationRequest(method, route, apiPassword, userName);
         if (content is not null)
         {
             request.Content = JsonContent.Create(content);
@@ -180,7 +184,7 @@ sealed partial class MediaMtxService(IOptions<MediaMtxOptions> options, ILogger<
         await _startupGate.WaitAsync().ConfigureAwait(false);
         try
         {
-            await StopGatewayAsync().ConfigureAwait(false);
+            await ReleaseGatewayAsync().ConfigureAwait(false);
             _client.Dispose();
             _gate.Dispose();
         }
