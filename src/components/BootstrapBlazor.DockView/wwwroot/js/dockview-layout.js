@@ -1,3 +1,4 @@
+// Pure helpers that build, merge, prune and normalize DockView layout JSON.
 import { getOptionPanels, getRootContent, normalizeRenderer } from "./dockview-panel.js"
 
 const EDGE_POSITIONS = ['left', 'right', 'top', 'bottom']

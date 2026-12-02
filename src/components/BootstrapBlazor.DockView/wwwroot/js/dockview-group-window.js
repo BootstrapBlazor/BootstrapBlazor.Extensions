@@ -1,3 +1,4 @@
+// Floating/edge group operations (float, dock, pin, peek, packup, maximize) and header action-button state.
 import { saveConfig } from "./dockview-config.js"
 
 const getOriginKey = id => id.split('_')[0]

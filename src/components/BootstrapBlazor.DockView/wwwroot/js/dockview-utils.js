@@ -1,3 +1,14 @@
+// Wrapper module map (all modules are private to this component):
+//   utils        entry/composition root: createDockview, lifecycle listeners, update/reset/switchLayout
+//   config       layout load/save (localStorage or C# callback) and lock reconciliation
+//   layout       pure layout-JSON build/merge/prune helpers
+//   core-compat  one-time dockview-core prototype patches and per-instance guards
+//   group        group initialization, action container wiring, panel add/remove orchestration
+//   group-window floating/edge/pin/packup/maximize operations and action button state
+//   panel        panel content component, title/close helpers, option-panel parsing
+//   panel-state  visibility/loadTabs publishes and closed-panel bookkeeping
+//   autohide     edge peek module (AutoHideEdgeGroup)
+//   icon         icon cache/clone
 import { DockviewComponent } from "./dockview-core.esm.js"
 import { DockviewPanelContent } from "./dockview-panel.js"
 import { onAddGroup, addPanelFromOptions, applyGroupLock, observeFloatingGroupLocationChange, observeOverlayChange, onMaximizedGroupChange, refreshActionStates } from "./dockview-group.js"

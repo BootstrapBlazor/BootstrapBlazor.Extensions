@@ -1,3 +1,4 @@
+// Panel lifecycle bookkeeping: visibility moves, loadTabs publishes, closed-panel list.
 import { saveConfig } from "./dockview-config.js";
 import { movePanelContentToTemplate, updateCloseButton, updateTitle } from "./dockview-panel.js"
 
@@ -71,15 +72,6 @@ const onRemovePanel = event => {
     }
     if (!isDataChannel) {
         saveInvisiblePanel(dockview, invisiblePanel)
-    }
-
-    if (event.group.children) {
-        event.group.children = event.group.children.filter(p => findPanel(p, event) !== null);
-        event.group.children.push({
-            id: event.id,
-            title: event.title,
-            params: event.params
-        })
     }
 }
 

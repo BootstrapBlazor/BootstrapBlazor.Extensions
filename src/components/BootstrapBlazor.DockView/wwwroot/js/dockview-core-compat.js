@@ -1,3 +1,4 @@
+// Installs the wrapper's dockview-core patches: prototype overrides plus per-instance guards.
 import { DockviewComponent, DockviewGroupPanel, DockviewGroupPanelModel, DockviewEmitter } from "./dockview-core.esm.js"
 import { movePanelContentToTemplate } from "./dockview-panel.js"
 import { disposeGroup, closeEdgeGroup } from "./dockview-group.js"
