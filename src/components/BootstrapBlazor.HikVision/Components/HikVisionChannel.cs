@@ -20,7 +20,7 @@ public class HikVisionChannel
     public List<HikVisionDigitalChannel> DigitalChannels { get; set; } = [];
 
     /// <summary>
-    /// 获得/设置 数字通道信息集合
+    /// 获得/设置 零通道信息集合
     /// </summary>
     public List<HikVisionZeroChannel> ZeroChannels { get; set; } = [];
 }

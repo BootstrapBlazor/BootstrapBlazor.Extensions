@@ -1,0 +1,11 @@
+{
+  "BootstrapBlazor.Components.HikVisionWebRtc": {
+    "OptionsMissingText": "Camera configuration is missing. Unable to initialize the player.",
+    "InitializingText": "Preparing preview, please wait ...",
+    "MediaMtxToolMissingText": "The MediaMTX backend tool is missing. Contact an administrator to deploy it.",
+    "MediaMtxToolMissingPathText": "The MediaMTX backend tool is missing: {0} (relative to the application directory). Contact an administrator to deploy it.",
+    "GatewayStartFailedText": "The MediaMTX backend gateway could not start. Check the server logs.",
+    "RegistrationFailedText": "Camera registration failed. Check the server logs.",
+    "InvalidUrlText": "The player URL must be an absolute HTTP or HTTPS URL without credentials."
+  }
+}
