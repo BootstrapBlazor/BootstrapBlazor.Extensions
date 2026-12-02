@@ -21,7 +21,7 @@ bb-mediamtx --help
   "isRoot": true,
   "tools": {
     "bootstrapblazor.mediamtx.cli": {
-      "version": "11.0.2",
+      "version": "11.0.3",
       "commands": ["bb-mediamtx"]
     }
   }
@@ -94,7 +94,7 @@ bb-mediamtx --copy --rid linux-arm64 --output .\publish --force
 
 ## 缓存和故障排查
 
-CLI 固定使用 MediaMTX `1.21.4`，缓存位于本机应用数据目录下的 `BootstrapBlazor\mediamtx\v1.21.4\<RID>`，构建和发布共用。下载通过 GitHub 发布 API 获取资源，校验 SHA-256 后只提取可执行文件和许可证，不使用压缩包中的 `mediamtx.yml`。有效缓存会校验后复用；下载进度在可获取文件大小时显示百分比，否则显示已下载字节数。
+CLI 固定使用 MediaMTX `1.22.0`，缓存位于本机应用数据目录下的 `BootstrapBlazor\mediamtx\v1.22.0\<RID>`，构建和发布共用。下载通过 GitHub 发布 API 获取资源，校验 SHA-256 后只提取可执行文件和许可证，不使用压缩包中的 `mediamtx.yml`。有效缓存会校验后复用；下载进度在可获取文件大小时显示百分比，否则显示已下载字节数。
 
 `--download --rid all` 逐个平台处理，某个平台失败会输出警告并继续；其他模式处理指定或本机平台。参数、下载、校验、复制失败或取消时 CLI 输出警告，但仍以成功状态退出，以免阻断宿主构建或发布。因此不能只依据退出码判断是否部署成功，应检查警告及目标文件。
 

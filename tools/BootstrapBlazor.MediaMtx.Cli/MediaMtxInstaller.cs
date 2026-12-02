@@ -74,7 +74,7 @@ static partial class MediaMtxInstaller
         }
 
         var cache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BootstrapBlazor", "mediamtx");
-        var tag = "v1.21.4";
+        var tag = "v1.22.0";
         var toolRoot = Path.Combine(Path.GetFullPath(cache), tag);
         Directory.CreateDirectory(toolRoot);
         await using var cacheLock = await AcquireCacheLockAsync(Path.Combine(toolRoot, $"{rid}.lock"), cancellationToken);
