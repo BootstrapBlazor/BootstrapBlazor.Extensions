@@ -12,11 +12,12 @@ if (args.Contains("--help") || args.Contains("-h"))
 
         Without an action, copies missing tools from the verified cache to the output directory.
         The tool cache is stored under local application data in BootstrapBlazor/mediamtx.
-        --download Prepare and verify the cache only; show progress when downloading.
+        --download Prepare and verify the cache for the selected RID.
         --copy     Copy from a verified cache to mediamtx-tools/<rid> in the output directory.
                    Missing or invalid cache fails without downloading. Can be combined with --download.
         --rid      win-x64, linux-x64, linux-arm64, linux-arm, osx-x64, osx-arm64.
-                   Defaults to the current operating system and architecture when omitted or empty.
+                   Defaults to the current platform; an empty value also selects it.
+                   With --download, all prepares every platform; --copy then copies the current platform.
         --output   Base directory for copied tools; defaults to the current working directory.
         --force    Overwrite the output executable and license; does not force a download.
         Failures are reported as warnings and do not produce a nonzero exit code.
@@ -79,8 +80,16 @@ try
         throw new ArgumentException("Option '--force' requires copying; use it with '--copy'.");
     }
     var defaultAction = !download && !copy;
-    await MediaMtxInstaller.DeployAsync(rid, output, cancellation.Token, download, copy || defaultAction, force,
-        skipExistingOutput: !download);
+    if (download && rid == "all")
+    {
+        cancellation.CancelAfter(TimeSpan.FromMinutes(30));
+        await MediaMtxInstaller.DownloadAllAsync(output, cancellation.Token, copy, force);
+    }
+    else
+    {
+        await MediaMtxInstaller.DeployAsync(rid, output, cancellation.Token, download, copy || defaultAction, force,
+            skipExistingOutput: !download);
+    }
 }
 catch (OperationCanceledException)
 {

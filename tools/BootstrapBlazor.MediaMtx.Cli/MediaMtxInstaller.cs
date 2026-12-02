@@ -26,6 +26,30 @@ static class MediaMtxInstaller
         ["osx-arm64"] = "darwin_arm64.tar.gz"
     };
 
+    public static async Task DownloadAllAsync(string? output, CancellationToken cancellationToken, bool copy, bool force)
+    {
+        foreach (var rid in _platforms.Keys)
+        {
+            try
+            {
+                await DeployAsync(rid, null, cancellationToken, download: true, copy: false, force: false, skipExistingOutput: false);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                await Console.Out.WriteLineAsync($"[MediaMTX] Warning - deployment failed for {rid}: {exception.Message}");
+            }
+        }
+
+        if (copy)
+        {
+            await DeployAsync(null, output, cancellationToken, download: false, copy: true, force, skipExistingOutput: false);
+        }
+    }
+
     public static async Task DeployAsync(string? rid, string? output, CancellationToken cancellationToken, bool download, bool copy,
         bool force, bool skipExistingOutput)
     {
@@ -71,7 +95,7 @@ static class MediaMtxInstaller
 
         if (!download)
         {
-            throw new InvalidDataException($"MediaMTX cache for {rid} is missing or invalid at {toolDirectory}. Run bb-mediamtx --download --rid {rid} first.");
+            throw new InvalidDataException($"MediaMTX cache for {rid} is missing or invalid at {toolDirectory}. Run dotnet bb-mediamtx --download first.");
         }
 
         using var client = CreateClient();
@@ -94,8 +118,9 @@ static class MediaMtxInstaller
         try
         {
             var archivePath = Path.Combine(staging, platform.EndsWith(".zip", StringComparison.Ordinal) ? "archive.zip" : "archive.tar.gz");
-            await Console.Out.WriteLineAsync($"Downloading {assetName} from GitHub...");
-            await DownloadAsync(client, GetAssetUrl(asset), archivePath, cancellationToken);
+            var assetUrl = GetAssetUrl(asset);
+            await Console.Out.WriteLineAsync($"Downloading {assetName} from {assetUrl}");
+            await DownloadAsync(client, assetUrl, archivePath, cancellationToken);
             if (await GetHashAsync(archivePath, cancellationToken) != digest)
             {
                 throw new InvalidDataException($"SHA-256 verification failed for '{assetName}'. No tool files were installed.");

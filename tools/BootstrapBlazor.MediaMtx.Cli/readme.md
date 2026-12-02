@@ -17,7 +17,7 @@ bb-mediamtx --copy
 Pop-Location
 ```
 
-`--download` 只检查或下载缓存，不写入当前目录；下载时显示进度，有文件大小时显示百分比，否则显示已下载字节数。
+`--download` 只检查或下载缓存，不写入当前目录；未传 `--rid` 时准备当前平台，传入具体 RID 时准备指定平台，传入 `--rid all` 时准备全部支持平台。下载时显示进度，有文件大小时显示百分比，否则显示已下载字节数；准备全部平台时，单个平台失败会输出警告并继续处理其他平台。
 `--copy` 只从已校验的缓存复制，不联网；缓存缺失或损坏时先执行 `--download`。两个参数可组合使用。
 CLI 失败或取消时输出警告并以成功状态退出，不阻断宿主构建或发布；需检查警告并确认工具已部署。
 也支持宿主手动维护的根目录 `dotnet-tools.json` 工具清单。例如：
@@ -45,7 +45,7 @@ dotnet bb-mediamtx --copy --rid linux-arm64
 Pop-Location
 ```
 
-无参数时从已校验的缓存复制缺失文件；缓存缺失或损坏时先执行 `--download`。`--rid` 指定目标平台；未指定或值为空时按当前系统和架构选择。`--output` 指定输出基目录，省略时使用当前工作目录；相对路径相对于当前工作目录。固定 MediaMTX 版本为 `1.21.4`，工具复制到输出基目录的 `mediamtx-tools\<RID>`。`--download` 不复制文件，`--output` 对其无影响。
+无参数时从已校验的缓存复制缺失文件；缓存缺失或损坏时先执行 `--download`。`--rid` 指定目标平台，未传或显式传入空值时使用当前系统和架构。`--download --rid all` 准备全部平台；组合 `--download --copy --rid all` 时准备全部平台，但只复制当前平台。`all` 不能单独用于复制。`--output` 指定输出基目录，省略时使用当前工作目录；相对路径相对于当前工作目录。固定 MediaMTX 版本为 `1.21.4`，工具复制到输出基目录的 `mediamtx-tools\<RID>`。单独 `--download` 不复制文件，`--output` 对其无影响。
 
 ```powershell
 bb-mediamtx --download --copy --rid linux-arm64 --output .\publish
