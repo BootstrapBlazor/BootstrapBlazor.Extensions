@@ -21,7 +21,9 @@ static partial class MediaMtxInstaller
             new Uri("https://github.com/bluenviron/mediamtx/releases/download/")),
         "gitcode.com" => ("https://api.gitcode.com/api/v5/repos/LongbowEnterprise/mediamtx",
             new Uri("https://gitcode.com/LongbowEnterprise/mediamtx/releases/download/")),
-        _ => throw new ArgumentException($"Unsupported source '{source}'. Supported sources: github.com, gitcode.com.")
+        "gitee.com" => ("https://gitee.com/api/v5/repos/LongbowEnterprise/mediamtx",
+            new Uri("https://gitee.com/LongbowEnterprise/mediamtx/releases/download/")),
+        _ => throw new ArgumentException($"Unsupported source '{source}'. Supported sources: github.com, gitcode.com, gitee.com.")
     };
 
     private static readonly JsonSerializerOptions _jsonOptions = new()

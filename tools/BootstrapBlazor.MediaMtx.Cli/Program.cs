@@ -17,7 +17,7 @@ if (args.Contains("--help") || args.Contains("-h"))
                             or invalid. Shows the download URL and progress. Does not copy by itself.
         --copy              Copy the executable and license from the verified cache without downloading.
                             Can be combined with --download.
-        --source <source>   Select github.com (default) or gitcode.com for downloads.
+        --source <source>   Select github.com (default), gitcode.com or gitee.com for downloads.
                             Sources share the same cache. Does not force a download or enable downloading.
         --rid <rid>         Select win-x64, linux-x64, linux-arm64, linux-arm, osx-x64, or osx-arm64.
                             Omitted or empty selects the current OS and architecture.
@@ -40,6 +40,7 @@ if (args.Contains("--help") || args.Contains("-h"))
         Examples:
           bb-mediamtx --download
           bb-mediamtx --download --source gitcode.com
+          bb-mediamtx --download --source gitee.com
           bb-mediamtx --download --rid all
           bb-mediamtx --download --copy --rid linux-arm64 --output publish
           bb-mediamtx --copy --rid linux-arm64 --output publish --force
@@ -81,12 +82,12 @@ try
                 if (index + 1 == args.Length || args[index + 1].StartsWith("--", StringComparison.Ordinal) ||
                     string.IsNullOrWhiteSpace(args[index + 1]))
                 {
-                    throw new ArgumentException("Option '--source' requires github.com or gitcode.com.");
+                    throw new ArgumentException("Option '--source' requires github.com, gitcode.com or gitee.com.");
                 }
                 source = args[++index].Trim();
-                if (source is not ("github.com" or "gitcode.com"))
+                if (source is not ("github.com" or "gitcode.com" or "gitee.com"))
                 {
-                    throw new ArgumentException($"Unsupported source '{source}'. Supported sources: github.com, gitcode.com.");
+                    throw new ArgumentException($"Unsupported source '{source}'. Supported sources: github.com, gitcode.com, gitee.com.");
                 }
                 break;
             case "--rid" when !ridSpecified:
