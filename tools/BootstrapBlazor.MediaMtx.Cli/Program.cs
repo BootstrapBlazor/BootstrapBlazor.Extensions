@@ -8,15 +8,17 @@ using BootstrapBlazor.MediaMtx.Cli;
 if (args.Contains("--help") || args.Contains("-h"))
 {
     await Console.Out.WriteLineAsync("""
-        Usage: bb-mediamtx [--download] [--copy] [--rid <rid>] [--output <directory>] [--force]
+        Usage: bb-mediamtx [--download] [--copy] [--source <source>] [--rid <rid>] [--output <directory>] [--force]
                bb-mediamtx --help
                bb-mediamtx -h
 
         Without --download or --copy, copy missing files from the cache.
-        --download          Verify the cache for the selected RID; download from GitHub if missing
+        --download          Verify the cache for the selected RID; download from the selected source if missing
                             or invalid. Shows the download URL and progress. Does not copy by itself.
         --copy              Copy the executable and license from the verified cache without downloading.
                             Can be combined with --download.
+        --source <source>   Select github.com (default) or gitcode.com for downloads.
+                            Sources share the same cache. Does not force a download or enable downloading.
         --rid <rid>         Select win-x64, linux-x64, linux-arm64, linux-arm, osx-x64, or osx-arm64.
                             Omitted or empty selects the current OS and architecture.
                             With --download, all prepares every supported RID; combined with --copy,
@@ -31,12 +33,13 @@ if (args.Contains("--help") || args.Contains("-h"))
 
         Existing output files are preserved unless --force is used. Copy-only skips cache validation
         when both output files already exist. The cache is under local application data in
-        BootstrapBlazor/mediamtx. Options and RIDs are case-sensitive; options other than help
+        BootstrapBlazor/mediamtx. Options, sources and RIDs are case-sensitive; options other than help
         cannot be repeated.
         Failures and cancellations are warnings and do not produce a nonzero exit code.
 
         Examples:
           bb-mediamtx --download
+          bb-mediamtx --download --source gitcode.com
           bb-mediamtx --download --rid all
           bb-mediamtx --download --copy --rid linux-arm64 --output publish
           bb-mediamtx --copy --rid linux-arm64 --output publish --force
@@ -56,6 +59,7 @@ try
 {
     string? rid = null;
     string? output = null;
+    string? source = null;
     var ridSpecified = false;
     var force = false;
     var download = false;
@@ -72,6 +76,18 @@ try
                 break;
             case "--copy" when !copy:
                 copy = true;
+                break;
+            case "--source" when source is null:
+                if (index + 1 == args.Length || args[index + 1].StartsWith("--", StringComparison.Ordinal) ||
+                    string.IsNullOrWhiteSpace(args[index + 1]))
+                {
+                    throw new ArgumentException("Option '--source' requires github.com or gitcode.com.");
+                }
+                source = args[++index].Trim();
+                if (source is not ("github.com" or "gitcode.com"))
+                {
+                    throw new ArgumentException($"Unsupported source '{source}'. Supported sources: github.com, gitcode.com.");
+                }
                 break;
             case "--rid" when !ridSpecified:
                 if (index + 1 == args.Length || args[index + 1].StartsWith("--", StringComparison.Ordinal))
@@ -91,22 +107,23 @@ try
                 output = args[++index];
                 break;
             default:
-                throw new ArgumentException("Usage: bb-mediamtx [--download] [--copy] [--rid <rid>] [--output <directory>] [--force].");
+                throw new ArgumentException("Usage: bb-mediamtx [--download] [--copy] [--source <source>] [--rid <rid>] [--output <directory>] [--force].");
         }
     }
     if (download && !copy && force)
     {
         throw new ArgumentException("Option '--force' requires copying; use it with '--copy'.");
     }
+    source ??= "github.com";
     var defaultAction = !download && !copy;
     if (download && rid == "all")
     {
         cancellation.CancelAfter(TimeSpan.FromMinutes(30));
-        await MediaMtxInstaller.DownloadAllAsync(output, copy, force, cancellation.Token);
+        await MediaMtxInstaller.DownloadAllAsync(source, output, copy, force, cancellation.Token);
     }
     else
     {
-        await MediaMtxInstaller.DeployAsync(rid, output, download, copy || defaultAction, force,
+        await MediaMtxInstaller.DeployAsync(source, rid, output, download, copy || defaultAction, force,
             skipExistingOutput: !download, cancellationToken: cancellation.Token);
     }
 }
