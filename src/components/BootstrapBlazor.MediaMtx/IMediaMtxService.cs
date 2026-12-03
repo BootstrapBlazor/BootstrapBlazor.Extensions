@@ -34,8 +34,8 @@ public interface IMediaMtxService
     Task<bool> SetGatewayStateAsync(string? apiPassword);
 
     /// <summary>
-    /// <para lang="zh">登记新路径或更新已有路径的摄像头源配置，返回播放 URL。摄像头 PlayUrl 为 null 时使用 WebRtcPublicUrl 或同机回环地址与 Path 生成地址；空字符串不是有效的播放地址。更新可能中断现有播放；成功不代表源已连通。</para>
-    /// <para lang="en">Registers a new path or updates the camera source configuration and returns its playback URL. When the camera's PlayUrl is null, builds the URL from WebRtcPublicUrl or the loopback address and Path; an empty string is not a valid playback URL. Updates may interrupt existing playback; success does not verify source connectivity.</para>
+    /// <para lang="zh">登记新路径或更新已有路径的摄像头源配置，返回播放 URL。摄像头 PlayUrl 为 null 时使用 WebRtc.PublicUrl 或同机回环地址与 Path 生成地址；空字符串不是有效的播放地址。更新可能中断现有播放；成功不代表源已连通。</para>
+    /// <para lang="en">Registers a new path or updates the camera source configuration and returns its playback URL. When the camera's PlayUrl is null, builds the URL from WebRtc.PublicUrl or the loopback address and Path; an empty string is not a valid playback URL. Updates may interrupt existing playback; success does not verify source connectivity.</para>
     /// <para><version>11.0.0</version></para>
     /// </summary>
     /// <param name="camera"><para lang="zh">由管理 UI 提交的摄像头配置。</para><para lang="en">Camera configuration submitted by the management UI.</para></param>

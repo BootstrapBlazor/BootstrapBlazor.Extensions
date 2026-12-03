@@ -18,7 +18,7 @@ sealed partial class MediaMtxService(IOptions<MediaMtxOptions> options, ILogger<
     private readonly HashSet<string> _registeredPaths = new(StringComparer.Ordinal);
     private readonly HttpClient _client = new(new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false })
     {
-        BaseAddress = new Uri($"http://127.0.0.1:{options.Value.ApiPort}/v3/"),
+        BaseAddress = new Uri($"http://127.0.0.1:{options.Value.Gateway.Port}/v3/"),
         Timeout = TimeSpan.FromSeconds(10)
     };
     private string? _apiPassword;
@@ -47,7 +47,7 @@ sealed partial class MediaMtxService(IOptions<MediaMtxOptions> options, ILogger<
             throw new ArgumentException("Camera Path is required.", nameof(camera));
         }
         var source = BuildRtspSourceUrl(camera) ?? throw new ArgumentException("Camera URL must be an absolute RTSP or RTSPS URL.", nameof(camera));
-        var playerBaseUrl = options.Value.GetWebRtcPublicUri()?.AbsoluteUri ?? $"http://127.0.0.1:{options.Value.WebRtcPort}/";
+        var playerBaseUrl = options.Value.WebRtc.GetPublicUri()?.AbsoluteUri ?? $"http://127.0.0.1:{options.Value.WebRtc.Port}/";
         var playerUrl = camera.PlayUrl ?? $"{playerBaseUrl}{path}/";
         if (!Uri.TryCreate(playerUrl, UriKind.Absolute, out var player) ||
             player.Scheme is not ("http" or "https") || player.UserInfo.Length != 0)
@@ -113,7 +113,7 @@ sealed partial class MediaMtxService(IOptions<MediaMtxOptions> options, ILogger<
         {
             throw new InvalidOperationException("The MediaMTX gateway is not running.");
         }
-        var userName = options.Value.UseExternalGateway ? options.Value.ExternalApiUserName : "gateway";
+        var userName = options.Value.Gateway.UseExternalGateway ? options.Value.Gateway.ExternalUserName : "gateway";
         using var request = _client.CreateAuthorizationRequest(method, route, apiPassword, userName);
         if (content is not null)
         {
