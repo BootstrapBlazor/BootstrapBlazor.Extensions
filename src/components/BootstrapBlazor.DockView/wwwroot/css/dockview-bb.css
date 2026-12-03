@@ -203,9 +203,22 @@
                 margin-left: .5rem;
             }
 
+        .bb-dockview .bb-dockview-actions {
+            display: flex;
+            align-items: center;
+        }
+
+            .bb-dockview .bb-dockview-actions > div {
+                cursor: pointer;
+            }
+
+                .bb-dockview .bb-dockview-actions > div:not(:first-child) {
+                    margin-left: .5rem;
+                }
+
         .bb-dockview .dv-tab-on > .dv-default-tab-content + .dv-default-tab-action,
         .bb-dockview .dv-tab-on > .bb-dockview-item-title + .dv-default-tab-action,
-        .bb-dockview .dv-tabs-and-actions-container:has(.dv-tab-on) > .dv-right-actions-container > .bb-dockview-control-icon-close,
+        .bb-dockview .dv-tabs-and-actions-container:has(.dv-tab-on) > .dv-right-actions-container > .bb-dockview-actions > .bb-dockview-control-icon-close,
         .bb-dockview .dv-right-actions-container:not(.bb-show-pin) .bb-dockview-control-icon-pin,
         .bb-dockview .dv-right-actions-container:not(.bb-show-pin) .bb-dockview-control-icon-pushpin,
         .bb-dockview .dv-right-actions-container:not(.bb-pin) .bb-dockview-control-icon-pushpin,
@@ -321,6 +334,11 @@
             margin-left: 0;
             margin-top: .5rem;
         }
+
+            .bb-dockview .dv-tabs-and-actions-container.dv-groupview-header-vertical > .dv-right-actions-container > .bb-dockview-actions > div:not(:first-child) {
+                margin-left: 0;
+                margin-top: .5rem;
+            }
 
 .bb-dockview .dv-render-overlay[style*="visibility: hidden"],
 .bb-dockview .dv-render-overlay[style*="visibility:hidden"] {

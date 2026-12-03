@@ -37,8 +37,6 @@ const initGroup = group => {
 
     group.api.onDidVisibilityChange(() => syncLoadTabs(dockview))
     group.api.onDidActivePanelChange(() => syncLoadTabs(dockview))
-
-    createGroupActions(group);
 }
 
 const onAddGroup = group => initGroup(group)
@@ -204,25 +202,6 @@ const getOrientation = function (child, group) {
     }
 }
 
-const createGroupActions = group => {
-    const actionContainer = group.header.element.querySelector('.dv-right-actions-container');
-    getIcons().forEach(item => {
-        if (item.name !== 'bar') {
-            const icon = getIcon(item.name);
-            actionContainer.append(icon);
-        }
-    });
-    setTimeout(() => {
-        resetActionStates(group, actionContainer);
-        if (isFloatingGroup(group) && isFloatingPackup(group)) {
-            group.panels.forEach(panel => panel.view.content.element.classList.add('bb-overflowHidden'))
-        }
-    }, 0)
-    addActionEvent(group, actionContainer);
-}
-
-const disposeGroup = group => removeActionEvent(group)
-
 // Coalesce refreshes per instance: at most one microtask pending.
 const actionStatesPending = new WeakSet()
 const refreshActionStates = dockview => {
@@ -238,7 +217,14 @@ const refreshActionStates = dockview => {
     })
 }
 
-const addActionEvent = group => {
+const ACTION_CLASS_PREFIX = 'bb-dockview-control-icon-'
+const actionName = ele => {
+    for (const name of ele.classList) {
+        if (name.startsWith(ACTION_CLASS_PREFIX)) return name.slice(ACTION_CLASS_PREFIX.length)
+    }
+}
+
+const bindActionEvents = group => {
     const actionContainer = group.header.element.querySelector('.dv-right-actions-container');
 
     const panelOfTab = tab => tab && group.panels.find(p => p.view?.tab?.element && tab.contains(p.view.tab.element))
@@ -263,62 +249,68 @@ const addActionEvent = group => {
         }]
     ]
     guards.forEach(([event, selector, handler]) => EventHandler.on(header, event, selector, handler))
-    group.addDisposables({
-        dispose: () => guards.forEach(([event, selector, handler]) => EventHandler.off(header, event, selector, handler))
-    })
 
+    const setLock = isLock => {
+        applyGroupLock(group, actionContainer, isLock)
+        group.api.accessor._lockChanged?.fire({ keys: group.panels.map(panel => panel.params.key), isLock })
+        refreshActionStates(group.api.accessor)
+    }
+    const handlers = {
+        lock: () => setLock(false),
+        unlock: () => setLock(true),
+        restore: () => toggleGroupMaximize(group, true),
+        full: () => toggleGroupMaximize(group, false),
+        dock: () => dockGroup(group),
+        float: () => floatGroup(group, initGroup),
+        down: () => toggleFloatingPackup(group, actionContainer, true),
+        close: () => closeGroup(group, actionContainer, true),
+        pin: () => pinToEdge(group),
+        pushpin: () => pinToEdge(group)
+    }
     EventHandler.on(actionContainer, 'click', '.bb-dockview-control-icon', e => {
-        const ele = e.delegateTarget;
-        if (ele.classList.contains('bb-dockview-control-icon-lock')) {
-            applyGroupLock(group, actionContainer, false);
-            group.api.accessor._lockChanged?.fire({ keys: group.panels.map(panel => panel.params.key), isLock: false });
-            refreshActionStates(group.api.accessor)
-        }
-        else if (ele.classList.contains('bb-dockview-control-icon-unlock')) {
-            applyGroupLock(group, actionContainer, true);
-            group.api.accessor._lockChanged?.fire({ keys: group.panels.map(panel => panel.params.key), isLock: true });
-            refreshActionStates(group.api.accessor)
-        }
-        else if (ele.classList.contains('bb-dockview-control-icon-restore')) {
-            toggleGroupMaximize(group, true);
-        }
-        else if (ele.classList.contains('bb-dockview-control-icon-full')) {
-            toggleGroupMaximize(group, false);
-        }
-        else if (ele.classList.contains('bb-dockview-control-icon-dock')) {
-            dockGroup(group);
-        }
-        else if (ele.classList.contains('bb-dockview-control-icon-float')) {
-            floatGroup(group, initGroup);
-        }
-        else if (ele.classList.contains('bb-dockview-control-icon-down')) {
-            toggleFloatingPackup(group, actionContainer, true);
-        }
-        else if (ele.classList.contains('bb-dockview-control-icon-close') && ele.parentElement.classList.contains('dv-right-actions-container')) {
-            closeGroup(group, actionContainer, true);
-        }
-        else if (e.target.classList.contains('dv-default-tab-content')) {
-            const targetTabEle = e.target.closest('.dv-tab')
-            group.api.accessor.moveGroupOrPanel({
-                from: { groupId: group.id, panelId: group.panels.find(p => p.view.tab.element.parentElement == targetTabEle).id },
-                to: {
-                    group,
-                    position: 'center',
-                    index: 0,
-                },
-            });
-        }
-        else if (ele.classList.contains('bb-dockview-control-icon-pin') || ele.classList.contains('bb-dockview-control-icon-pushpin')) {
-            pinToEdge(group)
-        }
+        handlers[actionName(e.delegateTarget)]?.()
     });
+
+    return () => {
+        guards.forEach(([event, selector]) => EventHandler.off(header, event, selector))
+        EventHandler.off(actionContainer, 'click', '.bb-dockview-control-icon')
+    }
 }
 
-const removeActionEvent = group => {
-    const actionContainer = group.header.element.querySelector('.dv-right-actions-container');
+// Official HeaderActions renderer: the core service mounts/disposes it per group.
+class BBHeaderActions {
+    constructor(group) {
+        this._group = group
+        this._disposeEvents = null
+        this._disposed = false
+        this.element = document.createElement('div')
+        this.element.className = 'bb-dockview-actions'
+    }
 
-    EventHandler.off(actionContainer, 'click', '.bb-dockview-control-icon');
+    init() {
+        const group = this._group
+        const actionContainer = group.header.element.querySelector('.dv-right-actions-container')
+        getIcons().forEach(item => {
+            if (item.name !== 'bar') this.element.append(getIcon(item.name))
+        })
+        this._disposeEvents = bindActionEvents(group)
+        setTimeout(() => {
+            if (this._disposed) return
+            resetActionStates(group, actionContainer)
+            if (isFloatingGroup(group) && isFloatingPackup(group)) {
+                group.panels.forEach(panel => panel.view.content.element.classList.add('bb-overflowHidden'))
+            }
+        }, 0)
+    }
+
+    dispose() {
+        this._disposed = true
+        this._disposeEvents?.()
+        this._disposeEvents = null
+    }
 }
+
+const createHeaderActionsRenderer = group => new BBHeaderActions(group)
 
 const toggleGroupMaximize = (group, maximize) => {
     const dockview = group.api.accessor;
@@ -352,5 +344,5 @@ const closeGroup = group => {
     group.api.close()
 }
 
-export { onAddGroup, addPanelFromOptions, applyGroupLock, disposeGroup, closeEdgeGroup, onMaximizedGroupChange, refreshActionStates, markFirstVisibleElement, isLocked };
+export { onAddGroup, addPanelFromOptions, applyGroupLock, closeEdgeGroup, onMaximizedGroupChange, refreshActionStates, markFirstVisibleElement, isLocked, createHeaderActionsRenderer };
 export { unpinFromEdge, observeFloatingGroupLocationChange, observeOverlayChange } from "./dockview-group-actions.js";

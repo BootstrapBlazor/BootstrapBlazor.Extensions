@@ -11,7 +11,7 @@
 //   icon         icon cache/clone
 import { DockviewComponent } from "./dockview-core.esm.js"
 import { DockviewPanelContent } from "./dockview-panel.js"
-import { onAddGroup, addPanelFromOptions, applyGroupLock, observeFloatingGroupLocationChange, observeOverlayChange, onMaximizedGroupChange, refreshActionStates, markFirstVisibleElement } from "./dockview-group.js"
+import { onAddGroup, addPanelFromOptions, applyGroupLock, observeFloatingGroupLocationChange, observeOverlayChange, onMaximizedGroupChange, refreshActionStates, markFirstVisibleElement, createHeaderActionsRenderer } from "./dockview-group.js"
 import { getOptionPanels, findContentFromPanels, updateCloseButton } from "./dockview-panel.js"
 import { onAddPanel, onRemovePanel, syncLoadTabs } from "./dockview-panel-state.js"
 import { initDockviewFromConfig, saveConfig, buildLayout } from './dockview-config.js'
@@ -95,7 +95,8 @@ const createDockview = (el, options) => {
         transformFloatingGroupDrag: keepFloatingInsideViewport,
 
         floatingGroupDragHandle: 'tabbar',
-        createComponent: option => new DockviewPanelContent(option)
+        createComponent: option => new DockviewPanelContent(option),
+        createRightHeaderActionComponent: group => createHeaderActionsRenderer(group)
     });
     installCoreCompat(dockview);
     initDockview(dockview, options, template);
