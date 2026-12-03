@@ -7,7 +7,6 @@ using Microsoft.Extensions.Logging;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
@@ -155,15 +154,6 @@ sealed partial class MediaMtxService
         var cameras = settings.Cameras.OrderBy(item => item.Key, StringComparer.Ordinal)
             .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal);
         var config = CreateConfiguration(cameras, httpAddress, webRtc, apiAddress, publicUri, cameraSources);
-        using var sha = SHA256.Create();
-        using var executableStream = File.OpenRead(executable);
-        var fingerprintInput = JsonSerializer.SerializeToUtf8Bytes(new
-        {
-            Executable = Convert.ToHexString(sha.ComputeHash(executableStream)),
-            Configuration = config,
-            Sources = cameraSources.OrderBy(item => item.Key, StringComparer.Ordinal).ToArray()
-        });
-        var fingerprint = Convert.ToHexString(SHA256.HashData(fingerprintInput));
         var directory = MediaMtxSharedGateway.GetDirectory();
         await using var sharedLock = await MediaMtxSharedGateway.AcquireAsync(directory, settings.Gateway.Port, cancellationToken);
         var statePath = Path.Combine(directory, $"{settings.Gateway.Port}.json");
@@ -172,34 +162,23 @@ sealed partial class MediaMtxService
         {
             try
             {
-                if (!string.Equals(state.Fingerprint, fingerprint, StringComparison.Ordinal))
+                var pathComparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+                if (!string.Equals(state.Executable, executable, pathComparison))
                 {
-                    var pathComparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
-                    if (!string.Equals(state.Executable, executable, pathComparison))
-                    {
-                        throw new InvalidOperationException("The existing MediaMTX gateway has different configuration and executable path. Stop it before changing the gateway configuration.");
-                    }
+                    throw new InvalidOperationException("The existing MediaMTX gateway executable path is different. Stop it before changing the gateway executable path.");
+                }
 
-                    logger.LogWarning("Stopping the existing MediaMTX gateway (PID {ProcessId}) because its configuration changed. Executable: {ExecutablePath}.",
-                        existing.Id, executable);
-                    await TerminateProcessAsync(existing, cancellationToken);
-                    File.Delete(statePath);
-                    existing.Dispose();
-                }
-                else
+                using var reuseTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                reuseTimeout.CancelAfter(_startupTimeout);
+                await WaitForControlApiAsync(apiAddress, apiPassword, reuseTimeout.Token);
+                if (existing.HasExited)
                 {
-                    using var reuseTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                    reuseTimeout.CancelAfter(_startupTimeout);
-                    await WaitForControlApiAsync(apiAddress, apiPassword, reuseTimeout.Token);
-                    if (existing.HasExited)
-                    {
-                        throw new InvalidOperationException("The existing MediaMTX gateway exited during readiness verification.");
-                    }
-                    await SetGatewayStateAsync(apiPassword);
-                    _process = existing;
-                    logger.LogInformation("Reusing the MediaMTX gateway (PID {ProcessId}).", existing.Id);
-                    return true;
+                    throw new InvalidOperationException("The existing MediaMTX gateway exited during readiness verification.");
                 }
+                await SetGatewayStateAsync(apiPassword);
+                _process = existing;
+                logger.LogInformation("Reusing the MediaMTX gateway (PID {ProcessId}).", existing.Id);
+                return true;
             }
             catch
             {
@@ -225,7 +204,7 @@ sealed partial class MediaMtxService
             process = StartMediaMtx(launcher, executable, configPath, apiPassword, cameraSources);
             _process = process;
             var processPath = await GetStartedProcessPathAsync(process, timeout.Token);
-            state = new(process.Id, process.StartTime.ToUniversalTime().Ticks, processPath, fingerprint);
+            state = new(process.Id, process.StartTime.ToUniversalTime().Ticks, processPath);
             await MediaMtxSharedGateway.WriteAsync(statePath, state, timeout.Token);
 
             var exited = process.WaitForExitAsync(timeout.Token);

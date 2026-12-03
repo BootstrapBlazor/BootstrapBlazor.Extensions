@@ -20,10 +20,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Using Include="Microsoft.JSInterop" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Content Remove="Locales\*.json" />
     <EmbeddedResource Include="Locales\*.json" />
   </ItemGroup>

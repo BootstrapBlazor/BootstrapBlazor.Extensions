@@ -13,7 +13,7 @@ namespace BootstrapBlazor.Components;
 
 static class MediaMtxSharedGateway
 {
-    public sealed record State(int ProcessId, long ProcessStartTicks, string Executable, string Fingerprint);
+    public sealed record State(int ProcessId, long ProcessStartTicks, string Executable);
 
     public static string GetDirectory()
     {
@@ -96,7 +96,7 @@ static class MediaMtxSharedGateway
         await using var stream = File.OpenRead(path);
         var state = await JsonSerializer.DeserializeAsync<State>(stream, cancellationToken: cancellationToken);
         if (state is null || state.ProcessId <= 0 || state.ProcessStartTicks <= 0 ||
-            string.IsNullOrEmpty(state.Executable) || string.IsNullOrEmpty(state.Fingerprint))
+            string.IsNullOrEmpty(state.Executable))
         {
             throw new InvalidDataException("The MediaMTX gateway state is invalid.");
         }

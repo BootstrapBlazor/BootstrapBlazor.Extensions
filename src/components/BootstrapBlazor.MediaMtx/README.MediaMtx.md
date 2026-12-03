@@ -86,7 +86,7 @@ dotnet user-secrets set "MediaMtxOptions:Cameras:hikvision:Password" "<camera-pa
 
 ## 播放与动态登记
 
-使用 `BootstrapBlazor.HikVision` 的播放器时，在已授权的 Interactive Server 页面直接渲染组件即可。以下示例从服务器配置取得摄像头凭据：
+使用本包的 `MediaMtxPlayer` 组件时，在已授权的 Interactive Server 页面直接渲染即可。以下示例从服务器配置取得摄像头凭据：
 
 ```razor
 @using BootstrapBlazor.Components
@@ -111,7 +111,7 @@ dotnet user-secrets set "MediaMtxOptions:Cameras:hikvision:Password" "<camera-pa
 }
 ```
 
-组件首次交互渲染时依次调用 `EnsureStartedAsync()`、`AddOrUpdateAsync(camera)`，成功后显示 iframe；预渲染不启动网关。组件不自动重试，修改源或重试需重新创建组件实例。
+组件首次交互渲染时依次调用 `EnsureStartedAsync()`、`AddOrUpdateAsync(camera)`，成功后显示 iframe；预渲染不启动网关。组件不自动重试，修改源或重试需重新创建组件实例。登记失败时不显示播放器，即使显式设置 `PlayUrl`。
 
 自行管理时，在服务端注入 `IMediaMtxService`：
 
@@ -169,14 +169,13 @@ MediaMTX → 摄像头 RTSP 地址：源流
 
 | 情况 | 行为 |
 | --- | --- |
-| 进程有效、指纹相同 | 使用配置的 API 密码通过就绪检查后复用。 |
-| 指纹不同、进程路径与当前目标路径相同 | 先停止旧进程，再按当前配置启动；中断共享该网关的播放，动态路径需恢复。 |
-| 指纹不同、目标路径不同 | 报错，不终止旧进程。 |
+| 进程有效、PID 和可执行文件路径与状态一致 | 使用配置的 API 密码通过就绪检查后复用。 |
+| 可执行文件路径与状态或当前目标不同 | 报错，不终止旧进程。 |
 | 没有有效登记进程 | 预检端口后启动；端口被其他实例占用则报错，不擅自接管。 |
 
-指纹由可执行文件内容、生成的 YAML 和静态摄像头源配置计算 SHA-256，包含摄像头凭据，**不包含 `Gateway:Password` 或运行时动态登记**。仅更换 API 密码不会触发自动重启；需先确认并手动停止对应网关，再用新密码启动。共享宿主应保持配置一致，避免反复触发重启。
+复用只要求 PID 对应的进程仍存活、启动时间未变化且可执行文件路径与共享状态一致，再用当前 `Gateway:Password` 通过 Control API 就绪检查。配置变化不触发自动重启或停止旧进程；动态摄像头和静态摄像头配置均可由宿主登记。
 
-共享状态只保存进程身份和指纹，不保存 API 密码；不要共享或提交状态文件。宿主释放只关闭自身句柄，网关继续运行。服务不后台守护进程，网关退出后再次调用 `EnsureStartedAsync` 才会尝试启动。启动失败会清理本次启动的进程。
+共享状态只保存进程身份和可执行文件路径，不保存 API 密码；不要共享或提交状态文件。宿主释放只关闭自身句柄，网关继续运行。服务不后台守护进程，网关退出后再次调用 `EnsureStartedAsync` 才会尝试启动。启动失败会清理本次启动的进程。
 
 ## 外部本机网关
 
