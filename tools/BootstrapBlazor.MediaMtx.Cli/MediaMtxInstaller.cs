@@ -15,7 +15,15 @@ namespace BootstrapBlazor.MediaMtx.Cli;
 
 static partial class MediaMtxInstaller
 {
-    private const string Repository = "https://api.github.com/repos/bluenviron/mediamtx";
+    private static (string Repository, Uri DownloadBase) GetSource(string source) => source switch
+    {
+        "github.com" => ("https://api.github.com/repos/bluenviron/mediamtx",
+            new Uri("https://github.com/bluenviron/mediamtx/releases/download/")),
+        "gitcode.com" => ("https://api.gitcode.com/api/v5/repos/LongbowEnterprise/mediamtx",
+            new Uri("https://gitcode.com/LongbowEnterprise/mediamtx/releases/download/")),
+        _ => throw new ArgumentException($"Unsupported source '{source}'. Supported sources: github.com, gitcode.com.")
+    };
+
     private static readonly JsonSerializerOptions _jsonOptions = new()
     {
         WriteIndented = true
@@ -30,13 +38,13 @@ static partial class MediaMtxInstaller
         ["osx-arm64"] = "darwin_arm64.tar.gz"
     };
 
-    public static async Task DownloadAllAsync(string? output, bool copy, bool force, CancellationToken cancellationToken)
+    public static async Task DownloadAllAsync(string source, string? output, bool copy, bool force, CancellationToken cancellationToken)
     {
         foreach (var rid in _platforms.Keys)
         {
             try
             {
-                await DeployAsync(rid, null, download: true, copy: false, force: false, skipExistingOutput: false, cancellationToken);
+                await DeployAsync(source, rid, null, download: true, copy: false, force: false, skipExistingOutput: false, cancellationToken);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -50,13 +58,14 @@ static partial class MediaMtxInstaller
 
         if (copy)
         {
-            await DeployAsync(null, output, download: false, copy: true, force, skipExistingOutput: false, cancellationToken);
+            await DeployAsync(source, null, output, download: false, copy: true, force, skipExistingOutput: false, cancellationToken);
         }
     }
 
-    public static async Task DeployAsync(string? rid, string? output, bool download, bool copy,
+    public static async Task DeployAsync(string source, string? rid, string? output, bool download, bool copy,
         bool force, bool skipExistingOutput, CancellationToken cancellationToken)
     {
+        var (repository, downloadBase) = GetSource(source);
         rid ??= GetCurrentRid();
         if (!_platforms.TryGetValue(rid, out var platform))
         {
@@ -103,26 +112,26 @@ static partial class MediaMtxInstaller
         }
 
         using var client = CreateClient();
-        using var releaseStream = await client.GetStreamAsync($"{Repository}/releases/tags/{tag}", cancellationToken);
+        using var releaseStream = await client.GetStreamAsync($"{repository}/releases/tags/{tag}", cancellationToken);
         using var release = await JsonDocument.ParseAsync(releaseStream, cancellationToken: cancellationToken);
         if (release.RootElement.GetProperty("tag_name").GetString() != tag)
         {
-            throw new InvalidDataException("The GitHub release does not match the requested version.");
+            throw new InvalidDataException($"The {source} release does not match the requested version.");
         }
         var assetName = $"mediamtx_{tag}_{platform}";
         var assets = release.RootElement.GetProperty("assets");
         var asset = assets.EnumerateArray().FirstOrDefault(item => item.GetProperty("name").GetString() == assetName);
         if (asset.ValueKind == JsonValueKind.Undefined)
         {
-            throw new InvalidDataException($"Release '{tag}' has no asset for '{rid}' ({assetName}).");
+            throw new InvalidDataException($"Release '{tag}' on {source} has no asset for '{rid}' ({assetName}).");
         }
-        var digest = await GetAssetDigestAsync(client, assets, asset, assetName, cancellationToken);
+        var digest = await GetAssetDigestAsync(client, assets, asset, assetName, downloadBase, cancellationToken);
         var staging = Path.Combine(toolRoot, $".install-{Guid.NewGuid():N}");
         Directory.CreateDirectory(staging);
         try
         {
             var archivePath = Path.Combine(staging, platform.EndsWith(".zip", StringComparison.Ordinal) ? "archive.zip" : "archive.tar.gz");
-            var assetUrl = GetAssetUrl(asset);
+            var assetUrl = GetAssetUrl(asset, downloadBase);
             await Console.Out.WriteLineAsync($"Downloading {assetName} from {assetUrl}", cancellationToken);
             await DownloadAsync(client, assetUrl, archivePath, cancellationToken);
             if (await GetHashAsync(archivePath, cancellationToken) != digest)
@@ -273,18 +282,19 @@ static partial class MediaMtxInstaller
         return $"{os}-{RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant()}";
     }
 
-    private static Uri GetAssetUrl(JsonElement asset)
+    private static Uri GetAssetUrl(JsonElement asset, Uri downloadBase)
     {
         var url = asset.GetProperty("browser_download_url").GetString();
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
-            uri.Host != "github.com" || !uri.AbsolutePath.StartsWith("/bluenviron/mediamtx/releases/download/", StringComparison.Ordinal))
+            uri.Host != downloadBase.Host || !uri.AbsolutePath.StartsWith(downloadBase.AbsolutePath, StringComparison.Ordinal))
         {
-            throw new InvalidDataException("The release asset is not a MediaMTX GitHub download.");
+            throw new InvalidDataException($"The release asset is not a MediaMTX download from {downloadBase.Host}.");
         }
         return uri;
     }
 
-    private static async Task<string> GetAssetDigestAsync(HttpClient client, JsonElement assets, JsonElement asset, string assetName, CancellationToken cancellationToken)
+    private static async Task<string> GetAssetDigestAsync(HttpClient client, JsonElement assets, JsonElement asset, string assetName,
+        Uri downloadBase, CancellationToken cancellationToken)
     {
         if (asset.TryGetProperty("digest", out var digest) && digest.GetString() is { } value &&
             value.StartsWith("sha256:", StringComparison.Ordinal))
@@ -297,7 +307,7 @@ static partial class MediaMtxInstaller
         {
             throw new InvalidDataException($"No SHA-256 checksum is available for '{assetName}'.");
         }
-        var checksums = await client.GetStringAsync(GetAssetUrl(checksumAsset), cancellationToken);
+        var checksums = await client.GetStringAsync(GetAssetUrl(checksumAsset, downloadBase), cancellationToken);
         foreach (var line in checksums.Split('\n'))
         {
             var parts = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);

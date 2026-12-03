@@ -7,7 +7,7 @@
 
   <PropertyGroup>
     <Title>BootstrapBlazor MediaMTX CLI</Title>
-    <Description>Downloads and verifies MediaMTX from GitHub and copies tools to application build and publish directories.</Description>
+    <Description>Downloads and verifies MediaMTX from GitHub or GitCode and copies tools to application build and publish directories.</Description>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>bb-mediamtx</ToolCommandName>
     <PackageTags>BootstrapBlazor MediaMTX CLI</PackageTags>
