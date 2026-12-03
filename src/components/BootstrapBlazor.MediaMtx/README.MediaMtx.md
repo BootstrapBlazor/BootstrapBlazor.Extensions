@@ -80,7 +80,7 @@ dotnet user-secrets set "MediaMtxOptions:Cameras:hikvision:Password" "<camera-pa
 | `WebRtc:Ice:AdditionalHosts` | 默认为 `["127.0.0.1"]`，额外公布的 ICE IP 或主机名。 |
 | `WebRtc:PublicUrl` | 可选的 HTTP/HTTPS 播放基址，可带路径前缀，不允许凭据、查询字符串或片段；不配置 ICE。 |
 | `Gateway:MediaMtxPath` | 默认 `mediamtx-tools\<RID>\mediamtx.exe`（Windows）或对应的 `mediamtx`；相对应用目录解析。 |
-| `Cameras` | 可选的静态摄像头字典，以键作为播放路径，忽略值中的 `Path`、`PlayUrl`。 |
+| `Cameras` | 可选的静态摄像头字典，以键作为播放路径，忽略值中的 `Path`。 |
 
 自管网关的完整 YAML 由服务生成，关闭其他协议监听器和 MediaMTX 日志目的地。API 密码和摄像头源通过子进程环境传递，不写入生成的 YAML。
 
@@ -111,7 +111,7 @@ dotnet user-secrets set "MediaMtxOptions:Cameras:hikvision:Password" "<camera-pa
 }
 ```
 
-组件首次交互渲染时依次调用 `EnsureStartedAsync()`、`AddOrUpdateAsync(camera)`，成功后显示 iframe；预渲染不启动网关。组件不自动重试，修改源或重试需重新创建组件实例。登记失败时不显示播放器，即使显式设置 `PlayUrl`。
+组件首次交互渲染时依次调用 `EnsureStartedAsync()`、`AddOrUpdateAsync(camera)`，成功后显示 iframe；预渲染不启动网关。组件不自动重试，修改源或重试需重新创建组件实例。登记失败时不显示播放器。
 
 自行管理时，在服务端注入 `IMediaMtxService`：
 
@@ -126,7 +126,7 @@ await mediaMtx.RemoveAsync(camera.Path!, cancellationToken);
 
 - `Path` 必须非空。建议调用方限制为小写字母开头，仅包含小写字母、数字和连字符，最长 63 个字符，排除 `all`。
 - `RtspUrl` 必须是包含主机名且不含用户信息的绝对 RTSP/RTSPS 地址。`UserName`、`Password` 传原始值，由服务编码；没有用户名时忽略密码。
-- `PlayUrl` 为 `null` 时生成 `<WebRtc:PublicUrl>/<Path>/`，未配置公开基址则使用 `http://127.0.0.1:<WebRtc:Port>/<Path>/`。非 `null` 时必须是无凭据的绝对 HTTP/HTTPS 地址，空字符串无效；它不改变监听、允许的来源或 ICE。
+- 播放地址由 `<WebRtc:PublicUrl>/<Path>/` 生成，未配置公开基址则使用 `http://127.0.0.1:<WebRtc:Port>/<Path>/`；它不改变监听、允许的来源或 ICE。
 - 更新、删除同一路径会影响所有观看者。动态配置只保存在网关内存中，网关重启后需重新登记；关闭播放器不删除路径。
 
 播放页默认静音；有声自动播放受浏览器策略限制。音频可使用 G.711 μ-law（PCMU）或 A-law（PCMA）等浏览器支持的编码，不兼容编码需另行转码。

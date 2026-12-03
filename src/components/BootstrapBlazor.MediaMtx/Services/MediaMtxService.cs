@@ -48,11 +48,11 @@ sealed partial class MediaMtxService(IOptions<MediaMtxOptions> options, ILogger<
         }
         var source = BuildRtspSourceUrl(camera) ?? throw new ArgumentException("Camera URL must be an absolute RTSP or RTSPS URL.", nameof(camera));
         var playerBaseUrl = options.Value.WebRtc.GetPublicUri()?.AbsoluteUri ?? $"http://127.0.0.1:{options.Value.WebRtc.Port}/";
-        var playerUrl = camera.PlayUrl ?? $"{playerBaseUrl}{path}/";
+        var playerUrl = $"{playerBaseUrl}{path}/";
         if (!Uri.TryCreate(playerUrl, UriKind.Absolute, out var player) ||
             player.Scheme is not ("http" or "https") || player.UserInfo.Length != 0)
         {
-            throw new ArgumentException("Camera PlayUrl must be an absolute HTTP or HTTPS URL without credentials.", nameof(camera));
+            throw new ArgumentException("Camera Path must produce an absolute HTTP or HTTPS playback URL.", nameof(camera));
         }
         var content = new { source, rtspTransport = "tcp", sourceOnDemand = true };
         await _gate.WaitAsync(cancellationToken);

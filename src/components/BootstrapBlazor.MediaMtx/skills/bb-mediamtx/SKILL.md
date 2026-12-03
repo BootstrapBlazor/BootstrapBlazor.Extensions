@@ -26,7 +26,7 @@ builder.Services.AddMediaMtxService();
 | `WebRtc:Port` / `WebRtc:Ice:Port` | 默认回环 TCP `8889` / UDP `8189`；API 与播放 TCP 端口须不同。 |
 | `WebRtc:Ice:Address` / `WebRtc:Ice:IpsFromInterfaces` / `WebRtc:Ice:AdditionalHosts` | 自管网关的 UDP 监听 IP、网卡候选地址开关和额外 ICE 主机；默认分别为 `127.0.0.1`、`false`、`["127.0.0.1"]`。 |
 | `WebRtc:PublicUrl` | 浏览器使用的绝对 HTTP/HTTPS 播放基址，无凭据、查询字符串或片段；自管模式同时设置允许的信令来源。 |
-| `Cameras` | 静态摄像头字典，键为路径；值提供 `RtspUrl`、`UserName`、`Password`，忽略 `Path`、`PlayUrl`。 |
+| `Cameras` | 静态摄像头字典，键为路径；值提供 `RtspUrl`、`UserName`、`Password`，忽略 `Path`。 |
 
 API 密码与摄像头密码分开配置，通过 Secret 或环境变量提供，不写入文档、日志或浏览器存储。生产环境默认不加载 Development 配置或 User Secrets；子进程会接收凭据，需限制访问权限。
 
@@ -51,13 +51,13 @@ var playerUrl = await mediaMtx.AddOrUpdateAsync(camera, cancellationToken);
 在已授权的 Interactive Server 页面渲染 `MediaMtxPlayer`，`Options` 传 `MediaMtxCameraOptions`。组件首次交互渲染时依次调用 `EnsureStartedAsync()`、`AddOrUpdateAsync(camera)`，成功后以 iframe 显示播放页。
 
 - `IsMuted` 默认 `true`，保留播放页默认静音；设为 `false` 写入 `muted=false`，有声自动播放仍受浏览器策略限制。
-- 预渲染不启动网关，登记失败时不显示播放器（即使显式设置 `PlayUrl`）；组件不下载工具、不自动重试，修改源或重试需重新创建组件实例。
+- 预渲染不启动网关，登记失败时不显示播放器；组件不下载工具、不自动重试，修改源或重试需重新创建组件实例。
 
 ## 摄像头与公网播放
 
 - `Path` 非空；建议调用方限制为小写字母开头，仅含小写字母、数字、连字符，最长 63 个字符，排除 `all`。
 - `RtspUrl` 是无用户信息的绝对 RTSP/RTSPS 地址，必须包含主机名；用户名、密码传原始值，由服务编码，无用户名时忽略密码。
-- `PlayUrl` 为 `null` 时使用 `WebRtc:PublicUrl` 或 `http://127.0.0.1:<WebRtc:Port>/` 加 `Path/`；非 `null` 时必须是无凭据的绝对 HTTP/HTTPS 地址，空字符串无效。它不改变来源或 ICE。
+- 播放地址使用 `WebRtc:PublicUrl` 或 `http://127.0.0.1:<WebRtc:Port>/` 加 `Path/`；它不改变来源或 ICE。
 - 公网需同时配置 HTTPS 反向代理和可达的 UDP ICE；使用 `WebRtc:Ice:Address`、`WebRtc:Ice:Port` 和 `WebRtc:Ice:AdditionalHosts`，不必维护 YAML。
 - 公布的 ICE 地址必须指向 MediaMTX 服务器而非摄像头或仅代理 HTTP 的 CDN；放行 UDP、防火墙及 NAT 映射。普通 nginx HTTP 代理不转发媒体 UDP，`WebRtc:PublicUrl` 也不改变 ICE。
 - MediaMTX 按需 RTSP/TCP 拉流，不转码；编码须与浏览器兼容。播放默认静音，有声自动播放受浏览器限制。

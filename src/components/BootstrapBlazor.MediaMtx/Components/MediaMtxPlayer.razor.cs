@@ -150,7 +150,7 @@ public partial class MediaMtxPlayer : IDisposable
 
     private Uri? GetPlayerUrl()
     {
-        if (!Uri.TryCreate(Options?.PlayUrl ?? _registeredUrl, UriKind.Absolute, out var url) ||
+        if (!Uri.TryCreate(_registeredUrl, UriKind.Absolute, out var url) ||
             url.Scheme is not ("http" or "https") || url.UserInfo.Length != 0)
         {
             return null;
