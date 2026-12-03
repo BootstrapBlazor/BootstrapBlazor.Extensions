@@ -22,6 +22,13 @@ public sealed class MediaMtxOptions
     public int ApiPort { get; set; } = 9997;
 
     /// <summary>
+    /// <para lang="zh">获得/设置自管网关 Control API 密码。自管模式必填；共享网关的宿主必须配置相同值，并通过安全配置源提供。</para>
+    /// <para lang="en">Gets or sets the managed gateway Control API password. Required in managed mode; hosts sharing a gateway must use the same value and supply it through a secure configuration source.</para>
+    /// <para><version>11.0.3</version></para>
+    /// </summary>
+    public string? ApiPassword { get; set; }
+
+    /// <summary>
     /// <para lang="zh">获得/设置是否连接由外部管理的本机 MediaMTX 网关。默认值为 false。</para>
     /// <para lang="en">Gets or sets whether to connect to an externally managed local MediaMTX gateway. Defaults to false.</para>
     /// <para><version>11.0.2</version></para>
@@ -77,11 +84,18 @@ public sealed class MediaMtxOptions
     public string? WebRtcPublicUrl { get; set; }
 
     /// <summary>
-    /// <para lang="zh">获得/设置 WebRTC 媒体使用的回环 UDP 端口，默认为 8189。</para>
-    /// <para lang="en">Gets or sets the loopback UDP port for WebRTC media. Defaults to 8189.</para>
+    /// <para lang="zh">获得/设置 WebRTC 媒体使用的默认回环 UDP 端口，默认为 8189。YAML 片段中的监听地址可覆盖端口。</para>
+    /// <para lang="en">Gets or sets the default loopback UDP port for WebRTC media. Defaults to 8189. The listener address in the YAML fragment can override the port.</para>
     /// <para><version>11.0.0</version></para>
     /// </summary>
     public int WebRtcIcePort { get; set; } = 8189;
+
+    /// <summary>
+    /// <para lang="zh">获得/设置自管网关的 WebRTC YAML 片段路径。相对路径以应用目录为准；仅支持文档中列出的 ICE 配置。</para>
+    /// <para lang="en">Gets or sets the WebRTC YAML fragment path for the managed gateway. Relative paths are resolved against the application directory; only the documented ICE settings are supported.</para>
+    /// <para><version>11.0.3</version></para>
+    /// </summary>
+    public string? WebRtcConfigPath { get; set; }
 
     internal Uri? GetWebRtcPublicUri()
     {

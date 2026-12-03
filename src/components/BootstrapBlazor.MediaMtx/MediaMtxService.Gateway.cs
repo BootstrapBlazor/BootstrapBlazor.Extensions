@@ -35,6 +35,10 @@ sealed partial class MediaMtxService
             linked.Token.ThrowIfCancellationRequested();
             if (options.Value.UseExternalGateway)
             {
+                if (options.Value.WebRtcConfigPath is not null)
+                {
+                    throw new InvalidOperationException("WebRtcConfigPath is only supported by the managed gateway.");
+                }
                 await ConnectExternalGatewayAsync(linked.Token);
                 return;
             }
@@ -73,7 +77,6 @@ sealed partial class MediaMtxService
         {
             throw new InvalidOperationException("External MediaMTX gateway credentials are required.");
         }
-
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -137,6 +140,11 @@ sealed partial class MediaMtxService
         }
 
         var settings = options.Value;
+        var apiPassword = settings.ApiPassword;
+        if (string.IsNullOrWhiteSpace(apiPassword))
+        {
+            throw new InvalidOperationException("MediaMtxOptions:ApiPassword is required for the managed gateway.");
+        }
         var executable = Path.GetFullPath(settings.MediaMtxPath, AppContext.BaseDirectory);
         if (!File.Exists(executable))
         {
@@ -145,12 +153,12 @@ sealed partial class MediaMtxService
 
         var httpAddress = $"{Loopback}:{settings.WebRtcPort}";
         var apiAddress = $"{Loopback}:{settings.ApiPort}";
-        var iceAddress = $"{Loopback}:{settings.WebRtcIcePort}";
+        var webRtc = await MediaMtxWebRtcConfiguration.LoadAsync(settings.WebRtcConfigPath, settings.WebRtcIcePort, cancellationToken);
         var publicUri = settings.GetWebRtcPublicUri();
         var cameraSources = new Dictionary<string, string>();
         var cameras = settings.Cameras.OrderBy(item => item.Key, StringComparer.Ordinal)
             .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal);
-        var config = CreateConfiguration(cameras, httpAddress, iceAddress, apiAddress, publicUri, cameraSources);
+        var config = CreateConfiguration(cameras, httpAddress, webRtc, apiAddress, publicUri, cameraSources);
         using var sha = SHA256.Create();
         using var executableStream = File.OpenRead(executable);
         var fingerprintInput = JsonSerializer.SerializeToUtf8Bytes(new
@@ -170,19 +178,32 @@ sealed partial class MediaMtxService
             {
                 if (!string.Equals(state.Fingerprint, fingerprint, StringComparison.Ordinal))
                 {
-                    throw new InvalidOperationException("The existing MediaMTX gateway has different configuration. Stop it before changing the gateway configuration.");
+                    var pathComparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+                    if (!string.Equals(state.Executable, executable, pathComparison))
+                    {
+                        throw new InvalidOperationException("The existing MediaMTX gateway has different configuration and executable path. Stop it before changing the gateway configuration.");
+                    }
+
+                    logger.LogWarning("Stopping the existing MediaMTX gateway (PID {ProcessId}) because its configuration changed. Executable: {ExecutablePath}.",
+                        existing.Id, executable);
+                    await TerminateProcessAsync(existing, cancellationToken);
+                    File.Delete(statePath);
+                    existing.Dispose();
                 }
-                using var reuseTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                reuseTimeout.CancelAfter(_startupTimeout);
-                await WaitForControlApiAsync(apiAddress, state.Password, reuseTimeout.Token);
-                if (existing.HasExited)
+                else
                 {
-                    throw new InvalidOperationException("The existing MediaMTX gateway exited during readiness verification.");
+                    using var reuseTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                    reuseTimeout.CancelAfter(_startupTimeout);
+                    await WaitForControlApiAsync(apiAddress, apiPassword, reuseTimeout.Token);
+                    if (existing.HasExited)
+                    {
+                        throw new InvalidOperationException("The existing MediaMTX gateway exited during readiness verification.");
+                    }
+                    await SetGatewayStateAsync(apiPassword);
+                    _process = existing;
+                    logger.LogInformation("Reusing the MediaMTX gateway (PID {ProcessId}).", existing.Id);
+                    return true;
                 }
-                await SetGatewayStateAsync(state.Password);
-                _process = existing;
-                logger.LogInformation("Reusing the MediaMTX gateway (PID {ProcessId}).", existing.Id);
-                return true;
             }
             catch
             {
@@ -191,13 +212,12 @@ sealed partial class MediaMtxService
             }
         }
 
-        if (!IsPortAvailable(settings.WebRtcPort, ProtocolType.Tcp) |
-            !IsPortAvailable(settings.ApiPort, ProtocolType.Tcp) |
-            !IsPortAvailable(settings.WebRtcIcePort, ProtocolType.Udp))
+        if (!IsPortAvailable(new IPEndPoint(IPAddress.Loopback, settings.WebRtcPort), ProtocolType.Tcp) |
+            !IsPortAvailable(new IPEndPoint(IPAddress.Loopback, settings.ApiPort), ProtocolType.Tcp) |
+            !IsPortAvailable(webRtc.IceEndpoint, ProtocolType.Udp))
         {
             return false;
         }
-        var apiPassword = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(_startupTimeout);
 
@@ -209,7 +229,7 @@ sealed partial class MediaMtxService
             process = StartMediaMtx(launcher, executable, configPath, apiPassword, cameraSources);
             _process = process;
             var processPath = await GetStartedProcessPathAsync(process, timeout.Token);
-            state = new(process.Id, process.StartTime.ToUniversalTime().Ticks, processPath, fingerprint, apiPassword);
+            state = new(process.Id, process.StartTime.ToUniversalTime().Ticks, processPath, fingerprint);
             await MediaMtxSharedGateway.WriteAsync(statePath, state, timeout.Token);
 
             var exited = process.WaitForExitAsync(timeout.Token);
@@ -225,7 +245,7 @@ sealed partial class MediaMtxService
             }
             await SetGatewayStateAsync(apiPassword);
             logger.LogInformation("MediaMTX gateway is ready (PID {ProcessId}). Executable: {ExecutablePath}; WebRTC base URL: {PlayerUrl}; ICE (UDP): {IceAddress}.",
-                process.Id, executable, $"http://{httpAddress}/", iceAddress);
+                process.Id, executable, $"http://{httpAddress}/", webRtc.IceEndpoint);
             return true;
         }
         catch
@@ -318,6 +338,7 @@ sealed partial class MediaMtxService
         while (true)
         {
             using var request = client.CreateAuthorizationRequest(HttpMethod.Get, "info", apiPassword);
+            HttpStatusCode? statusCode = null;
             try
             {
                 using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
@@ -325,28 +346,38 @@ sealed partial class MediaMtxService
                 {
                     return;
                 }
+                statusCode = response.StatusCode;
             }
             catch (HttpRequestException)
             {
+            }
+            if (statusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+            {
+                throw new HttpRequestException($"MediaMTX Control API rejected the configured password with HTTP {(int)statusCode}.",
+                    null, statusCode);
             }
             await Task.Delay(_probeInterval, cancellationToken);
         }
     }
 
-    private bool IsPortAvailable(int port, ProtocolType protocol)
+    private bool IsPortAvailable(IPEndPoint endpoint, ProtocolType protocol)
     {
-        using var socket = new Socket(AddressFamily.InterNetwork,
-            protocol == ProtocolType.Tcp ? SocketType.Stream : SocketType.Dgram, protocol);
         try
         {
+            using var socket = new Socket(endpoint.AddressFamily,
+                protocol == ProtocolType.Tcp ? SocketType.Stream : SocketType.Dgram, protocol);
+            if (endpoint.AddressFamily == AddressFamily.InterNetworkV6)
+            {
+                socket.DualMode = false;
+            }
             socket.ExclusiveAddressUse = true;
-            socket.Bind(new IPEndPoint(IPAddress.Loopback, port));
+            socket.Bind(endpoint);
             return true;
         }
         catch (SocketException exception)
         {
             logger.LogError("MediaMTX cannot bind to {Address}:{Port} ({Protocol}); the address may already be in use or unavailable (socket error: {SocketError}). The RTSP gateway is disabled. {RestartHint}",
-                Loopback, port, protocol, exception.SocketErrorCode, RestartHint);
+                endpoint.Address, endpoint.Port, protocol, exception.SocketErrorCode, RestartHint);
             return false;
         }
     }
@@ -369,7 +400,7 @@ sealed partial class MediaMtxService
         await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
     }
 
-    private static string CreateConfiguration(Dictionary<string, MediaMtxCameraOptions> cameras, string httpAddress, string iceAddress,
+    private static string CreateConfiguration(Dictionary<string, MediaMtxCameraOptions> cameras, string httpAddress, MediaMtxWebRtcConfiguration webRtc,
         string apiAddress, Uri? publicUri, Dictionary<string, string> cameraSources)
     {
         // JSON-quoted strings are valid YAML scalars and safely escape configuration values.
@@ -399,9 +430,9 @@ sealed partial class MediaMtxService
             .AppendLine("webrtc: true")
             .AppendLine($"webrtcAddress: {Quote(httpAddress)}")
             .AppendLine("webrtcEncryption: false")
-            .AppendLine($"webrtcLocalUDPAddress: {Quote(iceAddress)}")
-            .AppendLine("webrtcIPsFromInterfaces: false")
-            .AppendLine($"webrtcAdditionalHosts: [{Quote(Loopback)}]")
+            .AppendLine($"webrtcLocalUDPAddress: {Quote(webRtc.IceEndpoint.ToString())}")
+            .AppendLine($"webrtcIPsFromInterfaces: {webRtc.IpsFromInterfaces.ToString().ToLowerInvariant()}")
+            .AppendLine($"webrtcAdditionalHosts: [{string.Join(", ", webRtc.AdditionalHosts.Select(Quote))}]")
             .AppendLine("webrtcAllowOrigins:")
             .AppendLine($"  - {Quote($"http://{httpAddress}")}");
         if (publicUri is not null)
