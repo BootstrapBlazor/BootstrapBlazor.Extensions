@@ -33,12 +33,8 @@ sealed partial class MediaMtxService
         try
         {
             linked.Token.ThrowIfCancellationRequested();
-            if (options.Value.UseExternalGateway)
+            if (options.Value.Gateway.UseExternalGateway)
             {
-                if (options.Value.WebRtcConfigPath is not null)
-                {
-                    throw new InvalidOperationException("WebRtcConfigPath is only supported by the managed gateway.");
-                }
                 await ConnectExternalGatewayAsync(linked.Token);
                 return;
             }
@@ -71,8 +67,8 @@ sealed partial class MediaMtxService
     private async Task ConnectExternalGatewayAsync(CancellationToken cancellationToken)
     {
         var settings = options.Value;
-        var userName = settings.ExternalApiUserName;
-        var password = settings.ExternalApiPassword;
+        var userName = settings.Gateway.ExternalUserName;
+        var password = settings.Gateway.ExternalPassword;
         if (string.IsNullOrWhiteSpace(userName) || userName.Contains(':') || string.IsNullOrEmpty(password))
         {
             throw new InvalidOperationException("External MediaMTX gateway credentials are required.");
@@ -140,21 +136,21 @@ sealed partial class MediaMtxService
         }
 
         var settings = options.Value;
-        var apiPassword = settings.ApiPassword;
+        var apiPassword = settings.Gateway.Password;
         if (string.IsNullOrWhiteSpace(apiPassword))
         {
-            throw new InvalidOperationException("MediaMtxOptions:ApiPassword is required for the managed gateway.");
+            throw new InvalidOperationException("MediaMtxOptions:Gateway:Password is required for the managed gateway.");
         }
-        var executable = Path.GetFullPath(settings.MediaMtxPath, AppContext.BaseDirectory);
+        var executable = Path.GetFullPath(settings.Gateway.MediaMtxPath, AppContext.BaseDirectory);
         if (!File.Exists(executable))
         {
             throw new MediaMtxToolNotFoundException(executable);
         }
 
-        var httpAddress = $"{Loopback}:{settings.WebRtcPort}";
-        var apiAddress = $"{Loopback}:{settings.ApiPort}";
-        var webRtc = await MediaMtxWebRtcConfiguration.LoadAsync(settings.WebRtcConfigPath, settings.WebRtcIcePort, cancellationToken);
-        var publicUri = settings.GetWebRtcPublicUri();
+        var httpAddress = $"{Loopback}:{settings.WebRtc.Port}";
+        var apiAddress = $"{Loopback}:{settings.Gateway.Port}";
+        var webRtc = MediaMtxWebRtcConfiguration.Create(settings);
+        var publicUri = settings.WebRtc.GetPublicUri();
         var cameraSources = new Dictionary<string, string>();
         var cameras = settings.Cameras.OrderBy(item => item.Key, StringComparer.Ordinal)
             .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal);
@@ -169,8 +165,8 @@ sealed partial class MediaMtxService
         });
         var fingerprint = Convert.ToHexString(SHA256.HashData(fingerprintInput));
         var directory = MediaMtxSharedGateway.GetDirectory();
-        await using var sharedLock = await MediaMtxSharedGateway.AcquireAsync(directory, settings.ApiPort, cancellationToken);
-        var statePath = Path.Combine(directory, $"{settings.ApiPort}.json");
+        await using var sharedLock = await MediaMtxSharedGateway.AcquireAsync(directory, settings.Gateway.Port, cancellationToken);
+        var statePath = Path.Combine(directory, $"{settings.Gateway.Port}.json");
         var state = await MediaMtxSharedGateway.ReadAsync(statePath, cancellationToken);
         if (state is not null && GetRecordedProcess(state) is { } existing)
         {
@@ -212,8 +208,8 @@ sealed partial class MediaMtxService
             }
         }
 
-        if (!IsPortAvailable(new IPEndPoint(IPAddress.Loopback, settings.WebRtcPort), ProtocolType.Tcp) |
-            !IsPortAvailable(new IPEndPoint(IPAddress.Loopback, settings.ApiPort), ProtocolType.Tcp) |
+        if (!IsPortAvailable(new IPEndPoint(IPAddress.Loopback, settings.WebRtc.Port), ProtocolType.Tcp) |
+            !IsPortAvailable(new IPEndPoint(IPAddress.Loopback, settings.Gateway.Port), ProtocolType.Tcp) |
             !IsPortAvailable(webRtc.IceEndpoint, ProtocolType.Udp))
         {
             return false;
@@ -222,7 +218,7 @@ sealed partial class MediaMtxService
         timeout.CancelAfter(_startupTimeout);
 
         Process? process = null;
-        var configPath = Path.Combine(directory, $"{settings.ApiPort}.yml");
+        var configPath = Path.Combine(directory, $"{settings.Gateway.Port}.yml");
         try
         {
             await File.WriteAllTextAsync(configPath, config, timeout.Token);
