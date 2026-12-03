@@ -162,26 +162,24 @@ const getLeafNode = (contentItem, size, boxSize, parent, panels, getGroupId, opt
     return data;
 }
 
-// Drop view ids missing from layout.panels; fromJSON throws on such orphans and reverts the
-// whole layout to empty. Only leaves/groups emptied by pruning are dropped, so already-empty
-// floating placeholders are kept and float/dock still work.
-const pruneOrphanViews = layout => {
-    if (!layout || !layout.panels) return;
-    const has = id => Object.prototype.hasOwnProperty.call(layout.panels, id);
-    // returns true if the data had views and pruning removed all of them
-    const pruneViews = data => {
-        if (!data || !Array.isArray(data.views)) return false;
-        const before = data.views.length;
-        data.views = data.views.filter(has);
-        if (!has(data.activeView)) {
-            data.activeView = data.views[0] ?? '';
-        }
-        return before > 0 && data.views.length === 0;
-    };
+// Drop view ids rejected by `keep` from one leaf/group view list, fixing activeView.
+// Returns true when the list had views and pruning removed all of them.
+const pruneViewIds = (data, keep) => {
+    if (!data || !Array.isArray(data.views)) return false;
+    const before = data.views.length;
+    data.views = data.views.filter(keep);
+    if (!keep(data.activeView)) {
+        data.activeView = data.views[0] ?? '';
+    }
+    return before > 0 && data.views.length === 0;
+};
+
+// Prune grid leaves/branches emptied by `pruneViewIds`.
+const pruneGridViews = (root, keep) => {
     const walk = (node, parent) => {
         if (!node) return;
         if (node.type === 'leaf') {
-            if (pruneViews(node.data) && parent) {
+            if (pruneViewIds(node.data, keep) && parent) {
                 parent.data = parent.data.filter(n => n !== node);
             }
         }
@@ -192,26 +190,37 @@ const pruneOrphanViews = layout => {
             }
         }
     };
-    walk(layout.grid?.root, null);
-    if (Array.isArray(layout.floatingGroups)) {
-        layout.floatingGroups = layout.floatingGroups.filter(fg => !pruneViews(fg.data));
-    }
+    walk(root, null);
+};
 
+const removeEmptyEdgeGroups = layout => {
+    if (!layout.edgeGroups) return;
+    Object.keys(layout.edgeGroups).forEach(position => {
+        if (!layout.edgeGroups[position]?.group?.views?.length) {
+            delete layout.edgeGroups[position];
+        }
+    });
+    if (Object.keys(layout.edgeGroups).length === 0) {
+        delete layout.edgeGroups;
+    }
+};
+
+// Drop view ids missing from layout.panels; fromJSON throws on such orphans and reverts the
+// whole layout to empty. Only leaves/groups emptied by pruning are dropped, so already-empty
+// floating placeholders are kept and float/dock still work.
+const pruneOrphanViews = layout => {
+    if (!layout || !layout.panels) return;
+    const has = id => Object.prototype.hasOwnProperty.call(layout.panels, id);
+    pruneGridViews(layout.grid?.root, has);
+    if (Array.isArray(layout.floatingGroups)) {
+        layout.floatingGroups = layout.floatingGroups.filter(fg => !pruneViewIds(fg.data, has));
+    }
     if (layout.edgeGroups) {
         Object.keys(layout.edgeGroups).forEach(position => {
             const entry = layout.edgeGroups[position];
-            if (!entry?.group) {
-                delete layout.edgeGroups[position];
-                return;
-            }
-            pruneViews(entry.group);
-            if (!entry.group.views?.length) {
-                delete layout.edgeGroups[position];
-            }
+            if (entry?.group) pruneViewIds(entry.group, has);
         });
-        if (Object.keys(layout.edgeGroups).length === 0) {
-            delete layout.edgeGroups;
-        }
+        removeEmptyEdgeGroups(layout);
     }
 };
 
@@ -306,33 +315,14 @@ const _removePanelIdsFromLayout = (layout, idsToDelete) => {
         delete layout.panels[id];
     }
 
-    const pruneNode = (node, parent) => {
-        if (node.type === 'leaf') {
-            const before = node.data.views.length;
-            node.data.views = node.data.views.filter(id => !idsToDelete.has(id));
-            if (idsToDelete.has(node.data.activeView)) {
-                node.data.activeView = node.data.views[0] ?? '';
-            }
-            if (before > 0 && node.data.views.length === 0 && parent) {
-                parent.data = parent.data.filter(n => n !== node);
-            }
-        } else if (node.type === 'branch') {
-            [...node.data].forEach(child => pruneNode(child, node));
-            if (node.data.length === 0 && parent) {
-                parent.data = parent.data.filter(n => n !== node);
-            }
-        }
-    };
-    pruneNode(layout.grid.root, null);
+    const keep = id => !idsToDelete.has(id);
+    pruneGridViews(layout.grid.root, keep);
 
     if (layout.edgeGroups) {
         Object.keys(layout.edgeGroups).forEach(position => {
             const group = layout.edgeGroups[position]?.group;
             if (!group?.views) return;
-            group.views = group.views.filter(id => !idsToDelete.has(id));
-            if (idsToDelete.has(group.activeView)) {
-                group.activeView = group.views[0] ?? '';
-            }
+            pruneViewIds(group, keep);
             if (group.views.length === 0) {
                 delete layout.edgeGroups[position];
             }
@@ -341,11 +331,7 @@ const _removePanelIdsFromLayout = (layout, idsToDelete) => {
 
     if (layout.floatingGroups?.length) {
         layout.floatingGroups.forEach(fg => {
-            if (!fg.data?.views) return;
-            fg.data.views = fg.data.views.filter(id => !idsToDelete.has(id));
-            if (idsToDelete.has(fg.data.activeView)) {
-                fg.data.activeView = fg.data.views[0] ?? '';
-            }
+            if (fg.data?.views) pruneViewIds(fg.data, keep);
         });
         layout.floatingGroups = layout.floatingGroups.filter(fg => fg.data?.views?.length > 0);
     }
@@ -440,6 +426,21 @@ const _insertIntoLeafWithSibling = (node, siblingId, newPanelId) => {
     return false;
 }
 
+const makeLeaf = (viewId, size) => ({
+    type: 'leaf',
+    size,
+    data: {
+        id: Date.now() + Math.floor(Math.random() * 100) + '',
+        activeView: viewId,
+        views: [viewId]
+    }
+});
+
+const rebalanceSizes = branch => {
+    const avgSize = branch.data.reduce((sum, leaf) => sum + leaf.size, 0) / branch.data.length;
+    branch.data.forEach(leaf => leaf.size = avgSize);
+};
+
 const _createIndependentLeaf = (layout, optionPanel, optionPanels, localIdByKey) => {
     const parentId = optionPanel.params.parentId;
     const siblingsInOptions = optionPanels.filter(p =>
@@ -456,18 +457,8 @@ const _createIndependentLeaf = (layout, optionPanel, optionPanels, localIdByKey)
 
     const rootBranch = _findFirstBranch(layout.grid.root);
     if (rootBranch) {
-        const newLeaf = {
-            type: 'leaf',
-            size: rootBranch.data.length > 0 ? rootBranch.data[0].size : 100,
-            data: {
-                id: Date.now() + Math.floor(Math.random() * 100) + '',
-                activeView: optionPanel.id,
-                views: [optionPanel.id]
-            }
-        };
-        rootBranch.data.push(newLeaf);
-        const avgSize = rootBranch.data.reduce((sum, leaf) => sum + leaf.size, 0) / rootBranch.data.length;
-        rootBranch.data.forEach(leaf => leaf.size = avgSize);
+        rootBranch.data.push(makeLeaf(optionPanel.id, rootBranch.data.length > 0 ? rootBranch.data[0].size : 100));
+        rebalanceSizes(rootBranch);
     }
 }
 
@@ -476,18 +467,8 @@ const _insertLeafNextToSibling = (node, siblingId, newPanelId) => {
         for (let i = 0; i < node.data.length; i++) {
             const child = node.data[i];
             if (child.type === 'leaf' && child.data.views.includes(siblingId)) {
-                const newLeaf = {
-                    type: 'leaf',
-                    size: child.size,
-                    data: {
-                        id: Date.now() + Math.floor(Math.random() * 100) + '',
-                        activeView: newPanelId,
-                        views: [newPanelId]
-                    }
-                };
-                node.data.splice(i + 1, 0, newLeaf);
-                const avgSize = node.data.reduce((sum, leaf) => sum + leaf.size, 0) / node.data.length;
-                node.data.forEach(leaf => leaf.size = avgSize);
+                node.data.splice(i + 1, 0, makeLeaf(newPanelId, child.size));
+                rebalanceSizes(node);
                 return true;
             } else if (child.type === 'branch') {
                 if (_insertLeafNextToSibling(child, siblingId, newPanelId)) return true;
@@ -515,20 +496,8 @@ const _appendToRootAsIndependentLeaf = (layout, optionPanel) => {
         targetBranch = newBranch;
     }
 
-    const newLeaf = {
-        type: 'leaf',
-        size: targetBranch.data.length > 0 ? targetBranch.data[0].size : 100,
-        data: {
-            id: Date.now() + Math.floor(Math.random() * 100) + '',
-            activeView: optionPanel.id,
-            views: [optionPanel.id]
-        }
-    };
-
-    targetBranch.data.push(newLeaf);
-
-    const avgSize = targetBranch.data.reduce((sum, leaf) => sum + leaf.size, 0) / targetBranch.data.length;
-    targetBranch.data.forEach(leaf => leaf.size = avgSize);
+    targetBranch.data.push(makeLeaf(optionPanel.id, targetBranch.data.length > 0 ? targetBranch.data[0].size : 100));
+    rebalanceSizes(targetBranch);
 }
 
-export { EDGE_POSITIONS, buildLayoutFromContent, mergeLayoutWithOptions, syncLayoutWithOptions, pruneOrphanViews, normalizeMaximizeState };
+export { EDGE_POSITIONS, buildLayoutFromContent, mergeLayoutWithOptions, syncLayoutWithOptions, pruneOrphanViews, normalizeMaximizeState, removeEmptyEdgeGroups };

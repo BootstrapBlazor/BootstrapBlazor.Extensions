@@ -446,6 +446,7 @@ const toggleFloatingGroupId = id => {
 }
 
 const floatingShell = group => group.element.closest('.dv-resize-container')
+const floatingParent = group => floatingShell(group) ?? group.element.parentElement
 
 const floatingOverlay = group => group.api.accessor.floatingGroups?.find(f => f.group === group)?.overlay
 
@@ -466,7 +467,7 @@ const floatingSize = group => {
 }
 
 const setFloatingHeight = (overlay, group, height) => {
-    const shell = floatingShell(group) ?? group.element.parentElement
+    const shell = floatingParent(group)
     if (!shell) return
     if (!overlay) {
         shell.style.height = `${height}px`
@@ -492,7 +493,7 @@ const dockGroup = group => {
     originGroup.header.rightActionsContainer.classList.remove('bb-maximize')
     originGroup.element.parentElement.classList.remove('bb-maximize')
     const { rect = {} } = group.getParams()
-    const inset = (floatingShell(group) ?? group.element.parentElement).style.inset.split(' ').map(item => isNaN(parseFloat(item)) ? item : parseFloat(item))
+    const inset = floatingParent(group).style.inset.split(' ').map(item => isNaN(parseFloat(item)) ? item : parseFloat(item))
     if (!rect.isMaximized) {
         const size = floatingSize(group);
         rect.width = size.width;
@@ -516,7 +517,7 @@ const dockGroup = group => {
 }
 
 const toggleFloatingPackup = (group, actionContainer) => {
-    const shell = floatingShell(group) ?? group.element.parentElement
+    const shell = floatingParent(group)
     const overlay = floatingOverlay(group)
     const { packup } = group.getParams()
     const expand = !!packup?.isPackup
@@ -549,7 +550,7 @@ const closeEdgeGroup = (dockview, group) => {
 }
 
 const floatingMaximize = group => {
-    const parentEle = floatingShell(group) ?? group.element.parentElement
+    const parentEle = floatingParent(group)
     const { width: maxWidth, height: maxHeight } = group.api.accessor;
     const inset = parentEle.style.inset.split(' ').map(item => isNaN(parseFloat(item)) ? item : parseFloat(item))
     const rect = {
@@ -576,7 +577,7 @@ const floatingMaximize = group => {
 }
 
 const floatingExitMaximized = group => {
-    const parentEle = floatingShell(group) ?? group.element.parentElement
+    const parentEle = floatingParent(group)
     const { rect = {} } = group.getParams()
     const { position = {} } = rect
     const { top, right, bottom, left } = position

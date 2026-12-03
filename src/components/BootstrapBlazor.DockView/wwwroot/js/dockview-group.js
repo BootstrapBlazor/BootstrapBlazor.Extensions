@@ -43,6 +43,14 @@ const initGroup = group => {
 
 const onAddGroup = group => initGroup(group)
 
+const basePanelOptions = panel => ({
+    id: panel.id,
+    title: panel.title,
+    inactive: true,
+    renderer: panel.renderer,
+    component: panel.component
+});
+
 const addPanelFromOptions = (dockview, panel, panels, index) => {
     if (panel.groupId) {
         addPanelToExistingGroup(dockview, panel, index)
@@ -117,11 +125,7 @@ const addPanelToExistingGroup = (dockview, panel, index) => {
         if (cp?.height > offsetHeight && offsetHeight <= group.minimumHeight + 2) initialHeight = cp.height;
     }
     dockview.addPanel({
-        id: panel.id,
-        title: panel.title,
-        inactive: true,
-        renderer: panel.renderer,
-        component: panel.component,
+        ...basePanelOptions(panel),
         position: { referenceGroup: group, index: index || 0 },
         initialWidth,
         initialHeight,
@@ -172,11 +176,7 @@ const addPanelToNewGroup = (dockview, panel, panels) => {
         }
     }
     let option = {
-        id: panel.id,
-        title: panel.title,
-        inactive: true,
-        renderer: panel.renderer,
-        component: panel.component,
+        ...basePanelOptions(panel),
         position: { referenceGroup: group },
         params: { ...panel.params, isPackup, packupHeight, isMaximized, position }
     }

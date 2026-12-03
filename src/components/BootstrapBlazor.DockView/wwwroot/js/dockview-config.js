@@ -1,6 +1,6 @@
 // Layout load/save (localStorage or C# callback) and lock reconciliation.
 import { getOptionPanels, movePanelContentToTemplate } from "./dockview-panel.js"
-import { EDGE_POSITIONS, buildLayoutFromContent, mergeLayoutWithOptions, normalizeMaximizeState, pruneOrphanViews } from "./dockview-layout.js"
+import { EDGE_POSITIONS, buildLayoutFromContent, mergeLayoutWithOptions, normalizeMaximizeState, pruneOrphanViews, removeEmptyEdgeGroups } from "./dockview-layout.js"
 
 const removeEdgeGroups = dockview => {
     EDGE_POSITIONS.forEach(position => {
@@ -118,16 +118,8 @@ const buildLayout = dockview => {
     // Maximize is transient; don't persist it.
     normalizeMaximizeState(layout.grid);
 
-    if (layout.edgeGroups) {
-        Object.keys(layout.edgeGroups).forEach(position => {
-            if (!layout.edgeGroups[position]?.group?.views?.length) {
-                delete layout.edgeGroups[position];
-            }
-        });
-        if (Object.keys(layout.edgeGroups).length === 0) {
-            delete layout.edgeGroups;
-        }
-    }
+    removeEmptyEdgeGroups(layout);
+
     if (dockview.floatingGroups && dockview.floatingGroups.length > 0) {
         layout.floatingGroups.forEach((fg, index) => {
             const group = dockview.floatingGroups[index].group
