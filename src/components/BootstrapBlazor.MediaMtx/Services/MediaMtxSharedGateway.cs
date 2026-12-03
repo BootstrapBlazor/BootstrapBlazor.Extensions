@@ -7,14 +7,11 @@ using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Security.AccessControl;
 using System.Security.Principal;
-using System.Text.Json;
 
 namespace BootstrapBlazor.Components;
 
 static class MediaMtxSharedGateway
 {
-    public sealed record State(int ProcessId, long ProcessStartTicks, string Executable, string Fingerprint);
-
     public static string GetDirectory()
     {
         var root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -84,39 +81,6 @@ static class MediaMtxSharedGateway
             {
                 await Task.Delay(100, cancellationToken);
             }
-        }
-    }
-
-    public static async Task<State?> ReadAsync(string path, CancellationToken cancellationToken)
-    {
-        if (!File.Exists(path))
-        {
-            return null;
-        }
-        await using var stream = File.OpenRead(path);
-        var state = await JsonSerializer.DeserializeAsync<State>(stream, cancellationToken: cancellationToken);
-        if (state is null || state.ProcessId <= 0 || state.ProcessStartTicks <= 0 ||
-            string.IsNullOrEmpty(state.Executable) || string.IsNullOrEmpty(state.Fingerprint))
-        {
-            throw new InvalidDataException("The MediaMTX gateway state is invalid.");
-        }
-        return state;
-    }
-
-    public static async Task WriteAsync(string path, State state, CancellationToken cancellationToken)
-    {
-        var temporary = $"{path}.{Guid.NewGuid():N}.tmp";
-        try
-        {
-            await using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-            {
-                await JsonSerializer.SerializeAsync(stream, state, cancellationToken: cancellationToken);
-            }
-            File.Move(temporary, path, overwrite: true);
-        }
-        finally
-        {
-            File.Delete(temporary);
         }
     }
 }

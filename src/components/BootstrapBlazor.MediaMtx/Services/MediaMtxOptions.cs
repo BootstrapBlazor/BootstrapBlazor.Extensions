@@ -29,8 +29,8 @@ public sealed class MediaMtxOptions
     public MediaMtxWebRtcOptions WebRtc { get; set; } = new();
 
     /// <summary>
-    /// <para lang="zh">获得/设置网关启动或连接外部网关时登记的摄像头，键为播放路径，值中的 Path 和 PlayUrl 被忽略。密码应通过安全配置源提供；环境变量可能被子进程继承。</para>
-    /// <para lang="en">Gets or sets the cameras configured when starting or connecting to the gateway. Keys are playback paths; Path and PlayUrl in each value are ignored. Supply passwords through a secure configuration source; environment variables may be inherited by child processes.</para>
+    /// <para lang="zh">获得/设置网关启动或连接外部网关时登记的摄像头，键为播放路径，值中的 Path 被忽略。密码应通过安全配置源提供；环境变量可能被子进程继承。</para>
+    /// <para lang="en">Gets or sets the cameras configured when starting or connecting to the gateway. Keys are playback paths; Path in each value is ignored. Supply passwords through a secure configuration source; environment variables may be inherited by child processes.</para>
     /// <para><version>11.0.0</version></para>
     /// </summary>
     public Dictionary<string, MediaMtxCameraOptions> Cameras { get; set; } = new();

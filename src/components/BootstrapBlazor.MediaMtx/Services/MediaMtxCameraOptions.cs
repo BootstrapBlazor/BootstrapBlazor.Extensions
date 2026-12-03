@@ -20,13 +20,6 @@ public sealed class MediaMtxCameraOptions
     public string? Path { get; set; }
 
     /// <summary>
-    /// <para lang="zh">获得/设置浏览器访问的完整 HTTP 或 HTTPS 播放页面地址，不应包含凭据。为 null 时使用 WebRtc.PublicUrl 或本机地址与 Path 生成播放地址；空字符串无效。此选项不改变网关监听和 ICE 配置。</para>
-    /// <para lang="en">Gets or sets the complete browser-facing HTTP or HTTPS player URL without credentials. When null, the URL is built from WebRtc.PublicUrl or the loopback address and Path; an empty string is invalid. This option does not change listener or ICE configuration.</para>
-    /// <para><version>11.0.1</version></para>
-    /// </summary>
-    public string? PlayUrl { get; set; }
-
-    /// <summary>
     /// <para lang="zh">获得/设置不含用户信息的绝对 RTSP 或 RTSPS 地址，必须包含主机名。建议显式指定端口和流路径，不要在查询字符串中放置凭据。例如：rtsp://192.168.1.100:554/Streaming/Channels/101</para>
     /// <para lang="en">Gets or sets the absolute RTSP or RTSPS URL with a host and without user information. Specify the port and stream path explicitly, and do not put credentials in the query string. For example: rtsp://192.168.1.100:554/Streaming/Channels/101</para>
     /// <para><version>11.0.0</version></para>

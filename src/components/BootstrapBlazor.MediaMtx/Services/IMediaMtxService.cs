@@ -15,8 +15,8 @@ namespace BootstrapBlazor.Components;
 public interface IMediaMtxService
 {
     /// <summary>
-    /// <para lang="zh">确保网关已启动并就绪，失败时抛出异常。默认实现复用同一用户启动的兼容网关；外部网关模式连接已部署的本机网关。</para>
-    /// <para lang="en">Ensures the gateway is running and ready, throwing an exception on failure. The default service reuses a compatible gateway started by the same user; external gateway mode connects to an independently deployed local gateway.</para>
+    /// <para lang="zh">确保网关已启动并就绪，失败时抛出异常。默认实现优先复用本机在 <c>Gateway:Port</c> 上已就绪且 API 密码一致的网关（同一服务实例的存活进程直接使用），无法复用时按配置启动新进程；外部网关模式连接已部署的本机网关。</para>
+    /// <para lang="en">Ensures the gateway is running and ready, throwing an exception on failure. The default service first reuses a ready gateway on the local <c>Gateway:Port</c> whose Control API accepts the configured password (a live process owned by the same service instance is used directly), and starts a new process from configuration when reuse is not possible; external gateway mode connects to an independently deployed local gateway.</para>
     /// <para><version>11.0.0</version></para>
     /// </summary>
     /// <param name="cancellationToken"><para lang="zh">取消令牌。</para><para lang="en">The cancellation token.</para></param>
@@ -34,8 +34,8 @@ public interface IMediaMtxService
     Task<bool> SetGatewayStateAsync(string? apiPassword);
 
     /// <summary>
-    /// <para lang="zh">登记新路径或更新已有路径的摄像头源配置，返回播放 URL。摄像头 PlayUrl 为 null 时使用 WebRtc.PublicUrl 或同机回环地址与 Path 生成地址；空字符串不是有效的播放地址。更新可能中断现有播放；成功不代表源已连通。</para>
-    /// <para lang="en">Registers a new path or updates the camera source configuration and returns its playback URL. When the camera's PlayUrl is null, builds the URL from WebRtc.PublicUrl or the loopback address and Path; an empty string is not a valid playback URL. Updates may interrupt existing playback; success does not verify source connectivity.</para>
+    /// <para lang="zh">登记新路径或更新已有路径的摄像头源配置，返回播放 URL。播放地址由 WebRtc.PublicUrl 或同机回环地址与 Path 生成。更新可能中断现有播放；成功不代表源已连通。</para>
+    /// <para lang="en">Registers a new path or updates the camera source configuration and returns its playback URL, built from WebRtc.PublicUrl or the loopback address and Path. Updates may interrupt existing playback; success does not verify source connectivity.</para>
     /// <para><version>11.0.0</version></para>
     /// </summary>
     /// <param name="camera"><para lang="zh">由管理 UI 提交的摄像头配置。</para><para lang="en">Camera configuration submitted by the management UI.</para></param>
