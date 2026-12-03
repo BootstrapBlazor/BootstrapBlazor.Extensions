@@ -8,6 +8,7 @@
   <PropertyGroup>
     <PackageTags>Bootstrap Blazor Server UI Components HikVision WebRTC</PackageTags>
     <Description>Bootstrap UI components extensions of HikVision</Description>
+    <PackageReadmeFile>README.HikVision.md</PackageReadmeFile>
   </PropertyGroup>
 
   <ItemGroup>
