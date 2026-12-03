@@ -15,8 +15,8 @@ namespace BootstrapBlazor.Components;
 public interface IMediaMtxService
 {
     /// <summary>
-    /// <para lang="zh">确保网关已启动并就绪，失败时抛出异常。默认实现复用同一用户启动的兼容网关；外部网关模式连接已部署的本机网关。</para>
-    /// <para lang="en">Ensures the gateway is running and ready, throwing an exception on failure. The default service reuses a compatible gateway started by the same user; external gateway mode connects to an independently deployed local gateway.</para>
+    /// <para lang="zh">确保网关已启动并就绪，失败时抛出异常。默认实现优先复用本机在 <c>Gateway:Port</c> 上已就绪且 API 密码一致的网关（同一服务实例的存活进程直接使用），无法复用时按配置启动新进程；外部网关模式连接已部署的本机网关。</para>
+    /// <para lang="en">Ensures the gateway is running and ready, throwing an exception on failure. The default service first reuses a ready gateway on the local <c>Gateway:Port</c> whose Control API accepts the configured password (a live process owned by the same service instance is used directly), and starts a new process from configuration when reuse is not possible; external gateway mode connects to an independently deployed local gateway.</para>
     /// <para><version>11.0.0</version></para>
     /// </summary>
     /// <param name="cancellationToken"><para lang="zh">取消令牌。</para><para lang="en">The cancellation token.</para></param>

@@ -37,10 +37,10 @@ await mediaMtx.EnsureStartedAsync(cancellationToken);
 var playerUrl = await mediaMtx.AddOrUpdateAsync(camera, cancellationToken);
 ```
 
-- 同一服务已有存活进程时直接返回。新宿主按当前用户、`Gateway:Port` 和共享状态核对 PID、启动时间与可执行文件路径；路径一致且 API 认证通过才复用。
-- 配置变化不触发自动重启或停止旧进程。可执行文件路径变化时立即报错，不终止旧进程。
-- API 认证返回 401/403 时立即失败；其他就绪探测最多等待 10 秒。
-- 共享状态位于当前用户本机应用数据目录的 `BootstrapBlazor\mediamtx-gateways`，保存进程身份和可执行文件路径，不保存 API 密码。没有有效登记的占用端口实例不会被接管。
+- 同一服务已有存活进程时直接返回。其他宿主先探测 `127.0.0.1:<Gateway:Port>/v3/info`；若未复用，则通过当前用户和 `Gateway:Port` 的文件锁协调后再次探测。HTTP 200 且当前 API 密码认证通过即复用，不保存或核验 PID、启动时间及可执行文件路径；复用优先于平台及工具文件检查。
+- 配置变化不触发自动重启或停止旧进程。
+- API 认证返回 401/403 时立即失败；每次 API 探测最多等待 10 秒，跨宿主未复用时可能探测两次。API 不可用时只有端口预检通过才会启动新进程；不接管未知占用进程。
+- `BootstrapBlazor\mediamtx-gateways` 下的端口锁只用于并发协调，不保存进程或密码状态。
 - 宿主释放不停止网关、不删除路径。网关崩溃后不后台重启，再次调用 `EnsureStartedAsync` 才尝试启动；启动失败会清理本次启动的进程。
 - `AddOrUpdateAsync` 新增或更新路径，默认返回播放 URL、失败抛异常；自定义实现可返回 `null`。同一路径的更新影响所有观看者，成功不代表摄像头连通。
 - `RemoveAsync(path)` 显式删除路径，默认成功返回 `true`，不存在或失败抛异常。动态路径只保存在网关内存中，重启后需恢复；静态 `Cameras` 在启动时配置。
