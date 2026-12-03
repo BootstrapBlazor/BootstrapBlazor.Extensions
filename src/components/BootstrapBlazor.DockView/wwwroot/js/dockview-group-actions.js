@@ -373,6 +373,12 @@ const rememberExpandedHeight = group => {
         lastExpandedHeight.set(group, height)
     }
 }
+// Packup visual state: expanded shows the up icon, collapsed hides overflowing content.
+const applyPackupVisual = (group, isPackup) => {
+    group.header.rightActionsContainer?.classList.toggle('bb-up', !isPackup)
+    group.panels.forEach(panel => panel.view.content.element.classList.toggle('bb-overflowHidden', isPackup))
+}
+
 const normalizePackupByHeight = (overlay, group) => {
     const shell = floatingShell(group)
     const height = shell ? parseFloat(shell.style.height) : NaN
@@ -380,17 +386,14 @@ const normalizePackupByHeight = (overlay, group) => {
     const minHeight = collapsedHeight(group) || 30
     const { packup } = group.getParams()
     const collapsed = !!packup?.isPackup
-    const actionContainer = group.header.rightActionsContainer
     if (collapsed && height > minHeight + FLOAT_HEIGHT_SLACK) {
         group.setParams({ packup: undefined })
-        actionContainer?.classList.add('bb-up')
-        group.panels.forEach(panel => panel.view.content.element.classList.remove('bb-overflowHidden'))
+        applyPackupVisual(group, false)
     }
     else if (!collapsed && height <= minHeight + FLOAT_HEIGHT_SLACK) {
         const restore = lastExpandedHeight.get(group)
         group.setParams({ packup: { isPackup: true, height: Number.isFinite(restore) ? restore : 460 } })
-        actionContainer?.classList.remove('bb-up')
-        group.panels.forEach(panel => panel.view.content.element.classList.add('bb-overflowHidden'))
+        applyPackupVisual(group, true)
     }
 
     if (group.getParams()?.packup?.isPackup && height > minHeight && height <= minHeight + FLOAT_HEIGHT_SLACK) {
@@ -516,7 +519,7 @@ const dockGroup = group => {
     saveConfig(dockview)
 }
 
-const toggleFloatingPackup = (group, actionContainer) => {
+const toggleFloatingPackup = group => {
     const shell = floatingParent(group)
     const overlay = floatingOverlay(group)
     const { packup } = group.getParams()
@@ -528,14 +531,12 @@ const toggleFloatingPackup = (group, actionContainer) => {
     if (expand) {
         group.setParams({ packup: { ...packup, isPackup: false } })
         setHeight(packup.height || 460)
-        actionContainer.classList.add('bb-up');
-        group.panels.forEach(panel => panel.view.content.element.classList.remove('bb-overflowHidden'))
+        applyPackupVisual(group, false)
     }
     else {
         group.setParams({ packup: { isPackup: true, height: Number.isFinite(current) ? current : 460 } });
         setHeight(collapsedHeight(group))
-        actionContainer.classList.remove('bb-up')
-        group.panels.forEach(panel => panel.view.content.element.classList.add('bb-overflowHidden'))
+        applyPackupVisual(group, true)
     }
 
     saveConfig(group.api.accessor)

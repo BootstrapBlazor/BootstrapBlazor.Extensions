@@ -262,7 +262,7 @@ const initDockview = (dockview, options, template) => {
 
     dockview.onWillShowOverlay(guardFloatingGroupDrop)
 
-    dockview.gridview.onDidChange(event => {
+    dockview.gridview.onDidChange(() => {
         dockview._groupSizeChanged?.fire()
         saveConfig(dockview)
     })

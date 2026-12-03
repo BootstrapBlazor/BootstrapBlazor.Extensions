@@ -155,22 +155,12 @@ const addPanelToNewGroup = (dockview, panel, panels) => {
         group = dockview.groups.find(g => findContentFromPanels(g.panels, brothers[0]))
     }
     else {
-        let targetPanel
-        for (let i = 0, len = panels.length; i < len; i++) {
-            if (panels[i]?.id === panel.id) {
-                if (i == len - 1) {
-                    targetPanel = panels[i - 1]
-                    group = dockview.groups.find(g => findContentFromPanels(g.panels, targetPanel))
-                    direction = getOrientation(dockview.gridview.root, group) === 'VERTICAL' ? 'below' : 'right'
-                    break
-                }
-                else {
-                    targetPanel = panels[i + 1]
-                    group = dockview.groups.find(g => findContentFromPanels(g.panels, targetPanel))
-                    direction = getOrientation(dockview.gridview.root, group) === 'VERTICAL' ? 'above' : 'left'
-                    break
-                }
-            }
+        const index = panels.findIndex(p => p?.id === panel.id)
+        if (index >= 0) {
+            const isLast = index === panels.length - 1
+            group = dockview.groups.find(g => findContentFromPanels(g.panels, panels[isLast ? index - 1 : index + 1]))
+            const vertical = getOrientation(dockview.gridview.root, group) === 'VERTICAL'
+            direction = vertical ? (isLast ? 'below' : 'above') : (isLast ? 'right' : 'left')
         }
     }
     let option = {
@@ -262,8 +252,8 @@ const bindActionEvents = group => {
         full: () => toggleGroupMaximize(group, false),
         dock: () => dockGroup(group),
         float: () => floatGroup(group, initGroup),
-        down: () => toggleFloatingPackup(group, actionContainer, true),
-        close: () => closeGroup(group, actionContainer, true),
+        down: () => toggleFloatingPackup(group),
+        close: () => closeGroup(group),
         pin: () => pinToEdge(group),
         pushpin: () => pinToEdge(group)
     }
