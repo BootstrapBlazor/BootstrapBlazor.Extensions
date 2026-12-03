@@ -155,6 +155,10 @@ const buildLayout = dockview => {
 }
 
 const saveConfig = dockview => {
+    if (dockview._isDisposed) {
+        return;
+    }
+
     if (dockview.params.inited !== true || dockview.params.maximizing) {
         return;
     }
