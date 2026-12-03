@@ -92,7 +92,7 @@ dotnet user-secrets set "MediaMtxOptions:Cameras:hikvision:Password" "<camera-pa
 @using BootstrapBlazor.Components
 @inject Microsoft.Extensions.Options.IOptions<MediaMtxOptions> GatewayOptions
 
-<HikVisionWebRtc Options="@camera" />
+<MediaMtxPlayer Options="@camera" />
 
 @code {
     private MediaMtxCameraOptions camera = default!;
