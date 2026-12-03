@@ -16,12 +16,24 @@ const loadLayout = (dockview, layout) => {
     dockview.fromJSON(layout)
 }
 
+// Normalize external configs (native dockview layout or legacy
+// { layout, invisiblePanels, lockState } envelope) to the internal shape.
+const toLayoutConfig = config => {
+    if (!config || typeof config !== 'object' || Array.isArray(config)) return null;
+    if (config.layout && typeof config.layout === 'object') return config;
+    if (config.grid && typeof config.grid === 'object') return { layout: config, invisiblePanels: [] };
+    return null;
+}
+
 const initDockviewFromConfig = (dockview, options) => {
     const { layoutConfig, enableLocalStorage } = options;
     let config = null;
     if (layoutConfig) {
         try {
-            config = JSON.parse(layoutConfig);
+            config = toLayoutConfig(JSON.parse(layoutConfig));
+            if (!config) {
+                console.error('Unsupported DockView layout config format:', layoutConfig);
+            }
         }
         catch (error) {
             console.error('Invalid layoutConfig JSON string:', error);
@@ -32,7 +44,7 @@ const initDockviewFromConfig = (dockview, options) => {
             let key = `${options.localStorageKey}-layout`;
             const layoutJson = localStorage.getItem(key);
             if (layoutJson) {
-                config = JSON.parse(layoutJson);
+                config = toLayoutConfig(JSON.parse(layoutJson));
             }
             else {
                 key = `${options.localStorageKey}`;
@@ -52,7 +64,7 @@ const initDockviewFromConfig = (dockview, options) => {
             }
         }
         catch (error) {
-            console.error('Invalid localStorage JSON string:', error);
+            console.error('Failed to load DockView layout from localStorage:', error);
         }
     }
 
@@ -67,7 +79,7 @@ const initDockviewFromConfig = (dockview, options) => {
             reconcileComponentLock(dockview, options, config.lockState)
         }
         catch (error) {
-            console.error('Invalid localStorage JSON string:', error);
+            console.error('Failed to apply DockView layout config:', error);
             loadLayout(dockview, buildLayoutFromContent(options));
 
             dockview.params.invisiblePanels = [];
@@ -92,42 +104,32 @@ const syncLayoutToContainer = dockview => {
 }
 
 
-const saveConfig = dockview => {
-    if (dockview.params.inited !== true || dockview.params.maximizing) {
-        return;
-    }
-
-    if (!dockview.width || !dockview.height) {
-        return;
-    }
-
-    dockview.panels.forEach(panel => {
-        panel.params.isActive = panel.api.isActive || panel.group.activePanel === panel
-    })
-
-    let gridJson;
+// Normalized native layout (core toJSON shape), shared by localStorage and both C# save paths.
+const buildLayout = dockview => {
+    let layout;
+    const prevMaximizing = dockview.params.maximizing;
     dockview.params.maximizing = true;
     try {
-        gridJson = dockview.toJSON();
+        layout = dockview.toJSON();
     }
     finally {
-        dockview.params.maximizing = false;
+        dockview.params.maximizing = prevMaximizing;
     }
     // Maximize is transient; don't persist it.
-    normalizeMaximizeState(gridJson.grid);
+    normalizeMaximizeState(layout.grid);
 
-    if (gridJson.edgeGroups) {
-        Object.keys(gridJson.edgeGroups).forEach(position => {
-            if (!gridJson.edgeGroups[position]?.group?.views?.length) {
-                delete gridJson.edgeGroups[position];
+    if (layout.edgeGroups) {
+        Object.keys(layout.edgeGroups).forEach(position => {
+            if (!layout.edgeGroups[position]?.group?.views?.length) {
+                delete layout.edgeGroups[position];
             }
         });
-        if (Object.keys(gridJson.edgeGroups).length === 0) {
-            delete gridJson.edgeGroups;
+        if (Object.keys(layout.edgeGroups).length === 0) {
+            delete layout.edgeGroups;
         }
     }
     if (dockview.floatingGroups && dockview.floatingGroups.length > 0) {
-        gridJson.floatingGroups.forEach((fg, index) => {
+        layout.floatingGroups.forEach((fg, index) => {
             const group = dockview.floatingGroups[index].group
             if (fg.position.width > 0) {
                 group.panels.forEach(panel => {
@@ -149,14 +151,27 @@ const saveConfig = dockview => {
             }
         })
     }
-    const json = JSON.stringify({
-        layout: gridJson,
-        invisiblePanels: dockview.params.invisiblePanels,
+    return layout;
+}
 
-        lockState: dockview.params.options.lock
-    });
+const saveConfig = dockview => {
+    if (dockview.params.inited !== true || dockview.params.maximizing) {
+        return;
+    }
+
+    if (!dockview.width || !dockview.height) {
+        return;
+    }
+
+    const layout = buildLayout(dockview);
 
     if (dockview.params.options.enableLocalStorage) {
+        const json = JSON.stringify({
+            layout,
+            invisiblePanels: dockview.params.invisiblePanels,
+
+            lockState: dockview.params.options.lock
+        });
         const key = `${dockview.params.options.localStorageKey}-layout`;
         try {
             localStorage.setItem(key, json);
@@ -166,7 +181,7 @@ const saveConfig = dockview => {
         }
     }
     else {
-        dockview._saveConfig?.fire(json);
+        dockview._saveConfig?.fire(JSON.stringify(layout));
     }
 }
 
@@ -188,4 +203,4 @@ const reconcileComponentLock = (dockview, options, savedLockState) => {
     });
 };
 
-export { initDockviewFromConfig, saveConfig };
+export { initDockviewFromConfig, saveConfig, buildLayout };

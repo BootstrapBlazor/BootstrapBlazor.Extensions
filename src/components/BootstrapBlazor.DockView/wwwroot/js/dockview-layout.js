@@ -287,7 +287,8 @@ const syncLayoutWithOptions = (layout, options, invisiblePanels = []) => {
             .filter(p => p.params?.key)
             .map(p => [p.params.key, p.id])
     );
-    const panelsToAdd = optionPanels.filter(p => !currentIdByKey.has(p.params.key) && !invisibleKeys.has(p.params.key));
+    // visible=false content is treated as closed: never re-add it from a saved layout.
+    const panelsToAdd = optionPanels.filter(p => !currentIdByKey.has(p.params.key) && !invisibleKeys.has(p.params.key) && p.params.visible !== false);
     for (const optionPanel of panelsToAdd) {
         _insertPanelIntoLayout(newLayout, optionPanel, optionPanels, currentIdByKey);
         currentIdByKey.set(optionPanel.params.key, optionPanel.id);

@@ -1,5 +1,5 @@
 import { addLink, getTheme } from '../../BootstrapBlazor/modules/utility.js'
-import { createDockview } from '../js/dockview-entry.js'
+import { createDockview, buildLayout } from '../js/dockview-entry.js'
 import Data from '../../BootstrapBlazor/modules/data.js'
 import EventHandler from "../../BootstrapBlazor/modules/event-handler.js"
 
@@ -67,7 +67,7 @@ export function save(id) {
     const dock = Data.get(id)
     if (dock) {
         const { dockview } = dock;
-        ret = JSON.stringify(dockview.toJSON());
+        ret = JSON.stringify(buildLayout(dockview));
     }
     return ret;
 }

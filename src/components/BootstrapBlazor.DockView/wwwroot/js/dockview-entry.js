@@ -1,6 +1,6 @@
 // Wrapper module map (all modules are private to this component):
 //   entry        entry/composition root: createDockview, lifecycle listeners, update/reset/switchLayout
-//   config       layout load/save (localStorage or C# callback) and lock reconciliation
+//   config       layout load/save (localStorage or C# callback), native layout build, lock reconciliation
 //   layout       pure layout-JSON build/merge/prune helpers
 //   core-compat  one-time dockview-core prototype patches and per-instance guards
 //   group        group initialization, action container wiring, panel add/remove orchestration, first-visible marking
@@ -14,7 +14,7 @@ import { DockviewPanelContent } from "./dockview-panel.js"
 import { onAddGroup, addPanelFromOptions, applyGroupLock, observeFloatingGroupLocationChange, observeOverlayChange, onMaximizedGroupChange, refreshActionStates, markFirstVisibleElement } from "./dockview-group.js"
 import { getOptionPanels, findContentFromPanels, updateCloseButton } from "./dockview-panel.js"
 import { onAddPanel, onRemovePanel, syncLoadTabs } from "./dockview-panel-state.js"
-import { initDockviewFromConfig, saveConfig } from './dockview-config.js'
+import { initDockviewFromConfig, saveConfig, buildLayout } from './dockview-config.js'
 import { installCoreCompat, syncHiddenSash } from './dockview-core-compat.js'
 import { registerEdgePeekModule } from './dockview-autohide.js'
 
@@ -349,4 +349,4 @@ const applyGlobalGroupLock = (dockview, options) => {
     refreshActionStates(dockview)
 }
 
-export { createDockview };
+export { createDockview, buildLayout };

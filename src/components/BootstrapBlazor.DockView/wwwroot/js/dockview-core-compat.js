@@ -1,4 +1,10 @@
 // Installs the wrapper's dockview-core patches: prototype overrides plus per-instance guards.
+// Core internals used directly (re-check on dockview-core upgrade):
+//   DockviewComponent._isDisposed (Disposable), ._rootDropTargetService
+//   DockviewPanel._params, DefaultTab._content, DockviewGroupPanelApiImpl._pendingSize
+//   PopupService._element, Gridview._maximizedNode, Splitview._proportions
+// Semi-public: group.model.location, group.header.rightActionsContainer, floatingGroups[].overlay, panel.view.tab/content.
+// Emitters created by `dockview.on(...)` (e.g. _loadTabs/_saveConfig) are wrapper-owned, not core internals.
 import { DockviewComponent, DockviewGroupPanel, DockviewGroupPanelModel, DockviewEmitter } from "./dockview-core.esm.js"
 import { movePanelContentToTemplate } from "./dockview-panel.js"
 import { disposeGroup, closeEdgeGroup, markFirstVisibleElement } from "./dockview-group.js"
