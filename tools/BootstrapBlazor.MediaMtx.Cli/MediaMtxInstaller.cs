@@ -15,6 +15,8 @@ namespace BootstrapBlazor.MediaMtx.Cli;
 
 static partial class MediaMtxInstaller
 {
+    public const string DefaultVersion = "v1.22.0";
+
     private static (string Repository, Uri DownloadBase) GetSource(string source) => source switch
     {
         "github.com" => ("https://api.github.com/repos/bluenviron/mediamtx",
@@ -40,13 +42,27 @@ static partial class MediaMtxInstaller
         ["osx-arm64"] = "darwin_arm64.tar.gz"
     };
 
-    public static async Task DownloadAllAsync(string source, string? output, bool copy, bool force, CancellationToken cancellationToken)
+    public static string NormalizeVersion(string value)
+    {
+        var version = value.Trim();
+        if (!version.StartsWith('v'))
+        {
+            version = "v" + version;
+        }
+        if (!VersionRegex().IsMatch(version))
+        {
+            throw new ArgumentException($"Invalid version '{value}'. Expected a MediaMTX release tag such as v1.22.0.");
+        }
+        return version;
+    }
+
+    public static async Task DownloadAllAsync(string source, string tag, string? output, bool copy, bool force, CancellationToken cancellationToken)
     {
         foreach (var rid in _platforms.Keys)
         {
             try
             {
-                await DeployAsync(source, rid, null, download: true, copy: false, force: false, skipExistingOutput: false, cancellationToken);
+                await DeployAsync(source, tag, rid, null, download: true, copy: false, force: false, skipExistingOutput: false, cancellationToken);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -60,11 +76,11 @@ static partial class MediaMtxInstaller
 
         if (copy)
         {
-            await DeployAsync(source, null, output, download: false, copy: true, force, skipExistingOutput: false, cancellationToken);
+            await DeployAsync(source, tag, null, output, download: false, copy: true, force, skipExistingOutput: false, cancellationToken);
         }
     }
 
-    public static async Task DeployAsync(string source, string? rid, string? output, bool download, bool copy,
+    public static async Task DeployAsync(string source, string tag, string? rid, string? output, bool download, bool copy,
         bool force, bool skipExistingOutput, CancellationToken cancellationToken)
     {
         var (repository, downloadBase) = GetSource(source);
@@ -84,8 +100,8 @@ static partial class MediaMtxInstaller
             return;
         }
 
+        tag = NormalizeVersion(tag);
         var cache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BootstrapBlazor", "mediamtx");
-        var tag = "v1.22.0";
         var toolRoot = Path.Combine(Path.GetFullPath(cache), tag);
         Directory.CreateDirectory(toolRoot);
         await using var cacheLock = await AcquireCacheLockAsync(Path.Combine(toolRoot, $"{rid}.lock"), cancellationToken);
@@ -332,6 +348,9 @@ static partial class MediaMtxInstaller
 
     [GeneratedRegex("^[0-9a-fA-F]{64}$", RegexOptions.CultureInvariant)]
     private static partial Regex Sha256Regex();
+
+    [GeneratedRegex("^v\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$", RegexOptions.CultureInvariant)]
+    private static partial Regex VersionRegex();
 
     private static async Task<string> GetHashAsync(string path, CancellationToken cancellationToken)
     {
