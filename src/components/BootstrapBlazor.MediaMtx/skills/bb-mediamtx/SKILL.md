@@ -14,7 +14,7 @@ builder.Services.AddMediaMtxService();
 ```
 
 - 主包提供服务端 `IMediaMtxService`，不支持独立 WebAssembly 宿主。DI 默认单例，从 `MediaMtxOptions` 节绑定；可用注册回调覆盖配置，修改后需重启应用。
-- 注册不启动网关。先通过 `bb-mediamtx --download --copy --output .\publish` 部署工具；跨平台加 `--rid`。CLI 不修改工程或创建构建规则，运行时不下载工具。
+- 注册不启动网关。先通过 `bb-mediamtx --download --copy --output .\publish` 部署工具；跨平台加 `--rid`，需要指定版本时用 `--download <version>`（省略时使用默认版本）。CLI 不修改工程或创建构建规则，运行时不下载工具。
 - `Gateway:MediaMtxPath` 默认指向应用目录的 `mediamtx-tools\<RID>\mediamtx.exe`（Windows）或 `mediamtx`；支持 Windows x64、Linux x64/ARM64/ARMv7、macOS x64/ARM64。CLI 需要 .NET 11。
 - CLI 的 `--copy` 只使用缓存；`--force` 覆盖输出工具和许可证，不强制下载。失败以警告报告，不能仅凭退出码判断部署成功。
 
