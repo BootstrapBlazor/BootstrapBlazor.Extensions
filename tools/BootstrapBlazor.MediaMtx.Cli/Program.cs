@@ -42,6 +42,7 @@ if (args.Contains("--help") || args.Contains("-h"))
 
         Examples:
           bb-mediamtx --download
+          bb-mediamtx --download v1.22.0
           bb-mediamtx --download --source gitcode.com
           bb-mediamtx --download --source gitee.com
           bb-mediamtx --download --rid all
