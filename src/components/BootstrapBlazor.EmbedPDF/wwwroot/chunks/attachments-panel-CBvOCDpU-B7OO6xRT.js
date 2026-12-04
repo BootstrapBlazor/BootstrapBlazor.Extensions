@@ -1,4 +1,4 @@
-import { u as k, N as F, at as O, au as j, F as A, P, m as B, av as L, s as N, g as S, n as z, h as n, H as E, aw as I, k as M, j as $, Q as H } from "./wasm-url-asset-sqnq1cad.js";
+import { u as k, N as F, at as O, au as j, F as A, P, m as B, av as L, s as N, g as S, n as z, h as n, H as E, aw as I, k as M, j as $, Q as H } from "./wasm-url-asset-Dc0HnHB_.js";
 function R(t, r) {
   const [s, o] = t < 1e3 ? [t, "byte"] : t < 1e6 ? [t / 1e3, "kilobyte"] : [t / 1e6, "megabyte"];
   return new Intl.NumberFormat(r, {
@@ -142,4 +142,4 @@ function Q() {
 export {
   G as AttachmentsPanel
 };
-//# sourceMappingURL=attachments-panel-CBvOCDpU-DcNUtnoD.js.map
+//# sourceMappingURL=attachments-panel-CBvOCDpU-B7OO6xRT.js.map
