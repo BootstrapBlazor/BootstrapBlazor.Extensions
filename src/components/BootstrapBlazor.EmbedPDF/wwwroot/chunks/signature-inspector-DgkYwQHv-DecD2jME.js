@@ -1,4 +1,4 @@
-import { u as C, N as K, ag as P, an as j, aq as R, g as h, a4 as $, r as z, h as t, j as G, aJ as W, aC as q, al as B, ax as J } from "./wasm-url-asset-sqnq1cad.js";
+import { u as C, N as K, ag as P, an as j, aq as R, g as h, a4 as $, r as z, h as t, j as G, aJ as W, aC as q, al as B, ax as J } from "./wasm-url-asset-Dc0HnHB_.js";
 const Y = (e) => e ? e.summary === "valid" ? "demo.verdictValid" : e.summary === "valid-untrusted" ? "demo.verdictValidUntrusted" : e.summary === "invalid" ? e.modifications.basis === "working-copy" ? "demo.verdictWillInvalidate" : "demo.verdictInvalid" : "demo.verdictIndeterminate" : "demo.verdictIndeterminate", _ = (e, r) => {
   const a = new Date(e);
   return Number.isNaN(a.getTime()) ? e : a.toLocaleDateString(r, {
@@ -175,4 +175,4 @@ function Q({ field: e }) {
 export {
   Z as SignatureInspector
 };
-//# sourceMappingURL=signature-inspector-DgkYwQHv-B4iHMa4u.js.map
+//# sourceMappingURL=signature-inspector-DgkYwQHv-DecD2jME.js.map

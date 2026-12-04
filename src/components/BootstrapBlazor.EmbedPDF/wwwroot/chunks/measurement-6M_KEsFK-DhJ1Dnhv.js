@@ -1,4 +1,4 @@
-import { u as M, U as O, V as R, X as f, Y as T, s as J, g as m, r as L, h as t, Z as V, _ as j, B as F, C as D, x as X, D as Y } from "./wasm-url-asset-sqnq1cad.js";
+import { u as M, U as O, V as R, X as f, Y as T, s as J, g as m, r as L, h as t, Z as V, _ as j, B as F, C as D, x as X, D as Y } from "./wasm-url-asset-Dc0HnHB_.js";
 const b = "border-border bg-surface text-fg w-full rounded-md border px-2 py-1.5 text-sm disabled:opacity-50", w = "border-border text-fg hover:bg-hover rounded-md border px-3 py-1.5 text-sm disabled:opacity-50", Z = () => f(Y, (a) => a.getCurrentPage());
 function $() {
   const a = M(), c = Z(), n = O(), i = R((e) => e.busy), A = f(T, (e) => e.canCalibrate()), o = j(c), u = F(D), y = X((e) => e.selected), h = f(D, (e) => e.selection.getSelected().filter((s) => (s.subtype === "polygon" || s.subtype === "polyline") && s.captionCenter && e.canUpdate(s.ref) && !s.lockedContents), (e, s) => e.length === s.length && e.every((q, B) => q === s[B])), v = f(T, (e) => u.selection.getSelected().map((s) => e.getReadout(s.ref)).filter((s) => !("unavailable" in s)), (e, s) => JSON.stringify(e) === JSON.stringify(s)), d = R((e) => e.lastReports), [N, x] = m(!1), [C, k] = m(!0), [p, P] = m(null), l = !c || i || !A || !o?.ready, r = o?.measure?.subtype === "rectilinear" ? o.measure : null, S = N ? "all" : c, U = { recalculate: C }, g = async (e) => {
@@ -274,4 +274,4 @@ export {
   z as CalibrationDialog,
   $ as MeasurementSection
 };
-//# sourceMappingURL=measurement-6M_KEsFK-ARa1M4UB.js.map
+//# sourceMappingURL=measurement-6M_KEsFK-DhJ1Dnhv.js.map

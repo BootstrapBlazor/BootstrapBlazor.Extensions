@@ -1,4 +1,4 @@
-import { u as v, x as I, y as w, z as _, B as R, C as W, D as Y, n as D, s as P, E as A, r as H, h as t, F as $, G as j, j as T, H as G, g as q, J, K as Q, W as E, i as K, o as U, L as V, N as X, R as Z, P as ee, Q as te } from "./wasm-url-asset-sqnq1cad.js";
+import { u as v, x as I, y as w, z as _, B as R, C as W, D as Y, n as D, s as P, E as A, r as H, h as t, F as $, G as j, j as T, H as G, g as q, J, K as Q, W as E, i as K, o as U, L as V, N as X, R as Z, P as ee, Q as te } from "./wasm-url-asset-Dc0HnHB_.js";
 const ne = {
   text: {
     icon: "message",
@@ -467,4 +467,4 @@ function fe(e) {
 export {
   ge as CommentsPanel
 };
-//# sourceMappingURL=comments-panel-BJ1GRhZ0-BOiDUolf.js.map
+//# sourceMappingURL=comments-panel-BJ1GRhZ0-MnxRXHtZ.js.map

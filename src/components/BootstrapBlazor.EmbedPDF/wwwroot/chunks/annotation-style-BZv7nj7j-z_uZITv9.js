@@ -1,5 +1,5 @@
-import { u as y, d as G, F as Z, $ as H, a0 as U, e as O, a1 as V, x as B, a2 as _, h as t, j as p, a3 as X, a4 as j, a5 as Y, g as L, r as D, E as J, i as W, a6 as Q, a7 as $, a8 as ee, a9 as te, W as ne, s as le, aa as ae } from "./wasm-url-asset-sqnq1cad.js";
-import { u as x } from "./labels-C6_i87Oj-BpJCC3cf.js";
+import { u as y, d as G, F as Z, $ as H, a0 as U, e as O, a1 as V, x as B, a2 as _, h as t, j as p, a3 as X, a4 as j, a5 as Y, g as L, r as D, E as J, i as W, a6 as Q, a7 as $, a8 as ee, a9 as te, W as ne, s as le, aa as ae } from "./wasm-url-asset-Dc0HnHB_.js";
+import { u as x } from "./labels-C6_i87Oj-xAdFtKWd.js";
 const re = [
   "#000000",
   "#5f6368",
@@ -765,4 +765,4 @@ function Se() {
 export {
   Te as AnnotationStylePanel
 };
-//# sourceMappingURL=annotation-style-BZv7nj7j-BDYrzgLn.js.map
+//# sourceMappingURL=annotation-style-BZv7nj7j-z_uZITv9.js.map

@@ -1,4 +1,4 @@
-import { u as l } from "./wasm-url-asset-sqnq1cad.js";
+import { u as l } from "./wasm-url-asset-Dc0HnHB_.js";
 function o() {
   const e = l();
   return (a) => e(a.labelKey, { fallback: a.label });
@@ -6,4 +6,4 @@ function o() {
 export {
   o as u
 };
-//# sourceMappingURL=labels-C6_i87Oj-BpJCC3cf.js.map
+//# sourceMappingURL=labels-C6_i87Oj-xAdFtKWd.js.map

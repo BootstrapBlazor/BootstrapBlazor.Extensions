@@ -1,4 +1,4 @@
-import { u as B, ab as H, ac as O, ad as W, ae as q, a0 as D, af as F, ag as U, s as V, g as u, r as w, ah as G, ai as J, aj as K, ak as M, h as t, S as Q, i as b, j as d, W as X, al as Y, am as Z } from "./wasm-url-asset-sqnq1cad.js";
+import { u as B, ab as H, ac as O, ad as W, ae as q, a0 as D, af as F, ag as U, s as V, g as u, r as w, ah as G, ai as J, aj as K, ak as M, h as t, S as Q, i as b, j as d, W as X, al as Y, am as Z } from "./wasm-url-asset-Dc0HnHB_.js";
 const c = "all";
 function te() {
   const r = B(), s = H(), { standard: f, sidebar: m, libraries: S } = O(), l = W({ kind: m ?? ["stamps"] }), k = q(), { activeToolId: L } = D(), { locale: A } = F(), j = U("stamps"), I = V(null), [C, h] = u(null), [g, p] = u(null), [x, n] = u(null), [P, v] = u(c), y = j.props?.libraryId;
@@ -155,4 +155,4 @@ function _({ asset: r, armed: s, onArm: f }) {
 export {
   te as StampsPanel
 };
-//# sourceMappingURL=stamps-panel-BfRJ9uBl-Cs7BhHXt.js.map
+//# sourceMappingURL=stamps-panel-BfRJ9uBl-CcPfGL64.js.map
