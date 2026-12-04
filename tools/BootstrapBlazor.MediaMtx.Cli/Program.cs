@@ -8,13 +8,16 @@ using BootstrapBlazor.MediaMtx.Cli;
 if (args.Contains("--help") || args.Contains("-h"))
 {
     await Console.Out.WriteLineAsync("""
-        Usage: bb-mediamtx [--download] [--copy] [--source <source>] [--rid <rid>] [--output <directory>] [--force]
+        Usage: bb-mediamtx [--download [version]] [--copy] [--source <source>] [--rid <rid>] [--output <directory>] [--force]
                bb-mediamtx --help
                bb-mediamtx -h
 
         Without --download or --copy, copy missing files from the cache.
-        --download          Verify the cache for the selected RID; download from the selected source if missing
+        --download [version]
+                            Verify the cache for the selected RID; download from the selected source if missing
                             or invalid. Shows the download URL and progress. Does not copy by itself.
+                            Omitted or empty uses v1.22.0; the leading 'v' may be omitted. Each version
+                            has its own cache directory.
         --copy              Copy the executable and license from the verified cache without downloading.
                             Can be combined with --download.
         --source <source>   Select github.com (default), gitcode.com or gitee.com for downloads.
@@ -65,6 +68,7 @@ try
     var force = false;
     var download = false;
     var copy = false;
+    var version = MediaMtxInstaller.DefaultVersion;
     for (var index = 0; index < args.Length; index++)
     {
         switch (args[index])
@@ -74,6 +78,14 @@ try
                 break;
             case "--download" when !download:
                 download = true;
+                if (index + 1 < args.Length && !args[index + 1].StartsWith("--", StringComparison.Ordinal))
+                {
+                    var versionArgument = args[++index].Trim();
+                    if (versionArgument.Length > 0)
+                    {
+                        version = MediaMtxInstaller.NormalizeVersion(versionArgument);
+                    }
+                }
                 break;
             case "--copy" when !copy:
                 copy = true;
@@ -108,7 +120,7 @@ try
                 output = args[++index];
                 break;
             default:
-                throw new ArgumentException("Usage: bb-mediamtx [--download] [--copy] [--source <source>] [--rid <rid>] [--output <directory>] [--force].");
+                throw new ArgumentException("Usage: bb-mediamtx [--download [version]] [--copy] [--source <source>] [--rid <rid>] [--output <directory>] [--force].");
         }
     }
     if (download && !copy && force)
@@ -120,11 +132,11 @@ try
     if (download && rid == "all")
     {
         cancellation.CancelAfter(TimeSpan.FromMinutes(30));
-        await MediaMtxInstaller.DownloadAllAsync(source, output, copy, force, cancellation.Token);
+        await MediaMtxInstaller.DownloadAllAsync(source, version, output, copy, force, cancellation.Token);
     }
     else
     {
-        await MediaMtxInstaller.DeployAsync(source, rid, output, download, copy || defaultAction, force,
+        await MediaMtxInstaller.DeployAsync(source, version, rid, output, download, copy || defaultAction, force,
             skipExistingOutput: !download, cancellationToken: cancellation.Token);
     }
 }
