@@ -23,6 +23,7 @@ public static class BootstrapBlazorAzureOpenAIServiceExtensions
     /// </param>
     public static IServiceCollection AddBootstrapBlazorAzureOpenAIService(this IServiceCollection services)
     {
+        services.TryAddScoped<IAzureOpenAIClientFactory, AzureOpenAIClientFactory>();
         services.TryAddScoped<IAzureOpenAIService, AzureOpenAIService>();
         services.AddOptionsMonitor<AzureOpenAIOption>();
 
