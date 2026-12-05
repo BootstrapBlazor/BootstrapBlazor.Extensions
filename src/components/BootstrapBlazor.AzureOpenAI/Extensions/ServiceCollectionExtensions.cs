@@ -8,14 +8,19 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace Microsoft.Extensions.DependencyInjection;
 
 /// <summary>
-/// BootstrapBlazor 服务扩展类
+/// <para lang="zh">BootstrapBlazor Azure OpenAI 服务扩展。</para>
+/// <para lang="en">Service extensions for BootstrapBlazor Azure OpenAI.</para>
 /// </summary>
 public static class BootstrapBlazorAzureOpenAIServiceExtensions
 {
     /// <summary>
-    /// 添加 AzureOpenAIService 服务
+    /// <para lang="zh">向依赖注入容器添加 Azure OpenAI 聊天服务及其配置选项。</para>
+    /// <para lang="en">Adds the Azure OpenAI chat service and its options to the dependency injection container.</para>
     /// </summary>
-    /// <param name="services"></param>
+    /// <param name="services">
+    /// <para lang="zh">服务集合。</para>
+    /// <para lang="en">The service collection.</para>
+    /// </param>
     public static IServiceCollection AddBootstrapBlazorAzureOpenAIService(this IServiceCollection services)
     {
         services.TryAddScoped<IAzureOpenAIService, AzureOpenAIService>();

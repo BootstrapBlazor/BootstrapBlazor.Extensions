@@ -18,9 +18,13 @@ class AzureOpenAIService : IAzureOpenAIService
     private AzureOpenAIClient? Client { get; set; }
 
     /// <summary>
-    /// 构造函数
+    /// <para lang="zh">初始化 Azure OpenAI 聊天服务。</para>
+    /// <para lang="en">Initializes the Azure OpenAI chat service.</para>
     /// </summary>
-    /// <param name="options"></param>
+    /// <param name="options">
+    /// <para lang="zh">Azure OpenAI 配置选项。</para>
+    /// <para lang="en">The Azure OpenAI configuration options.</para>
+    /// </param>
     public AzureOpenAIService(IOptions<AzureOpenAIOption> options)
     {
         Options = options.Value;
@@ -42,9 +46,18 @@ class AzureOpenAIService : IAzureOpenAIService
     /// <summary>
     /// <inheritdoc/>
     /// </summary>
-    /// <param name="context"></param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
+    /// <param name="context">
+    /// <para lang="zh">用户输入。</para>
+    /// <para lang="en">The user input.</para>
+    /// </param>
+    /// <param name="cancellationToken">
+    /// <para lang="zh">取消操作的令牌。</para>
+    /// <para lang="en">The token to cancel the operation.</para>
+    /// </param>
+    /// <returns>
+    /// <para lang="zh">聊天响应消息集合。</para>
+    /// <para lang="en">The collection of chat completion messages.</para>
+    /// </returns>
     public async Task<IEnumerable<AzureOpenAIChatMessage>> GetChatCompletionsAsync(string context, CancellationToken cancellationToken = default)
     {
         Client ??= new(new Uri(Options.Endpoint), new ApiKeyCredential(Options.Key));
@@ -60,9 +73,18 @@ class AzureOpenAIService : IAzureOpenAIService
     /// <summary>
     /// <inheritdoc/>
     /// </summary>
-    /// <param name="context"></param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
+    /// <param name="context">
+    /// <para lang="zh">用户输入。</para>
+    /// <para lang="en">The user input.</para>
+    /// </param>
+    /// <param name="cancellationToken">
+    /// <para lang="zh">取消操作的令牌。</para>
+    /// <para lang="en">The token to cancel the operation.</para>
+    /// </param>
+    /// <returns>
+    /// <para lang="zh">聊天响应消息流。</para>
+    /// <para lang="en">A stream of chat completion messages.</para>
+    /// </returns>
     public async IAsyncEnumerable<AzureOpenAIChatMessage> GetChatCompletionsStreamingAsync(string context, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         Client ??= new(new Uri(Options.Endpoint), new ApiKeyCredential(Options.Key));
@@ -86,7 +108,14 @@ class AzureOpenAIService : IAzureOpenAIService
     /// <summary>
     /// <inheritdoc/>
     /// </summary>
-    /// <returns></returns>
+    /// <remarks>
+    /// <para lang="zh">当前实现不维护话题状态。</para>
+    /// <para lang="en">The current implementation does not maintain topic state.</para>
+    /// </remarks>
+    /// <returns>
+    /// <para lang="zh">表示异步操作的任务。</para>
+    /// <para lang="en">A task representing the asynchronous operation.</para>
+    /// </returns>
     public Task CreateNewTopic()
     {
         return Task.CompletedTask;

@@ -5,24 +5,28 @@
 namespace BootstrapBlazor.Components;
 
 /// <summary>
-/// Azure OpenAI 配置类
+/// <para lang="zh">Azure OpenAI 配置选项。</para>
+/// <para lang="en">Configuration options for Azure OpenAI.</para>
 /// </summary>
 public class AzureOpenAIOption
 {
     /// <summary>
-    /// 获得/设置 Key
+    /// <para lang="zh">获取或设置 Azure OpenAI 服务端点。</para>
+    /// <para lang="en">Gets or sets the Azure OpenAI endpoint.</para>
     /// </summary>
     [NotNull]
     public string? Endpoint { get; set; }
 
     /// <summary>
-    /// 获得/设置 Key
+    /// <para lang="zh">获取或设置 Azure OpenAI API 密钥。</para>
+    /// <para lang="en">Gets or sets the Azure OpenAI API key.</para>
     /// </summary>
     [NotNull]
     public string? Key { get; set; }
 
     /// <summary>
-    /// 获得/设置 部署名称
+    /// <para lang="zh">获取或设置 Azure OpenAI 部署名称。</para>
+    /// <para lang="en">Gets or sets the Azure OpenAI deployment name.</para>
     /// </summary>
     [NotNull]
     public string? DeploymentName { get; set; }
