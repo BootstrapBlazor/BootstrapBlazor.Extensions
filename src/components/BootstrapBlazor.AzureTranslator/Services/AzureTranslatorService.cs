@@ -33,9 +33,7 @@ class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILog
     /// <returns></returns>
     public async Task<IReadOnlyList<TranslatedTextItem>> TranslateAsync(string targetLanguage, string inputText, string? sourceLanguage = null, CancellationToken cancellationToken = default)
     {
-        var key = _option.CurrentValue.Key;
-        var region = _option.CurrentValue.Region;
-        var client = new TextTranslationClient(new AzureKeyCredential(key), region);
+        var client = CreateClient();
         IReadOnlyList<TranslatedTextItem>? ret = null;
         try
         {
@@ -59,9 +57,7 @@ class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILog
     /// <returns></returns>
     public async Task<IReadOnlyList<TranslatedTextItem>> TranslateAsync(string targetLanguage, IEnumerable<string> content, string? sourceLanguage = null, CancellationToken cancellationToken = default)
     {
-        var key = _option.CurrentValue.Key;
-        var region = _option.CurrentValue.Region;
-        var client = new TextTranslationClient(new AzureKeyCredential(key), region);
+        var client = CreateClient();
         IReadOnlyList<TranslatedTextItem>? ret = null;
         try
         {
@@ -85,9 +81,7 @@ class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILog
     /// <returns></returns>
     public async Task<IReadOnlyList<TranslatedTextItem>> TranslateAsync(IEnumerable<string> targetLanguages, IEnumerable<string> content, string? sourceLanguage = null, CancellationToken cancellationToken = default)
     {
-        var key = _option.CurrentValue.Key;
-        var region = _option.CurrentValue.Region;
-        var client = new TextTranslationClient(new AzureKeyCredential(key), region);
+        var client = CreateClient();
         IReadOnlyList<TranslatedTextItem>? ret = null;
         try
         {
@@ -99,5 +93,20 @@ class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILog
             _logger.LogError(ex, "TranslateAsync method failed target language: {targetLanguage}, content: {inputText}", targetLanguages, content);
         }
         return ret ?? new List<TranslatedTextItem>();
+    }
+
+    private TextTranslationClient CreateClient()
+    {
+        var option = _option.CurrentValue;
+        if (string.IsNullOrWhiteSpace(option.Key))
+        {
+            throw new InvalidOperationException("Azure Translator Key is not configured.");
+        }
+        if (string.IsNullOrWhiteSpace(option.Region))
+        {
+            throw new InvalidOperationException("Azure Translator Location/Region is not configured.");
+        }
+
+        return new TextTranslationClient(new AzureKeyCredential(option.Key), option.Region);
     }
 }
