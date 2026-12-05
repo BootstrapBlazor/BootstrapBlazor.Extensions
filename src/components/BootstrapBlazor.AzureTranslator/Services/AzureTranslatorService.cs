@@ -85,7 +85,9 @@ class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILog
         IReadOnlyList<TranslatedTextItem>? ret = null;
         try
         {
-            var response = await client.TranslateAsync(targetLanguages, content, sourceLanguage: sourceLanguage, cancellationToken: cancellationToken);
+            var targets = targetLanguages.Select(language => new TranslationTarget(language)).ToArray();
+            var inputs = content.Select(text => new TranslateInputItem(text, targets, language: sourceLanguage));
+            var response = await client.TranslateAsync(inputs, cancellationToken);
             ret = response.Value;
         }
         catch (RequestFailedException ex)
