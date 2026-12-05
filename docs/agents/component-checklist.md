@@ -1,16 +1,43 @@
-# 组件、服务与资源自检
+# 组件规范与自检
 
-## 公开契约
+修改组件、参数及相关代码、样式、本地化或示例前必须读取本文件，并遵守根 `AGENTS.md`。
 
-- 核对项目边界。Razor 组件检查 `[Parameter]`、默认值、回调及生命周期，服务包检查公开接口、DI 注册方法和生命周期，中间件检查注册入口和请求行为。保留已有调用方式和所支持框架的行为。[DriverJs 组件](../../src/components/BootstrapBlazor.DriverJs/Components/DriverJs.razor.cs) · [Dom2Image 注册](../../src/components/BootstrapBlazor.Dom2Image/Extensions/ServiceCollectionExtensions.cs) · [中间件入口](../../src/middleware/BootstrapBlazor.Middleware/BootstrapBlazorApplicationBuilderExtensions.cs)
-- XML 注释遵循 [BB 组件规范](https://github.com/dotnetcore/BootstrapBlazor/blob/main/docs/agents/component-checklist.md#参数与-api)。新增 API 时标记其所属扩展包计划发布的正式版本；修改已有 API 时保留其引入版本。
+## 编码规范
 
-## 浏览器资源与本地化
+### C#
 
-- 核对 `_content/<包名>/` 路径、Razor 模块入口、JS 导出和 CSS 加载。涉及互操作时检查初始化、更新和释放，在适用宿主上验证相关交互。[DriverJs Razor](../../src/components/BootstrapBlazor.DriverJs/Components/DriverJs.razor) · [DriverJs 模块](../../src/components/BootstrapBlazor.DriverJs/Components/DriverJs.razor.js)
-- 已使用 `IStringLocalizer` 的组件沿用本地化机制，同步相应 `Locales` 资源并核对项目文件中的嵌入设置。样式修改核对组件使用的主题和第三方资源。[DriverJs 资源](../../src/components/BootstrapBlazor.DriverJs/Locales/) · [DriverJs 项目](../../src/components/BootstrapBlazor.DriverJs/BootstrapBlazor.DriverJs.csproj)
+- 异步方法加 `Async` 后缀
+- 优先早期返回
+- 不提交 `Console.WriteLine` 到生产代码
 
-## 文档、打包与验证
+### Razor
 
-- 使用方式变化时更新适用的包内 skill、文档或示例。新增项目时核对它在解决方案中的归属。涉及发布时检查项目元数据、静态资源和适用的打包配置。[解决方案](../../BootstrapBlazor.Extensions.slnx) · [包内技能打包目标](../../src/PackageSkills.targets) · [发布工作流](../../.github/workflows/release.yml)
-- 构建改动涉及的项目，检查相关目标框架。已有测试可覆盖行为或回归时，选用对应测试项目。需要验证可见行为时提供适用的示例宿主或最小复现，并记录实际结果。[仓库命令](../../AGENTS.md) · [复现指南](../repro.md)
+- `@code` 放末尾
+- 业务逻辑不写 UI 层
+- WASM 中的 JSInterop 使用异步 API
+
+### JavaScript 与 DOM
+
+- 不直接操作 DOM（用 JSInterop）
+- 不提交 `console.log` 到生产代码
+
+## 参数与 API
+
+- 修改前阅读相关组件源码，遵循现有设计，避免破坏现有 API。
+- 新增公开类型和成员的 XML 注释使用中英文双语。`[Parameter]` 的注释也按此格式编写，分别用 `<para lang="zh">中文</para>` 和 `<para lang="en">English</para>`。
+- 在每个新增公开声明的 XML `<summary>` 中添加 `<para><version>正式版版本号</version></para>`。使用计划发布的正式版版本号，`<version>` 须为 `<para>` 的直接子元素。
+- XML 注释必须完整，以支持文档生成。
+
+## 样式与本地化
+
+- 样式基于 Bootstrap 5，优先使用 CSS Variables，兼容现有主题。
+- 所有用户可见文本必须使用 `IStringLocalizer`，禁止硬编码中文/英文 UI 文本。
+- 增删资源键时同步检查 `src/BootstrapBlazor/Locales/` 和 `localization/`，保留其他组件仍使用的资源。
+
+## 修改后自检
+
+- [ ] 新增公开 API 的双语注释和版本标记完整。
+- [ ] 不引入新依赖；必要的依赖变更已说明原因。
+- [ ] 样式兼容主题，无硬编码 UI 字符串，本地化资源已同步。
+- [ ] 文档、示例已更新或确认无需更新。
+- [ ] 按根 [AGENTS.md 的测试约定](../../AGENTS.md#测试约定) 完成适用验证，准确记录未执行的检查。
