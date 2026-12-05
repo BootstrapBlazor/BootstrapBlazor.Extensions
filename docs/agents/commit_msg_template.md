@@ -1,16 +1,19 @@
-# 提交信息模板
+# Git Commit Message Template
 
-常见标题为 `<type>(<scope>): <subject>`，其中 scope 用实际组件、工具或改动范围的名称。仓库也有省略 scope 的提交，改动集中在单个组件时优先写明组件名。
+## 格式:
 
-- `feat` 用于新增功能或按仓库惯例更新组件依赖。
-- `fix` 用于修复缺陷。
-- `doc` 用于文档改动，`test` 用于测试改动。
-- `refactor` 用于不改变对外行为的重构，`chore` 用于其他维护改动。
+`<type>(<scope>): <subject>`
 
-```text
-feat(Dom2Image): update SnapDOM to v3.8.3
-fix(LLMsDocsGenerator): recognize BootstrapBlazor core repository
-doc(Region): update documentation
-```
+## 提交类型 (type) 说明
 
-标题写明可核对的结果。依赖更新用上游库的版本号，组件自身的发布版本放在对应项目配置中。需要说明原因、兼容性或验证时可补写正文，只添加适用的 trailer。[依赖更新技能](../../.agents/skills/bb-update/SKILL.md) · [提交与 PR 指南](pr-guide.md)
+- feat:     新增功能
+- fix:      修复缺陷
+- docs:     仅修改文档
+- style:    代码格式调整（不影响代码逻辑，如空格、分号）
+- refactor: 代码重构（非新增功能也非修复缺陷）
+- perf:     性能优化
+- test:     增加或修改测试
+- build:    影响构建系统或外部依赖（如 gulp、webpack、npm）
+- ci:       修改 CI 配置文件或脚本（如 Jenkins、GitHub Actions）
+- chore:    其他不修改 src 或 test 文件的变更
+- revert:   回滚上一次提交

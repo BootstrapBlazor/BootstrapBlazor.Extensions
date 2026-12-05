@@ -1,13 +1,20 @@
 # 提交与 PR 指南
 
-## 准备改动
+创建分支、提交、推送、创建或更新 Issue / PR 前必须读取本文件，并遵守根 `AGENTS.md`。
 
-- 用 `git status --short --branch`、`git diff` 和 `git diff --cached` 核对分支及变更。提交范围以当前任务为准，保留已有工作区和暂存区内容。[提交信息模板](commit_msg_template.md)
-- 用 `git remote -v` 核对仓库。GitHub 目标通常为 `BootstrapBlazor/BootstrapBlazor.Extensions`，base 以目标仓库的默认分支或用户指定的分支为准。分支准备、提交、推送和远端核验按仓库技能执行。[GitHub Issue 和 PR](../../.agents/skills/bb-pr/SKILL.md)
+## 分支与提交
+
+- 分支命名：`feature/xxx`、`fix/xxx`、`docs/xxx`。
+- 提交格式：`docs/agents/commit_msg_template.md`
+- 提交前检查差异，仅包含当前任务相关改动，保留用户已有改动。
 
 ## Issue 与 PR
 
-- 按任务选择仓库的 Issue 表单，先检查已有条目。缺陷应写明受影响组件、框架、复现步骤和预期行为，按需要附最小复现。[Issue 表单](../../.github/ISSUE_TEMPLATE/) · [复现指南](../repro.md)
-- PR 正文保留 `Link issues`、`Summary By Copilot`、回归、风险、验证、打包与自检章节。是否关联或关闭 Issue 由任务意图决定，无对应 Issue 时按技能填 `N/A`。[PR 模板](../../.github/pull_request_template.md) · [Issue 与 PR 关联流程](../../.agents/skills/bb-pr/SKILL.md)
-- 按实际差异说明修改内容、适用验证及其结果。手工验证未执行时保留相应复选框为空。涉及打包、文档或使用示例时核对模板中的相应条目。[组件自检](component-checklist.md)
-- 准备合并时核对目标分支上适用的检查和审查结果。PR 工作流当前运行 `UnitTestEditor`，其他验证按改动范围补充。AI 合并 PR 需要用户明确要求。[PR 工作流](../../.github/workflows/auto-pull-request-checks.yml)
+- 创建或更新 GitHub Issue / PR 时，优先遵循 `.agents/skills/bb-pr/SKILL.md`；该 skill 是当前仓库的唯一来源，各工具接入方式见 `skills.md`。
+- 先检查仓库近期提交、Issue、PR 惯例及 `.github/ISSUE_TEMPLATE/`，避免重复创建。
+- 创建或更新 PR 正文前，必须读取 `.github/pull_request_template.md`；若存在 `.github/PULL_REQUEST_TEMPLATE/`，也应检查适用模板。
+- 保留模板的标题、注释、清单和顺序，按实际改动填写。
+- PR 必须关联 Issue、描述修改点；UI 变更提供截图。
+- 记录实际执行的验证命令及结果；未运行的检查明确说明，不勾选尚未完成的项目。
+- AI 在本地编写和执行单元测试时，遵守根 [AGENTS.md 的测试约定](../../AGENTS.md#测试约定)。
+- PR 合并前须通过适用的 CI 检查。
