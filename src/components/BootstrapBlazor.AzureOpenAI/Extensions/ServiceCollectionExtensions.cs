@@ -21,9 +21,22 @@ public static class BootstrapBlazorAzureOpenAIServiceExtensions
     /// <para lang="zh">服务集合。</para>
     /// <para lang="en">The service collection.</para>
     /// </param>
-    public static IServiceCollection AddBootstrapBlazorAzureOpenAIService(this IServiceCollection services)
+    public static IServiceCollection AddBootstrapBlazorAzureOpenAIChatService(this IServiceCollection services)
     {
-        services.TryAddScoped<IAzureOpenAIService, AzureOpenAIService>();
+        services.TryAddScoped<IAzureOpenAIChatService, AzureOpenAIChatService>();
+        services.AddOptionsMonitor<AzureOpenAIOption>();
+
+        return services;
+    }
+
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="services"></param>
+    /// <returns></returns>
+    public static IServiceCollection AddBootstrapBlazorAzureOpenAIImageService(this IServiceCollection services)
+    {
+        services.TryAddScoped<IAzureOpenAIImageService, AzureOpenAIImageService>();
         services.AddOptionsMonitor<AzureOpenAIOption>();
 
         return services;

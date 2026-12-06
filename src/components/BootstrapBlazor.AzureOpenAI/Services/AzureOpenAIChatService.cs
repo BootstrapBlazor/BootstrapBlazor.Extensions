@@ -1,4 +1,4 @@
-﻿// Copyright (c) Argo Zhang (argo@163.com). All rights reserved.
+// Copyright (c) Argo Zhang (argo@163.com). All rights reserved.
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 // Website: https://www.blazor.zone or https://argozhang.github.io/
 
@@ -11,7 +11,7 @@ using System.Text;
 
 namespace BootstrapBlazor.Components;
 
-class AzureOpenAIService : IAzureOpenAIService
+class AzureOpenAIChatService : IAzureOpenAIChatService
 {
     private AzureOpenAIOption Options { get; set; }
 
@@ -25,7 +25,7 @@ class AzureOpenAIService : IAzureOpenAIService
     /// <para lang="zh">Azure OpenAI 配置选项。</para>
     /// <para lang="en">The Azure OpenAI configuration options.</para>
     /// </param>
-    public AzureOpenAIService(IOptions<AzureOpenAIOption> options)
+    public AzureOpenAIChatService(IOptions<AzureOpenAIOption> options)
     {
         Options = options.Value;
 

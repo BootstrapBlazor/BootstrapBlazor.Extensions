@@ -4,7 +4,7 @@ namespace BootstrapBlazor.Components;
 /// <para lang="zh">Azure OpenAI 聊天服务接口。</para>
 /// <para lang="en">The interface for the Azure OpenAI chat service.</para>
 /// </summary>
-public interface IAzureOpenAIService
+public interface IAzureOpenAIChatService
 {
     /// <summary>
     /// <para lang="zh">获取聊天响应消息集合。</para>
