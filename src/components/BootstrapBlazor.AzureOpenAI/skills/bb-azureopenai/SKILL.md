@@ -1,6 +1,6 @@
 ---
 name: bb-azureopenai
-description: 随 BootstrapBlazor.AzureOpenAI NuGet 包提供的 API 参考。需要接入 Azure OpenAI 对话或图像生成服务、查询相关组件或服务的公开 API，或修复相关调用错误时使用。
+description: 随 BootstrapBlazor.AzureOpenAI NuGet 包提供的 API 参考。需要接入 Azure OpenAI 对话或图像生成服务、配置访问参数、查询相关组件或服务的公开 API，或修复相关调用错误时使用。
 ---
 
 # AzureOpenAI API 参考
@@ -14,6 +14,27 @@ description: 随 BootstrapBlazor.AzureOpenAI NuGet 包提供的 API 参考。需
 - [BootstrapBlazorAzureOpenAIServiceExtensions](references/components/BootstrapBlazorAzureOpenAIServiceExtensions.txt)
 
 使用 `AddBootstrapBlazorAzureOpenAIService` 注册聊天服务、图像服务及配置选项。以 API 文档中的公开方法签名为准，不要将其他包中名称相似的服务混用。
+
+`appsettings.json` 通过 `AzureOpenAIOptions` 节配置，聊天与图像服务分别读取 `Chat` 和 `Image` 段：
+
+```json
+{
+  "AzureOpenAIOptions": {
+    "Chat": {
+      "Endpoint": "<Endpoint>",
+      "Key": "<key>",
+      "DeploymentName": "<DeploymentName>"
+    },
+    "Image": {
+      "Endpoint": "<Endpoint>",
+      "Key": "<key>",
+      "DeploymentName": "<DeploymentName>"
+    }
+  }
+}
+```
+
+各服务只读取自己的配置段；仅使用其中一个服务时只需配置对应段；每段须包含 `Endpoint`、`Key` 和 `DeploymentName`，缺失时会在首次调用时抛出包含配置路径的 `InvalidOperationException`。
 
 优先读取当前项目实际还原版本的文档，不要选择全局缓存中的最高版本，也不要凭记忆编造 API。
 
