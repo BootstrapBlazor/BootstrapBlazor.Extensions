@@ -24,6 +24,7 @@ public static class BootstrapBlazorAzureOpenAIServiceExtensions
     /// </param>
     public static IServiceCollection AddBootstrapBlazorAzureOpenAIService(this IServiceCollection services)
     {
+        services.AddHttpClient();
         services.AddOptionsMonitor<AzureOpenAIOptions>();
         services.TryAddScoped<IAzureOpenAIChatService, AzureOpenAIChatService>();
         services.TryAddScoped<IAzureOpenAIImageService, AzureOpenAIImageService>();
