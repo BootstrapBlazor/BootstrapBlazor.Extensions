@@ -23,8 +23,8 @@ public static class BootstrapBlazorAzureOpenAIServiceExtensions
     /// </param>
     public static IServiceCollection AddBootstrapBlazorAzureOpenAIChatService(this IServiceCollection services)
     {
-        services.TryAddScoped<IAzureOpenAIChatService, AzureOpenAIChatService>();
         services.AddOptionsMonitor<AzureOpenAIOption>();
+        services.TryAddSingleton<IAzureOpenAIChatService, AzureOpenAIChatService>();
 
         return services;
     }
@@ -36,8 +36,8 @@ public static class BootstrapBlazorAzureOpenAIServiceExtensions
     /// <returns></returns>
     public static IServiceCollection AddBootstrapBlazorAzureOpenAIImageService(this IServiceCollection services)
     {
-        services.TryAddScoped<IAzureOpenAIImageService, AzureOpenAIImageService>();
         services.AddOptionsMonitor<AzureOpenAIOption>();
+        services.TryAddSingleton<IAzureOpenAIImageService, AzureOpenAIImageService>();
 
         return services;
     }

@@ -13,34 +13,22 @@ namespace BootstrapBlazor.Components;
 
 class AzureOpenAIChatService : IAzureOpenAIChatService
 {
-    private AzureOpenAIOption Options { get; set; }
+    public AzureOpenAIOption _option;
 
-    private AzureOpenAIClient? Client { get; set; }
+    private AzureOpenAIClient _client;
 
-    /// <summary>
-    /// <para lang="zh">初始化 Azure OpenAI 聊天服务。</para>
-    /// <para lang="en">Initializes the Azure OpenAI chat service.</para>
-    /// </summary>
-    /// <param name="options">
-    /// <para lang="zh">Azure OpenAI 配置选项。</para>
-    /// <para lang="en">The Azure OpenAI configuration options.</para>
-    /// </param>
-    public AzureOpenAIChatService(IOptions<AzureOpenAIOption> options)
+    public AzureOpenAIChatService(IOptions<AzureOpenAIOption> option)
     {
-        Options = options.Value;
+        _option = option.Value;
+        _client = new AzureOpenAIClient(new Uri(_option.Endpoint), new ApiKeyCredential(_option.Key));
+    }
 
-        if (string.IsNullOrEmpty(Options.Endpoint))
-        {
-            throw new InvalidOperationException($"{nameof(AzureOpenAIOption.Endpoint)} is null or empty");
-        }
-        if (string.IsNullOrEmpty(Options.Key))
-        {
-            throw new InvalidOperationException($"{nameof(AzureOpenAIOption.Key)} is null or empty");
-        }
-        if (string.IsNullOrEmpty(Options.DeploymentName))
-        {
-            throw new InvalidOperationException($"{nameof(AzureOpenAIOption.DeploymentName)} is null or empty");
-        }
+    public void SetOption(AzureOpenAIOption option)
+    {
+        ValidateOptions(option);
+
+        _option = option;
+        _client = new AzureOpenAIClient(new Uri(option.Endpoint), new ApiKeyCredential(option.Key));
     }
 
     /// <summary>
@@ -49,6 +37,10 @@ class AzureOpenAIChatService : IAzureOpenAIChatService
     /// <param name="context">
     /// <para lang="zh">用户输入。</para>
     /// <para lang="en">The user input.</para>
+    /// </param>
+    /// <param name="option">
+    /// <para lang="zh">本次请求使用的 Azure OpenAI 配置；未提供时使用服务注册的配置。</para>
+    /// <para lang="en">Azure OpenAI configuration for this request; uses the registered service configuration when omitted.</para>
     /// </param>
     /// <param name="cancellationToken">
     /// <para lang="zh">取消操作的令牌。</para>
@@ -60,10 +52,8 @@ class AzureOpenAIChatService : IAzureOpenAIChatService
     /// </returns>
     public async Task<IEnumerable<AzureOpenAIChatMessage>> GetChatCompletionsAsync(string context, CancellationToken cancellationToken = default)
     {
-        Client ??= new(new Uri(Options.Endpoint), new ApiKeyCredential(Options.Key));
-
-        var client = Client.GetChatClient(Options.DeploymentName);
-        var completion = await client.CompleteChatAsync([new UserChatMessage(context)], null, cancellationToken);
+        var chatClient = _client.GetChatClient(_option.DeploymentName);
+        var completion = await chatClient.CompleteChatAsync([new UserChatMessage(context)], null, cancellationToken);
         return completion.Value.Content.Select(x => new AzureOpenAIChatMessage()
         {
             Content = x.Text
@@ -77,6 +67,10 @@ class AzureOpenAIChatService : IAzureOpenAIChatService
     /// <para lang="zh">用户输入。</para>
     /// <para lang="en">The user input.</para>
     /// </param>
+    /// <param name="option">
+    /// <para lang="zh">本次请求使用的 Azure OpenAI 配置；未提供时使用服务注册的配置。</para>
+    /// <para lang="en">Azure OpenAI configuration for this request; uses the registered service configuration when omitted.</para>
+    /// </param>
     /// <param name="cancellationToken">
     /// <para lang="zh">取消操作的令牌。</para>
     /// <para lang="en">The token to cancel the operation.</para>
@@ -87,11 +81,9 @@ class AzureOpenAIChatService : IAzureOpenAIChatService
     /// </returns>
     public async IAsyncEnumerable<AzureOpenAIChatMessage> GetChatCompletionsStreamingAsync(string context, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        Client ??= new(new Uri(Options.Endpoint), new ApiKeyCredential(Options.Key));
-
-        var client = Client.GetChatClient(Options.DeploymentName);
+        var chatClient = _client.GetChatClient(_option.DeploymentName);
         var content = new StringBuilder();
-        await foreach (var chatUpdate in client.CompleteChatStreamingAsync([new UserChatMessage(context)], null, cancellationToken))
+        await foreach (var chatUpdate in chatClient.CompleteChatStreamingAsync([new UserChatMessage(context)], null, cancellationToken))
         {
             foreach (var partText in chatUpdate.ContentUpdate)
             {
@@ -102,6 +94,22 @@ class AzureOpenAIChatService : IAzureOpenAIChatService
                     Content = partText.Text
                 };
             }
+        }
+    }
+
+    private static void ValidateOptions(AzureOpenAIOption option)
+    {
+        if (string.IsNullOrEmpty(option.Endpoint))
+        {
+            throw new InvalidOperationException($"{nameof(AzureOpenAIOption.Endpoint)} is null or empty");
+        }
+        if (string.IsNullOrEmpty(option.Key))
+        {
+            throw new InvalidOperationException($"{nameof(AzureOpenAIOption.Key)} is null or empty");
+        }
+        if (string.IsNullOrEmpty(option.DeploymentName))
+        {
+            throw new InvalidOperationException($"{nameof(AzureOpenAIOption.DeploymentName)} is null or empty");
         }
     }
 

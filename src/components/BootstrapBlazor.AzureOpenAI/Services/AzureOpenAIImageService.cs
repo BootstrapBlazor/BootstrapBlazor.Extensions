@@ -8,9 +8,25 @@ using System.ClientModel;
 
 namespace BootstrapBlazor.Components;
 
-class AzureOpenAIImageService(IOptions<AzureOpenAIOption> options) : IAzureOpenAIImageService
+class AzureOpenAIImageService : IAzureOpenAIImageService
 {
-    private AzureOpenAIClient? Client { get; set; }
+    public AzureOpenAIOption _option;
+
+    private AzureOpenAIClient _client;
+
+    public AzureOpenAIImageService(IOptions<AzureOpenAIOption> option)
+    {
+        _option = option.Value;
+        _client = new AzureOpenAIClient(new Uri(_option.Endpoint), new ApiKeyCredential(_option.Key));
+    }
+
+    public void SetOption(AzureOpenAIOption option)
+    {
+        ValidateOptions(option);
+
+        _option = option;
+        _client = new AzureOpenAIClient(new Uri(option.Endpoint), new ApiKeyCredential(option.Key));
+    }
 
     /// <summary>
     /// <inheritdoc/>
@@ -29,28 +45,28 @@ class AzureOpenAIImageService(IOptions<AzureOpenAIOption> options) : IAzureOpenA
     /// </returns>
     public async Task<AzureOpenAIImage> GenerateImageAsync(string prompt, CancellationToken cancellationToken = default)
     {
-
-        if (string.IsNullOrEmpty(options.Value.Endpoint))
-        {
-            throw new InvalidOperationException($"{nameof(AzureOpenAIOption.Endpoint)} is null or empty");
-        }
-        if (string.IsNullOrEmpty(options.Value.Key))
-        {
-            throw new InvalidOperationException($"{nameof(AzureOpenAIOption.Key)} is null or empty");
-        }
-        if (string.IsNullOrEmpty(options.Value.DeploymentName))
-        {
-            throw new InvalidOperationException($"{nameof(AzureOpenAIOption.DeploymentName)} is null or empty");
-        }
-
-        Client ??= new(new Uri(options.Value.Endpoint), new ApiKeyCredential(options.Value.Key));
-
-        var client = Client.GetImageClient(options.Value.DeploymentName);
-        var response = await client.GenerateImageAsync(prompt, cancellationToken: cancellationToken);
+        var imageClient = _client.GetImageClient(_option.DeploymentName);
+        var response = await imageClient.GenerateImageAsync(prompt, cancellationToken: cancellationToken);
         return new AzureOpenAIImage
         {
             ImageBytes = response.Value.ImageBytes?.ToArray(),
             ImageUri = response.Value.ImageUri
         };
+    }
+
+    private static void ValidateOptions(AzureOpenAIOption option)
+    {
+        if (string.IsNullOrEmpty(option.Endpoint))
+        {
+            throw new InvalidOperationException($"{nameof(AzureOpenAIOption.Endpoint)} is null or empty");
+        }
+        if (string.IsNullOrEmpty(option.Key))
+        {
+            throw new InvalidOperationException($"{nameof(AzureOpenAIOption.Key)} is null or empty");
+        }
+        if (string.IsNullOrEmpty(option.DeploymentName))
+        {
+            throw new InvalidOperationException($"{nameof(AzureOpenAIOption.DeploymentName)} is null or empty");
+        }
     }
 }
