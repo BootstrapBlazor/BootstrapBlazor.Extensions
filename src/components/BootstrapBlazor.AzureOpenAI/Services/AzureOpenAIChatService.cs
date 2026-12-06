@@ -38,10 +38,6 @@ class AzureOpenAIChatService : IAzureOpenAIChatService
     /// <para lang="zh">用户输入。</para>
     /// <para lang="en">The user input.</para>
     /// </param>
-    /// <param name="option">
-    /// <para lang="zh">本次请求使用的 Azure OpenAI 配置；未提供时使用服务注册的配置。</para>
-    /// <para lang="en">Azure OpenAI configuration for this request; uses the registered service configuration when omitted.</para>
-    /// </param>
     /// <param name="cancellationToken">
     /// <para lang="zh">取消操作的令牌。</para>
     /// <para lang="en">The token to cancel the operation.</para>
@@ -66,10 +62,6 @@ class AzureOpenAIChatService : IAzureOpenAIChatService
     /// <param name="context">
     /// <para lang="zh">用户输入。</para>
     /// <para lang="en">The user input.</para>
-    /// </param>
-    /// <param name="option">
-    /// <para lang="zh">本次请求使用的 Azure OpenAI 配置；未提供时使用服务注册的配置。</para>
-    /// <para lang="en">Azure OpenAI configuration for this request; uses the registered service configuration when omitted.</para>
     /// </param>
     /// <param name="cancellationToken">
     /// <para lang="zh">取消操作的令牌。</para>

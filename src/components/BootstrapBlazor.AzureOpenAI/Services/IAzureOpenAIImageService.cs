@@ -3,9 +3,19 @@ namespace BootstrapBlazor.Components;
 /// <summary>
 /// <para lang="zh">Azure OpenAI 图像服务接口。</para>
 /// <para lang="en">The interface for the Azure OpenAI image service.</para>
+/// <para><version>11.0.2</version></para>
 /// </summary>
 public interface IAzureOpenAIImageService
 {
+    /// <summary>
+    /// <para lang="zh">设置此服务实例使用的 Azure OpenAI 配置。</para>
+    /// <para lang="en">Sets the Azure OpenAI configuration used by this service instance.</para>
+    /// <para><version>11.0.2</version></para>
+    /// </summary>
+    /// <param name="option">
+    /// <para lang="zh">Azure OpenAI 配置。</para>
+    /// <para lang="en">The Azure OpenAI configuration.</para>
+    /// </param>
     void SetOption(AzureOpenAIOption option);
 
     /// <summary>
@@ -16,10 +26,6 @@ public interface IAzureOpenAIImageService
     /// <param name="prompt">
     /// <para lang="zh">图片生成提示词。</para>
     /// <para lang="en">The image generation prompt.</para>
-    /// </param>
-    /// <param name="option">
-    /// <para lang="zh">本次请求使用的 Azure OpenAI 配置；未提供时使用服务注册的配置。</para>
-    /// <para lang="en">Azure OpenAI configuration for this request; uses the registered service configuration when omitted.</para>
     /// </param>
     /// <param name="cancellationToken">
     /// <para lang="zh">取消操作的令牌。</para>

@@ -16,28 +16,17 @@ public static class BootstrapBlazorAzureOpenAIServiceExtensions
     /// <summary>
     /// <para lang="zh">向依赖注入容器添加 Azure OpenAI 聊天服务及其配置选项。</para>
     /// <para lang="en">Adds the Azure OpenAI chat service and its options to the dependency injection container.</para>
+    /// <para><version>11.0.2</version></para>
     /// </summary>
     /// <param name="services">
     /// <para lang="zh">服务集合。</para>
     /// <para lang="en">The service collection.</para>
     /// </param>
-    public static IServiceCollection AddBootstrapBlazorAzureOpenAIChatService(this IServiceCollection services)
+    public static IServiceCollection AddBootstrapBlazorAzureOpenAIService(this IServiceCollection services)
     {
         services.AddOptionsMonitor<AzureOpenAIOption>();
-        services.TryAddSingleton<IAzureOpenAIChatService, AzureOpenAIChatService>();
-
-        return services;
-    }
-
-    /// <summary>
-    /// 
-    /// </summary>
-    /// <param name="services"></param>
-    /// <returns></returns>
-    public static IServiceCollection AddBootstrapBlazorAzureOpenAIImageService(this IServiceCollection services)
-    {
-        services.AddOptionsMonitor<AzureOpenAIOption>();
-        services.TryAddSingleton<IAzureOpenAIImageService, AzureOpenAIImageService>();
+        services.TryAddScoped<IAzureOpenAIChatService, AzureOpenAIChatService>();
+        services.TryAddScoped<IAzureOpenAIImageService, AzureOpenAIImageService>();
 
         return services;
     }
