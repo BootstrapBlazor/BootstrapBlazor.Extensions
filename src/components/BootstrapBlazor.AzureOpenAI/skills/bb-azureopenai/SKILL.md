@@ -36,6 +36,8 @@ description: 随 BootstrapBlazor.AzureOpenAI NuGet 包提供的 API 参考。需
 
 各服务只读取自己的配置段；仅使用其中一个服务时只需配置对应段；每段须包含 `Endpoint`、`Key` 和 `DeploymentName`，缺失时会在首次调用时抛出包含配置路径的 `InvalidOperationException`。
 
+图像服务默认调用 Azure OpenAI 图像模型，`ImageProvider` 默认值为 `AzureOpenAI`。改用 Microsoft Foundry 的 MAI 图像模型时，在 `Image` 段将 `ImageProvider` 设为 `MaiImage`：`Endpoint` 填资源端点（如 `https://<resource-name>.services.ai.azure.com`），`Key` 填 API 密钥，`DeploymentName` 填部署名称（请求时作为 `model` 字段发送）。服务通过 `/mai/v1/images/generations` 接口生成图片，MAI 返回值仅提供 `ImageBytes`（PNG），`ImageUri` 为 `null`。
+
 优先读取当前项目实际还原版本的文档，不要选择全局缓存中的最高版本，也不要凭记忆编造 API。
 
 文档仅分析当前工程源码，外部基类和 Razor `@code` 中的成员可能未收录。需要继承成员、配套类型或未收录的注册方式时，应查询项目实际引用版本的源码或资料；资料不可用时说明缺失，不要猜测。
