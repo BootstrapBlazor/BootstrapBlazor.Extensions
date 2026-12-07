@@ -1,35 +1,18 @@
-// Copyright (c) Argo Zhang (argo@163.com). All rights reserved.
+// Copyright (c) BootstrapBlazor & Argo Zhang (argo@live.ca). All rights reserved.
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
-// Website: https://www.blazor.zone or https://argozhang.github.io/
+// Website: https://www.blazor.zone
 
 using Azure.AI.OpenAI;
 using Microsoft.Extensions.Options;
 using OpenAI.Chat;
 using System.ClientModel;
 using System.Runtime.CompilerServices;
-using System.Text;
 
 namespace BootstrapBlazor.Components;
 
-class AzureOpenAIChatService : IAzureOpenAIChatService
+class AzureOpenAIChatService(IOptions<AzureOpenAIOptions> options) : IAzureOpenAIChatService
 {
-    public AzureOpenAIOption _option;
-
-    private AzureOpenAIClient _client;
-
-    public AzureOpenAIChatService(IOptions<AzureOpenAIOption> option)
-    {
-        _option = option.Value;
-        _client = new AzureOpenAIClient(new Uri(_option.Endpoint), new ApiKeyCredential(_option.Key));
-    }
-
-    public void SetOption(AzureOpenAIOption option)
-    {
-        ValidateOptions(option);
-
-        _option = option;
-        _client = new AzureOpenAIClient(new Uri(option.Endpoint), new ApiKeyCredential(option.Key));
-    }
+    private ChatClient? _client;
 
     /// <summary>
     /// <inheritdoc/>
@@ -48,8 +31,8 @@ class AzureOpenAIChatService : IAzureOpenAIChatService
     /// </returns>
     public async Task<IEnumerable<AzureOpenAIChatMessage>> GetChatCompletionsAsync(string context, CancellationToken cancellationToken = default)
     {
-        var chatClient = _client.GetChatClient(_option.DeploymentName);
-        var completion = await chatClient.CompleteChatAsync([new UserChatMessage(context)], null, cancellationToken);
+        _client ??= CreateClient();
+        var completion = await _client.CompleteChatAsync([new UserChatMessage(context)], null, cancellationToken);
         return completion.Value.Content.Select(x => new AzureOpenAIChatMessage()
         {
             Content = x.Text
@@ -73,13 +56,11 @@ class AzureOpenAIChatService : IAzureOpenAIChatService
     /// </returns>
     public async IAsyncEnumerable<AzureOpenAIChatMessage> GetChatCompletionsStreamingAsync(string context, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        var chatClient = _client.GetChatClient(_option.DeploymentName);
-        var content = new StringBuilder();
-        await foreach (var chatUpdate in chatClient.CompleteChatStreamingAsync([new UserChatMessage(context)], null, cancellationToken))
+        _client ??= CreateClient();
+        await foreach (var chatUpdate in _client.CompleteChatStreamingAsync([new UserChatMessage(context)], null, cancellationToken))
         {
             foreach (var partText in chatUpdate.ContentUpdate)
             {
-                content.Append(partText.Text);
                 yield return new AzureOpenAIChatMessage
                 {
                     Role = ChatRole.Assistant,
@@ -89,19 +70,26 @@ class AzureOpenAIChatService : IAzureOpenAIChatService
         }
     }
 
-    private static void ValidateOptions(AzureOpenAIOption option)
+    private ChatClient CreateClient()
+    {
+        var option = options.Value.Chat;
+        ValidateOptions($"{nameof(AzureOpenAIOptions)}:{nameof(AzureOpenAIOptions.Chat)}", option);
+        return new AzureOpenAIClient(new Uri(option.Endpoint), new ApiKeyCredential(option.Key)).GetChatClient(option.DeploymentName);
+    }
+
+    private static void ValidateOptions(string section, AzureOpenAIOption option)
     {
         if (string.IsNullOrEmpty(option.Endpoint))
         {
-            throw new InvalidOperationException($"{nameof(AzureOpenAIOption.Endpoint)} is null or empty");
+            throw new InvalidOperationException($"{section}:{nameof(AzureOpenAIOption.Endpoint)} is null or empty");
         }
         if (string.IsNullOrEmpty(option.Key))
         {
-            throw new InvalidOperationException($"{nameof(AzureOpenAIOption.Key)} is null or empty");
+            throw new InvalidOperationException($"{section}:{nameof(AzureOpenAIOption.Key)} is null or empty");
         }
         if (string.IsNullOrEmpty(option.DeploymentName))
         {
-            throw new InvalidOperationException($"{nameof(AzureOpenAIOption.DeploymentName)} is null or empty");
+            throw new InvalidOperationException($"{section}:{nameof(AzureOpenAIOption.DeploymentName)} is null or empty");
         }
     }
 

@@ -1,32 +1,17 @@
-// Copyright (c) Argo Zhang (argo@163.com). All rights reserved.
+// Copyright (c) BootstrapBlazor & Argo Zhang (argo@live.ca). All rights reserved.
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
-// Website: https://www.blazor.zone or https://argozhang.github.io/
+// Website: https://www.blazor.zone
 
 using Azure.AI.OpenAI;
 using Microsoft.Extensions.Options;
+using OpenAI.Images;
 using System.ClientModel;
 
 namespace BootstrapBlazor.Components;
 
-class AzureOpenAIImageService : IAzureOpenAIImageService
+class AzureOpenAIImageService(IOptions<AzureOpenAIOptions> options) : IAzureOpenAIImageService
 {
-    public AzureOpenAIOption _option;
-
-    private AzureOpenAIClient _client;
-
-    public AzureOpenAIImageService(IOptions<AzureOpenAIOption> option)
-    {
-        _option = option.Value;
-        _client = new AzureOpenAIClient(new Uri(_option.Endpoint), new ApiKeyCredential(_option.Key));
-    }
-
-    public void SetOption(AzureOpenAIOption option)
-    {
-        ValidateOptions(option);
-
-        _option = option;
-        _client = new AzureOpenAIClient(new Uri(option.Endpoint), new ApiKeyCredential(option.Key));
-    }
+    private ImageClient? _client;
 
     /// <summary>
     /// <inheritdoc/>
@@ -45,8 +30,8 @@ class AzureOpenAIImageService : IAzureOpenAIImageService
     /// </returns>
     public async Task<AzureOpenAIImage> GenerateImageAsync(string prompt, CancellationToken cancellationToken = default)
     {
-        var imageClient = _client.GetImageClient(_option.DeploymentName);
-        var response = await imageClient.GenerateImageAsync(prompt, cancellationToken: cancellationToken);
+        _client ??= CreateClient();
+        var response = await _client.GenerateImageAsync(prompt, cancellationToken: cancellationToken);
         return new AzureOpenAIImage
         {
             ImageBytes = response.Value.ImageBytes?.ToArray(),
@@ -54,19 +39,26 @@ class AzureOpenAIImageService : IAzureOpenAIImageService
         };
     }
 
-    private static void ValidateOptions(AzureOpenAIOption option)
+    private ImageClient CreateClient()
+    {
+        var option = options.Value.Image;
+        ValidateOptions($"{nameof(AzureOpenAIOptions)}:{nameof(AzureOpenAIOptions.Image)}", option);
+        return new AzureOpenAIClient(new Uri(option.Endpoint), new ApiKeyCredential(option.Key)).GetImageClient(option.DeploymentName);
+    }
+
+    private static void ValidateOptions(string section, AzureOpenAIOption option)
     {
         if (string.IsNullOrEmpty(option.Endpoint))
         {
-            throw new InvalidOperationException($"{nameof(AzureOpenAIOption.Endpoint)} is null or empty");
+            throw new InvalidOperationException($"{section}:{nameof(AzureOpenAIOption.Endpoint)} is null or empty");
         }
         if (string.IsNullOrEmpty(option.Key))
         {
-            throw new InvalidOperationException($"{nameof(AzureOpenAIOption.Key)} is null or empty");
+            throw new InvalidOperationException($"{section}:{nameof(AzureOpenAIOption.Key)} is null or empty");
         }
         if (string.IsNullOrEmpty(option.DeploymentName))
         {
-            throw new InvalidOperationException($"{nameof(AzureOpenAIOption.DeploymentName)} is null or empty");
+            throw new InvalidOperationException($"{section}:{nameof(AzureOpenAIOption.DeploymentName)} is null or empty");
         }
     }
 }

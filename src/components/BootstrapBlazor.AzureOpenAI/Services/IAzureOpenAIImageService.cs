@@ -1,3 +1,7 @@
+// Copyright (c) BootstrapBlazor & Argo Zhang (argo@live.ca). All rights reserved.
+// Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
+// Website: https://www.blazor.zone
+
 namespace BootstrapBlazor.Components;
 
 /// <summary>
@@ -7,17 +11,6 @@ namespace BootstrapBlazor.Components;
 /// </summary>
 public interface IAzureOpenAIImageService
 {
-    /// <summary>
-    /// <para lang="zh">设置此服务实例使用的 Azure OpenAI 配置。</para>
-    /// <para lang="en">Sets the Azure OpenAI configuration used by this service instance.</para>
-    /// <para><version>11.0.2</version></para>
-    /// </summary>
-    /// <param name="option">
-    /// <para lang="zh">Azure OpenAI 配置。</para>
-    /// <para lang="en">The Azure OpenAI configuration.</para>
-    /// </param>
-    void SetOption(AzureOpenAIOption option);
-
     /// <summary>
     /// <para lang="zh">根据提示词生成图片。</para>
     /// <para lang="en">Generates an image from a prompt.</para>

@@ -1,6 +1,6 @@
-// Copyright (c) Argo Zhang (argo@163.com). All rights reserved.
+// Copyright (c) BootstrapBlazor & Argo Zhang (argo@live.ca). All rights reserved.
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
-// Website: https://www.blazor.zone or https://argozhang.github.io/
+// Website: https://www.blazor.zone
 
 using BootstrapBlazor.Components;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -14,8 +14,8 @@ namespace Microsoft.Extensions.DependencyInjection;
 public static class BootstrapBlazorAzureOpenAIServiceExtensions
 {
     /// <summary>
-    /// <para lang="zh">向依赖注入容器添加 Azure OpenAI 聊天服务及其配置选项。</para>
-    /// <para lang="en">Adds the Azure OpenAI chat service and its options to the dependency injection container.</para>
+    /// <para lang="zh">向依赖注入容器添加 Azure OpenAI 聊天服务、图像服务及配置选项。</para>
+    /// <para lang="en">Adds the Azure OpenAI chat and image services and their options to the dependency injection container.</para>
     /// <para><version>11.0.2</version></para>
     /// </summary>
     /// <param name="services">
@@ -24,7 +24,7 @@ public static class BootstrapBlazorAzureOpenAIServiceExtensions
     /// </param>
     public static IServiceCollection AddBootstrapBlazorAzureOpenAIService(this IServiceCollection services)
     {
-        services.AddOptionsMonitor<AzureOpenAIOption>();
+        services.AddOptionsMonitor<AzureOpenAIOptions>();
         services.TryAddScoped<IAzureOpenAIChatService, AzureOpenAIChatService>();
         services.TryAddScoped<IAzureOpenAIImageService, AzureOpenAIImageService>();
 
