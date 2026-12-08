@@ -70,7 +70,7 @@ const resetActionStates = (group, actionContainer) => {
 
         toggleIconDisabled(actionContainer, '.bb-dockview-control-icon-float', !canFloat(group))
     }
-    actionContainer.classList.toggle('bb-up', isFloatingGroup(group) && !isFloatingPackup(group))
+    applyPackupVisual(group, isFloatingGroup(group) && isFloatingPackup(group))
 }
 
 // Re-render action buttons after an empty placeholder gains a panel (its actions were deferred while empty).
@@ -383,7 +383,7 @@ const rememberExpandedHeight = group => {
 }
 // Packup visual state: expanded shows the up icon, collapsed hides overflowing content.
 const applyPackupVisual = (group, isPackup) => {
-    group.header.rightActionsContainer?.classList.toggle('bb-up', !isPackup)
+    group.header.rightActionsContainer?.classList.toggle('bb-up', isFloatingGroup(group) && !isPackup)
     group.panels.forEach(panel => panel.view.content.element.classList.toggle('bb-overflowHidden', isPackup))
 }
 

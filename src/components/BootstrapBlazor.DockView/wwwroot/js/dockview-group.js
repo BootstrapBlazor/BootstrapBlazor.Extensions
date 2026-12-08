@@ -4,7 +4,7 @@ import { findContentFromPanels } from "./dockview-panel.js"
 import { deleteInvisiblePanel, syncLoadTabs } from "./dockview-panel-state.js"
 import { saveConfig } from "./dockview-config.js"
 import EventHandler from '../../BootstrapBlazor/modules/event-handler.js'
-import { findEdgeGroupByOrigin, getOriginKey, toggleFloatingGroupId, defaultFloatingRect, floatGroup, dockGroup, toggleFloatingPackup, pinToEdge, closeEdgeGroup, applyGroupLock, setGroupMaximizeClass, onMaximizedGroupChange, observeOverlayChange, observeFloatingGroupLocationChange, resetActionStates, reRenderActionStates, isLocked, floatingMaximize, floatingExitMaximized, isFloatingGroup, isFloatingPackup } from "./dockview-group-actions.js"
+import { findEdgeGroupByOrigin, getOriginKey, toggleFloatingGroupId, defaultFloatingRect, floatGroup, dockGroup, toggleFloatingPackup, pinToEdge, closeEdgeGroup, applyGroupLock, setGroupMaximizeClass, onMaximizedGroupChange, observeOverlayChange, observeFloatingGroupLocationChange, resetActionStates, reRenderActionStates, isLocked, floatingMaximize, floatingExitMaximized } from "./dockview-group-actions.js"
 
 // Mark the first visible sibling view so CSS can drop the container-edge separator.
 const markFirstVisibleElement = group => {
@@ -281,9 +281,6 @@ class BBHeaderActions {
         setTimeout(() => {
             if (this._disposed) return
             resetActionStates(group, actionContainer)
-            if (isFloatingGroup(group) && isFloatingPackup(group)) {
-                group.panels.forEach(panel => panel.view.content.element.classList.add('bb-overflowHidden'))
-            }
         }, 0)
     }
 
