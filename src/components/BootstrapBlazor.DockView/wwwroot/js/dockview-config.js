@@ -114,7 +114,7 @@ const syncLayoutToContainer = dockview => {
 }
 
 
-// Normalized native layout (core toJSON shape), shared by localStorage and both C# save paths.
+// Normalized native layout (core toJSON shape); SaveLayout uses it directly, SaveConfig/localStorage embed it in an envelope.
 const buildLayout = dockview => {
     let layout;
     const prevMaximizing = dockview.params.maximizing;
@@ -170,14 +170,13 @@ const saveConfig = dockview => {
     }
 
     const layout = buildLayout(dockview);
+    const json = JSON.stringify({
+        layout,
+        invisiblePanels: dockview.params.invisiblePanels,
+        lockState: dockview.params.options.lock
+    });
 
     if (dockview.params.options.enableLocalStorage) {
-        const json = JSON.stringify({
-            layout,
-            invisiblePanels: dockview.params.invisiblePanels,
-
-            lockState: dockview.params.options.lock
-        });
         const key = `${dockview.params.options.localStorageKey}-layout`;
         try {
             localStorage.setItem(key, json);
@@ -187,7 +186,7 @@ const saveConfig = dockview => {
         }
     }
     else {
-        dockview._saveConfig?.fire(JSON.stringify(layout));
+        dockview._saveConfig?.fire(json);
     }
 }
 
