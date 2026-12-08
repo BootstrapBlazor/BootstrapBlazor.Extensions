@@ -40,11 +40,11 @@ const updateCloseButton = panel => {
     const tabEle = panel.view.tab.element
     if (showClose) {
         tabEle.classList.remove('dv-tab-on')
-        const closeButton = panel.view.tab._content.nextElementSibling;
+        const closeButton = panel.view.tab.action;
         if (closeButton) {
             const closeIcon = getIcon('close', false);
             if (closeIcon) {
-                closeButton.replaceChild(closeIcon, closeButton.children[0]);
+                closeButton.replaceChildren(closeIcon);
             }
         }
     }

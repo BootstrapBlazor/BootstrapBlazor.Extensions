@@ -1,7 +1,7 @@
 // Installs the wrapper's dockview-core patches: prototype overrides plus per-instance guards.
 // Core internals used directly (re-check on dockview-core upgrade):
 //   DockviewComponent._isDisposed (Disposable), ._rootDropTargetService
-//   DockviewPanel._params, DefaultTab._content, DockviewGroupPanelApiImpl._pendingSize
+//   DockviewPanel._params, DefaultTab._content, DefaultTab.action, DockviewGroupPanelApiImpl._pendingSize
 //   PopupService._element, Gridview._maximizedNode, Splitview._proportions
 // Semi-public: group.model.location, group.header.rightActionsContainer, floatingGroups[].overlay, panel.view.tab/content.
 // Emitters created by `dockview.on(...)` (e.g. _loadTabs/_saveConfig) are wrapper-owned, not core internals.
