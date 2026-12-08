@@ -9,7 +9,7 @@ namespace BootstrapBlazor.Components;
 /// <para lang="en">Azure OpenAI service options.</para>
 /// <para><version>11.0.3</version></para>
 /// </summary>
-public class AzureOpenAIChatOption
+public class AzureOpenAIOption
 {
     /// <summary>
     /// <para lang="zh">获取或设置 Azure OpenAI 服务端点。</para>
