@@ -40,7 +40,7 @@ dotnet bb-mediamtx --help
 ## 参数
 
 ```text
-bb-mediamtx [--download] [--copy] [--source <source>] [--rid <rid>] [--output <directory>] [--force]
+bb-mediamtx [--download [version]] [--copy] [--source <source>] [--rid <rid>] [--output <directory>] [--force]
 bb-mediamtx --help
 ```
 
@@ -48,7 +48,7 @@ bb-mediamtx --help
 
 | 参数 | 说明 |
 | --- | --- |
-| `--download` | 检查目标 RID 的缓存，缺失或校验失败时从指定源下载并校验；不单独复制到输出目录。下载时显示资源地址和进度。 |
+| `--download [version]` | 检查目标 RID 的缓存，缺失或校验失败时从指定源下载并校验；不单独复制到输出目录。下载时显示资源地址和进度。可选的 `version` 指定 MediaMTX 版本，省略或为空时使用默认值 `v1.22.0`；可省略前导 `v`，每个版本使用独立缓存目录。 |
 | `--copy` | 从已校验的缓存复制工具和许可证，不联网；缓存缺失或损坏时输出警告。可与 `--download` 组合。 |
 | `--source <source>` | 下载源，只接受 `github.com`（默认）、`gitcode.com` 或 `gitee.com`。三者共用缓存；设置此参数不自动下载、不强制刷新缓存，也不在源之间自动回退。 |
 | `--rid <rid>` | 指定目标平台。省略或显式传入空字符串时使用当前操作系统和架构。`--download --rid all` 准备全部支持平台；与 `--copy` 组合时只复制本机平台。`all` 不能单独用于复制。 |
@@ -69,6 +69,13 @@ bb-mediamtx --help
 ```powershell
 bb-mediamtx --download
 bb-mediamtx --copy --output .\publish
+```
+
+下载指定版本：
+
+```powershell
+bb-mediamtx --download v1.22.0
+bb-mediamtx --download v1.22.0 --copy --rid linux-x64 --output .\publish
 ```
 
 使用 GitCode 或 Gitee 下载并复制：
@@ -102,7 +109,7 @@ bb-mediamtx --copy --rid linux-arm64 --output .\publish --force
 
 ## 缓存和故障排查
 
-CLI 固定使用 MediaMTX `1.22.0`，缓存位于本机应用数据目录下的 `BootstrapBlazor\mediamtx\v1.22.0\<RID>`，不同下载源、构建和发布共用。下载通过所选源的发布 API 获取同名附件及 SHA-256，校验后只提取可执行文件和许可证，不使用压缩包中的 `mediamtx.yml`。有效缓存会校验后复用；下载进度在可获取文件大小时显示百分比，否则显示已下载字节数。
+CLI 默认使用 MediaMTX `v1.22.0`，可通过 `--download <version>` 指定其他版本；省略版本时使用该默认值。缓存位于本机应用数据目录下的 `BootstrapBlazor\mediamtx\<version>\<RID>`，按版本区分，不同下载源、构建和发布共用。下载通过所选源的发布 API 获取同名附件及 SHA-256，校验后只提取可执行文件和许可证，不使用压缩包中的 `mediamtx.yml`。有效缓存会校验后复用；下载进度在可获取文件大小时显示百分比，否则显示已下载字节数。
 
 GitHub 使用 `bluenviron/mediamtx`，GitCode 和 Gitee 使用 `LongbowEnterprise/mediamtx`。所选源必须提供目标平台附件和 SHA-256；缺失时输出警告，不自动切换到其他源。`--copy` 即使指定下载源也不会联网。
 
@@ -126,7 +133,7 @@ dotnet bb-mediamtx --copy --rid linux-x64 --output .\publish
 
 从 MSBuild 调用时，若 `MediaMtxRidArgument` 只包含 RID 值，可使用 `--rid "$(MediaMtxRidArgument)"`；属性为空时使用本机 RID。Build 和 Publish 输出目录需通过 `--output` 显式指定，例如 `--output "$([MSBuild]::EnsureTrailingSlash('$(TargetDir)'))."` 或 `--output "$([MSBuild]::EnsureTrailingSlash('$(PublishDir)'))."`。末尾的 `.` 可避免 Windows 目录末尾反斜杠转义结束引号。宿主维护的构建规则应跳过 IDE 设计时构建。
 
-`dotnet publish --no-build` 仍可通过宿主的 Publish Target 调用 CLI；单文件发布时工具仍作为外部文件保留。升级 CLI 固定的 MediaMTX 版本后，已有输出文件不会自动覆盖，应使用 `--force`。
+`dotnet publish --no-build` 仍可通过宿主的 Publish Target 调用 CLI；单文件发布时工具仍作为外部文件保留。切换 MediaMTX 版本（升级 CLI 默认版本或使用 `--download <version>`）后，已有输出文件不会自动覆盖，应使用 `--force`。
 
 ## 源码开发
 

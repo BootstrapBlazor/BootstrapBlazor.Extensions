@@ -1,7 +1,7 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
-    <Version>11.0.4</Version>
+    <Version>11.0.5</Version>
     <SkillName>bb-mediamtx</SkillName>
   </PropertyGroup>
 
@@ -17,6 +17,11 @@
 
   <ItemGroup>
     <SupportedPlatform Remove="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Locales\*.json" />
+    <EmbeddedResource Include="Locales\*.json" />
   </ItemGroup>
 
   <ItemGroup>
