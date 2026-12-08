@@ -12,21 +12,23 @@ export async function createUniverSheetAsync(sheet) {
     const { UniverSheetsDrawingPreset } = UniverPresetSheetsDrawing;
     const { UniverSheetsZenEditorPlugin } = UniverSheetsZenEditor;
     const { UniverSheetsDataValidationPreset } = UniverPresetSheetsDataValidation;
+    const { UniverSheetsConditionalFormattingPreset } = window.UniverPresetSheetsConditionalFormatting;
 
     const lang = sheet.lang.replace('-', '')
     const langStr = lang.charAt(0).toUpperCase() + lang.slice(1)
+    const localeParts = [
+        window[`UniverPresetSheetsCore${langStr}`],
+        window[`UniverPresetSheetsDrawing${langStr}`],
+        window[`UniverSheetsZenEditor${langStr}`],
+        window[`UniverPresetSheetsDataValidation${langStr}`],
+        window[`UniverPresetSheetsConditionalFormatting${langStr}`],
+    ];
     const options = {
         theme: sheet.theme,
         darkMode: sheet.darkMode,
         locale: lang,
         locales: {
-            [lang]: merge(
-                {},
-                window[`UniverPresetSheetsCore${langStr}`],
-                window[`UniverPresetSheetsDrawing${langStr}`],
-                window[`UniverSheetsZenEditor${langStr}`],
-                window[`UniverPresetSheetsDataValidation${langStr}`],
-            ),
+            [lang]: merge({}, ...localeParts),
         },
         presets: [
             UniverSheetsCorePreset({
@@ -43,6 +45,7 @@ export async function createUniverSheetAsync(sheet) {
             }),
             UniverSheetsDrawingPreset(),
             UniverSheetsDataValidationPreset(),
+            UniverSheetsConditionalFormattingPreset(),
         ],
         plugins: [
             UniverSheetsZenEditorPlugin,
