@@ -11,11 +11,12 @@ description: 随 BootstrapBlazor.AzureOpenAI NuGet 包提供的 API 参考。需
 
 - [IAzureOpenAIChatService](references/components/IAzureOpenAIChatService.txt)
 - [IAzureOpenAIImageService](references/components/IAzureOpenAIImageService.txt)
+- [IAzureMaiImageService](references/components/IAzureMaiImageService.txt)
 - [BootstrapBlazorAzureOpenAIServiceExtensions](references/components/BootstrapBlazorAzureOpenAIServiceExtensions.txt)
 
 使用 `AddBootstrapBlazorAzureOpenAIService` 注册聊天服务、图像服务及配置选项。以 API 文档中的公开方法签名为准，不要将其他包中名称相似的服务混用。
 
-`appsettings.json` 通过 `AzureOpenAIOptions` 节配置，聊天与图像服务分别读取 `Chat` 和 `Image` 段：
+`appsettings.json` 通过 `AzureOpenAIOptions` 节配置，聊天、Azure OpenAI 图像和 MAI 图像服务分别读取 `Chat`、`Image` 和 `MaiImage` 段：
 
 ```json
 {
@@ -29,12 +30,19 @@ description: 随 BootstrapBlazor.AzureOpenAI NuGet 包提供的 API 参考。需
       "Endpoint": "<Endpoint>",
       "Key": "<key>",
       "DeploymentName": "<DeploymentName>"
+    },
+    "MaiImage": {
+      "Endpoint": "<MAI resource endpoint>",
+      "Key": "<key>",
+      "DeploymentName": "<DeploymentName>"
     }
   }
 }
 ```
 
 各服务只读取自己的配置段；仅使用其中一个服务时只需配置对应段；每段须包含 `Endpoint`、`Key` 和 `DeploymentName`，缺失时会在首次调用时抛出包含配置路径的 `InvalidOperationException`。
+
+使用 `IAzureMaiImageService` 调用 Microsoft Foundry 的 MAI 图像模型：`MaiImage:Endpoint` 填资源端点（如 `https://<resource-name>.services.ai.azure.com`），`Key` 填 API 密钥，`DeploymentName` 填部署名称（请求时作为 `model` 字段发送）。服务通过 `/mai/v1/images/generations` 接口生成图片，MAI 返回值仅提供 `ImageBytes`（PNG），`ImageUri` 为 `null`。为兼容现有配置，`IAzureOpenAIImageService` 仍支持在 `Image` 段将 `ImageProvider` 设为 `MaiImage`；新代码应使用独立服务和配置段。
 
 优先读取当前项目实际还原版本的文档，不要选择全局缓存中的最高版本，也不要凭记忆编造 API。
 

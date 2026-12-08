@@ -31,4 +31,20 @@ public class AzureOpenAIOption
     /// <para><version>11.0.3</version></para>
     /// </summary>
     public string DeploymentName { get; set; } = string.Empty;
+
+    internal void Validate(string section)
+    {
+        if (string.IsNullOrEmpty(Endpoint))
+        {
+            throw new InvalidOperationException($"{section}:{nameof(Endpoint)} is null or empty");
+        }
+        if (string.IsNullOrEmpty(Key))
+        {
+            throw new InvalidOperationException($"{section}:{nameof(Key)} is null or empty");
+        }
+        if (string.IsNullOrEmpty(DeploymentName))
+        {
+            throw new InvalidOperationException($"{section}:{nameof(DeploymentName)} is null or empty");
+        }
+    }
 }

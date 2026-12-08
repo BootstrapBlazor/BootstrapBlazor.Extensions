@@ -23,5 +23,12 @@ public class AzureOpenAIOptions
     /// <para lang="en">Gets or sets the image service configuration.</para>
     /// <para><version>11.0.3</version></para>
     /// </summary>
-    public AzureOpenAIOption Image { get; set; } = new();
+    public AzureOpenAIOption AzureImage { get; set; } = new();
+
+    /// <summary>
+    /// <para lang="zh">获取或设置 MAI 图像服务配置。</para>
+    /// <para lang="en">Gets or sets the MAI image service configuration.</para>
+    /// <para><version>11.0.4</version></para>
+    /// </summary>
+    public AzureOpenAIOption MaiImage { get; set; } = new();
 }
