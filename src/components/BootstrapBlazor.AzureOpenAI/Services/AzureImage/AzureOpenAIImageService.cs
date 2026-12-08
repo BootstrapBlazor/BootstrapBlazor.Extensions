@@ -9,21 +9,19 @@ using System.ClientModel;
 
 namespace BootstrapBlazor.Components;
 
-class AzureOpenAIImageService(IOptions<AzureOpenAIOptions> options, IHttpClientFactory httpClientFactory) : IAzureOpenAIImageService
+class AzureOpenAIImageService(IOptions<AzureOpenAIOptions> options) : IAzureOpenAIImageService
 {
     private ImageClient? _client;
 
     public Task<AzureOpenAIImage> GenerateImageAsync(string prompt, CancellationToken cancellationToken = default)
     {
-        var option = options.Value.Image;
-        option.Validate($"{nameof(AzureOpenAIOptions)}:{nameof(AzureOpenAIOptions.Image)}");
+        var option = options.Value.AzureImage;
+        option.Validate($"{nameof(AzureOpenAIOptions)}:{nameof(AzureOpenAIOptions.AzureImage)}");
 
-        return option.ImageProvider == AzureOpenAIImageProvider.MaiImage
-            ? option.GenerateMaiImageAsync(httpClientFactory, prompt, cancellationToken)
-            : GenerateAzureOpenAIImageAsync(option, prompt, cancellationToken);
+        return GenerateAzureOpenAIImageAsync(option, prompt, cancellationToken);
     }
 
-    private async Task<AzureOpenAIImage> GenerateAzureOpenAIImageAsync(AzureOpenAIImageOption option, string prompt, CancellationToken cancellationToken = default)
+    private async Task<AzureOpenAIImage> GenerateAzureOpenAIImageAsync(AzureOpenAIOption option, string prompt, CancellationToken cancellationToken = default)
     {
         _client ??= new AzureOpenAIClient(new Uri(option.Endpoint), new ApiKeyCredential(option.Key)).GetImageClient(option.DeploymentName);
         var response = await _client.GenerateImageAsync(prompt, cancellationToken: cancellationToken);
