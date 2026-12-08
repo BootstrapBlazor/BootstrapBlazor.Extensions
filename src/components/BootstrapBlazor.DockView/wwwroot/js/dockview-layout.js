@@ -426,11 +426,15 @@ const _insertIntoLeafWithSibling = (node, siblingId, newPanelId) => {
     return false;
 }
 
+// Module-scoped nonce keeps generated ids unique across merges, empty placeholders and page reloads.
+const LEAF_GROUP_ID_NONCE = Math.random().toString(36).slice(2, 10)
+let leafGroupIdSeq = 0
+
 const makeLeaf = (viewId, size) => ({
     type: 'leaf',
     size,
     data: {
-        id: Date.now() + Math.floor(Math.random() * 100) + '',
+        id: `bb-view-${LEAF_GROUP_ID_NONCE}-${leafGroupIdSeq++}`,
         activeView: viewId,
         views: [viewId]
     }
