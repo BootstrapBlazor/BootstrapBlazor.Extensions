@@ -41,25 +41,35 @@ const initDockviewFromConfig = (dockview, options) => {
     }
     else if (enableLocalStorage) {
         try {
-            let key = `${options.localStorageKey}-layout`;
+            const key = `${options.localStorageKey}-layout`;
             const layoutJson = localStorage.getItem(key);
             if (layoutJson) {
                 config = toLayoutConfig(JSON.parse(layoutJson));
             }
             else {
-                key = `${options.localStorageKey}`;
-                const layout = JSON.parse(localStorage.getItem(key));
+                const legacyKey = options.localStorageKey;
+                const layout = JSON.parse(localStorage.getItem(legacyKey));
                 if (layout) {
-                    localStorage.removeItem(key);
-                    key = `${options.localStorageKey}-panels`;
-                    const invisiblePanels = JSON.parse(localStorage.getItem(key));
-                    if (invisiblePanels) {
-                        localStorage.removeItem(key);
+                    const panelsKey = `${legacyKey}-panels`;
+                    const panelsJson = localStorage.getItem(panelsKey);
+                    let invisiblePanels = [];
+                    if (panelsJson) {
+                        try {
+                            const parsed = JSON.parse(panelsJson);
+                            if (Array.isArray(parsed)) {
+                                invisiblePanels = parsed;
+                            }
+                            else {
+                                console.warn('Invalid legacy DockView invisible panels JSON: expected an array');
+                            }
+                        }
+                        catch (error) {
+                            console.warn('Invalid legacy DockView invisible panels JSON:', error);
+                        }
                     }
-                    config = {
-                        layout,
-                        invisiblePanels: invisiblePanels || []
-                    }
+                    localStorage.removeItem(panelsKey);
+                    localStorage.removeItem(legacyKey);
+                    config = { layout, invisiblePanels };
                 }
             }
         }
