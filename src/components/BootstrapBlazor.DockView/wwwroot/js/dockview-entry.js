@@ -3,17 +3,18 @@
 //   config       layout load/save (localStorage or C# callback), native layout build, lock reconciliation
 //   layout       pure layout-JSON build/merge/prune helpers
 //   core-compat  one-time dockview-core prototype patches and per-instance guards
-//   group        group initialization, action container wiring, panel add/remove orchestration, first-visible marking
+//   group        group initialization, action container wiring, panel add/remove orchestration
 //   group-actions floating/edge/pin/packup/maximize operations and action button state
 //   panel        panel content component, title/close helpers, option-panel parsing
-//   panel-state  visibility/loadTabs publishes and closed-panel bookkeeping
+//   panel-state  visibility marks/loadTabs publishes and closed-panel bookkeeping
 //   autohide     edge peek module (AutoHideEdgeGroup)
 //   icon         icon cache/clone
 import { DockviewComponent } from "./dockview-core.esm.js"
 import { DockviewPanelContent } from "./dockview-panel.js"
-import { onAddGroup, addPanelFromOptions, applyGroupLock, observeFloatingGroupLocationChange, observeOverlayChange, onMaximizedGroupChange, refreshActionStates, markFirstVisibleElement, createHeaderActionsRenderer } from "./dockview-group.js"
-import { getOptionPanels, findContentFromPanels, updateCloseButton } from "./dockview-panel.js"
-import { onAddPanel, onRemovePanel, syncLoadTabs } from "./dockview-panel-state.js"
+import { onAddGroup, addPanelFromOptions, refreshActionStates, createHeaderActionsRenderer } from "./dockview-group.js"
+import { applyGroupLock, observeFloatingGroupLocationChange, observeOverlayChange, onMaximizedGroupChange } from "./dockview-group-actions.js"
+import { getOptionPanels, findPanelByContent, updateCloseButton } from "./dockview-panel.js"
+import { onAddPanel, onRemovePanel, syncLoadTabs, markFirstVisibleElement } from "./dockview-panel-state.js"
 import { initDockviewFromConfig, saveConfig, buildLayout } from './dockview-config.js'
 import { installCoreCompat, syncHiddenSash } from './dockview-core-compat.js'
 import { registerEdgePeekModule } from './dockview-autohide.js'
@@ -297,9 +298,9 @@ const syncPanelsFromOptions = (dockview, options) => {
     const panels = optionsPanels.filter(p => p.params.visible);
     const localPanels = dockview.panels;
     panels.forEach(p => {
-        const pan = findContentFromPanels(localPanels, p);
+        const pan = findPanelByContent(localPanels, p);
         if (pan === void 0) {
-            const existingPanel = findContentFromPanels(dockview.params.invisiblePanels, p);
+            const existingPanel = findPanelByContent(dockview.params.invisiblePanels, p);
             const panel = existingPanel ?
                 {
                     ...existingPanel,
@@ -326,7 +327,7 @@ const syncPanelsFromOptions = (dockview, options) => {
     })
 
     localPanels.forEach(item => {
-        let pan = findContentFromPanels(panels, item);
+        let pan = findPanelByContent(panels, item);
         if (pan === void 0) {
             const group = item.group;
 

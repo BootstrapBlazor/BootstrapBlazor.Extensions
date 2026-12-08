@@ -102,7 +102,7 @@ const getPanels = (contentItem, options, parent = {}, panels = []) => {
     return panels
 }
 
-const findContentFromPanels = (panels, content) => {
+const findPanelByContent = (panels, content) => {
     return panels.find((p => p.params.key && p.params.key === content.params.key) || p.id === content.id || p.title === content.title);
 }
 
@@ -118,4 +118,4 @@ export const movePanelContentToTemplate = (panel, titleMenu = false) => {
     }
 }
 
-export { updateCloseButton, updateTitle, getOptionPanels, findContentFromPanels, normalizeRenderer };
+export { updateCloseButton, updateTitle, getOptionPanels, findPanelByContent, normalizeRenderer };

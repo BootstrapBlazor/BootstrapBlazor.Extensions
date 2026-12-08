@@ -5,7 +5,7 @@ import {
     createDismissableLayer, prefersReducedMotion
 } from './dockview-core.esm.js'
 import { getIcon } from './dockview-icon.js'
-import { unpinFromEdge, isLocked } from './dockview-group.js'
+import { unpinFromEdge, isLocked } from './dockview-group-actions.js'
 import { saveConfig } from './dockview-config.js'
 
 const PEEK_MS = 150

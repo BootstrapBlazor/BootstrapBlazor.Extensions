@@ -1,27 +1,11 @@
 // Group initialization, header action wiring, and panel add/remove orchestration.
 import { getIcons, getIcon } from "./dockview-icon.js"
-import { findContentFromPanels } from "./dockview-panel.js"
-import { deleteInvisiblePanel, syncLoadTabs } from "./dockview-panel-state.js"
+import { findPanelByContent } from "./dockview-panel.js"
+import { deleteInvisiblePanel, syncLoadTabs, markFirstVisibleElement } from "./dockview-panel-state.js"
 import { saveConfig } from "./dockview-config.js"
 import EventHandler from '../../BootstrapBlazor/modules/event-handler.js'
-import { findEdgeGroupByOrigin, getOriginKey, toggleFloatingGroupId, defaultFloatingRect, floatGroup, dockGroup, toggleFloatingPackup, pinToEdge, closeEdgeGroup, applyGroupLock, setGroupMaximizeClass, onMaximizedGroupChange, observeOverlayChange, observeFloatingGroupLocationChange, resetActionStates, reRenderActionStates, isLocked, floatingMaximize, floatingExitMaximized } from "./dockview-group-actions.js"
+import { findEdgeGroupByOrigin, getOriginKey, toggleFloatingGroupId, defaultFloatingRect, floatGroup, dockGroup, toggleFloatingPackup, pinToEdge, closeEdgeGroup, applyGroupLock, setGroupMaximizeClass, observeOverlayChange, observeFloatingGroupLocationChange, resetActionStates, reRenderActionStates, isLocked, floatingMaximize, floatingExitMaximized } from "./dockview-group-actions.js"
 
-// Mark the first visible sibling view so CSS can drop the container-edge separator.
-const markFirstVisibleElement = group => {
-    if (!group) return
-    const viewContainerEle = group.element.parentElement?.parentElement;
-
-    if (!viewContainerEle?.classList.contains('dv-view-container')) return
-    const className = 'first-visible';
-    let firstVisible = null;
-    [...viewContainerEle.children].forEach(ele => {
-        ele.classList.remove(className);
-        if (!firstVisible && ele.classList.contains('dv-view') && ele.classList.contains('visible')) {
-            firstVisible = ele;
-        }
-    })
-    firstVisible?.classList.add(className);
-}
 
 // Wrapper-created floating groups bypass core's onDidAddGroup; initialize them here.
 const initGroup = group => {
@@ -146,13 +130,13 @@ const addPanelToNewGroup = (dockview, panel, panels) => {
     let brothers = panels.filter(p => p.params.parentId == panel.params.parentId && p.id != panel.id)
     let group, direction
     if (brothers.length > 0 && brothers[0].params.parentType == 'group') {
-        group = dockview.groups.find(g => findContentFromPanels(g.panels, brothers[0]))
+        group = dockview.groups.find(g => findPanelByContent(g.panels, brothers[0]))
     }
     else {
         const index = panels.findIndex(p => p?.id === panel.id)
         if (index >= 0) {
             const isLast = index === panels.length - 1
-            group = dockview.groups.find(g => findContentFromPanels(g.panels, panels[isLast ? index - 1 : index + 1]))
+            group = dockview.groups.find(g => findPanelByContent(g.panels, panels[isLast ? index - 1 : index + 1]))
             const vertical = getOrientation(dockview.gridview.root, group) === 'VERTICAL'
             direction = vertical ? (isLast ? 'below' : 'above') : (isLast ? 'right' : 'left')
         }
@@ -293,18 +277,18 @@ class BBHeaderActions {
 
 const createHeaderActionsRenderer = group => new BBHeaderActions(group)
 
-const toggleGroupMaximize = (group, maximize) => {
+const toggleGroupMaximize = (group, restore) => {
     const dockview = group.api.accessor;
     const type = group.model.location.type;
     if (type == 'edge') return;
     dockview.params.maximizing = true;
     try {
         if (type === 'grid') {
-            maximize ? dockview.exitMaximizedGroup() : group.api.maximize();
+            restore ? dockview.exitMaximizedGroup() : group.api.maximize();
         }
         else {
-            maximize ? floatingExitMaximized(group) : floatingMaximize(group);
-            setGroupMaximizeClass(group, !maximize);
+            restore ? floatingExitMaximized(group) : floatingMaximize(group);
+            setGroupMaximizeClass(group, !restore);
         }
     }
     finally {
@@ -325,5 +309,4 @@ const closeGroup = group => {
     group.api.close()
 }
 
-export { onAddGroup, addPanelFromOptions, applyGroupLock, closeEdgeGroup, onMaximizedGroupChange, refreshActionStates, markFirstVisibleElement, isLocked, createHeaderActionsRenderer };
-export { unpinFromEdge, observeFloatingGroupLocationChange, observeOverlayChange } from "./dockview-group-actions.js";
+export { onAddGroup, addPanelFromOptions, refreshActionStates, createHeaderActionsRenderer };

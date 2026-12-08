@@ -1,6 +1,23 @@
-// Panel lifecycle bookkeeping: visibility moves, loadTabs publishes, closed-panel list.
+// Panel lifecycle bookkeeping: visibility moves/first-visible marks, loadTabs publishes, closed-panel list.
 import { saveConfig } from "./dockview-config.js";
 import { movePanelContentToTemplate, updateCloseButton, updateTitle } from "./dockview-panel.js"
+
+// Mark the first visible sibling view so CSS can drop the container-edge separator.
+const markFirstVisibleElement = group => {
+    if (!group) return
+    const viewContainerEle = group.element.parentElement?.parentElement;
+
+    if (!viewContainerEle?.classList.contains('dv-view-container')) return
+    const className = 'first-visible';
+    let firstVisible = null;
+    [...viewContainerEle.children].forEach(ele => {
+        ele.classList.remove(className);
+        if (!firstVisible && ele.classList.contains('dv-view') && ele.classList.contains('visible')) {
+            firstVisible = ele;
+        }
+    })
+    firstVisible?.classList.add(className);
+}
 
 const onAddPanel = panel => {
     updateCloseButton(panel);
@@ -91,4 +108,4 @@ const deleteInvisiblePanel = (dockview, invisiblePanel) => {
     saveConfig(dockview)
 }
 
-export { onAddPanel, onRemovePanel, deleteInvisiblePanel, syncLoadTabs };
+export { onAddPanel, onRemovePanel, deleteInvisiblePanel, syncLoadTabs, markFirstVisibleElement };

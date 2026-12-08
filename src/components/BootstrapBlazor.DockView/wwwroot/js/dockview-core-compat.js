@@ -7,7 +7,8 @@
 // Emitters created by `dockview.on(...)` (e.g. _loadTabs/_saveConfig) are wrapper-owned, not core internals.
 import { DockviewComponent, DockviewGroupPanel, DockviewGroupPanelModel, DockviewEmitter } from "./dockview-core.esm.js"
 import { movePanelContentToTemplate } from "./dockview-panel.js"
-import { closeEdgeGroup, markFirstVisibleElement } from "./dockview-group.js"
+import { closeEdgeGroup } from "./dockview-group-actions.js"
+import { markFirstVisibleElement } from "./dockview-panel-state.js"
 
 let prototypesInstalled = false
 
