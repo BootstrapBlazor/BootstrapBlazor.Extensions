@@ -58,6 +58,13 @@ const updateTitle = panel => {
     const contents = [...panel.view.content.element.children];
     const titleElement = contents.find(i => i.classList.contains('bb-dockview-item-title'));
     if (titleElement) {
+        const { titleClass, titleWidth } = panel.params;
+        if (titleClass) {
+            titleElement.classList.add(titleClass);
+        }
+        if (titleWidth) {
+            titleElement.style.width = `${titleWidth}px`;
+        }
         tabEle.replaceChild(titleElement, panel.view.tab._content);
         panel.titleMenuEle = titleElement;
     }
