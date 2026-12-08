@@ -4,8 +4,7 @@ import { findPanelByContent } from "./dockview-panel.js"
 import { deleteInvisiblePanel, syncLoadTabs, markFirstVisibleElement } from "./dockview-panel-state.js"
 import { saveConfig } from "./dockview-config.js"
 import EventHandler from '../../BootstrapBlazor/modules/event-handler.js'
-import { findEdgeGroupByOrigin, getOriginKey, toggleFloatingGroupId, defaultFloatingRect, floatGroup, dockGroup, toggleFloatingPackup, pinToEdge, closeEdgeGroup, applyGroupLock, setGroupMaximizeClass, observeOverlayChange, observeFloatingGroupLocationChange, resetActionStates, reRenderActionStates, isLocked, floatingMaximize, floatingExitMaximized } from "./dockview-group-actions.js"
-
+import { findEdgeGroupByOrigin, getOriginKey, getCounterpartFloatingGroupId, defaultFloatingRect, floatGroup, dockGroup, toggleFloatingPackup, pinToEdge, closeEdgeGroup, applyGroupLock, setGroupMaximizeClass, observeOverlayChange, observeFloatingGroupLocationChange, applyActionStates, refreshGroupActionStates, isLocked, floatingMaximize, floatingExitMaximized } from "./dockview-group-actions.js"
 
 // Wrapper-created floating groups bypass core's onDidAddGroup; initialize them here.
 const initGroup = group => {
@@ -45,10 +44,10 @@ const addPanelFromOptions = (dockview, panel, panels, index) => {
 
 const addPanelToExistingGroup = (dockview, panel, index) => {
     let group = dockview.api.getGroup(panel.groupId)
-    // The group may have moved (floated/docked) since this panel was closed; toggleFloatingGroupId toggles its grid<->floating
-    // id. If our entry is empty/gone but the counterpart holds the panels, route there so the panel rejoins the group.
+    // The group may have moved (floated/docked) since this panel was closed; getCounterpartFloatingGroupId maps its
+    // grid<->floating id. If our entry is empty/gone but the counterpart holds the panels, route there so the panel rejoins the group.
     if (!group || group.panels.length === 0) {
-        const counterpart = dockview.api.getGroup(toggleFloatingGroupId(panel.groupId))
+        const counterpart = dockview.api.getGroup(getCounterpartFloatingGroupId(panel.groupId))
         if (counterpart && counterpart.panels.length > 0) group = counterpart
     }
 
@@ -114,12 +113,12 @@ const addPanelToExistingGroup = (dockview, panel, index) => {
     }
 
     if (group.api.location.type === 'edge') {
-        reRenderActionStates(group)
+        refreshGroupActionStates(group)
     }
 
-    // Placeholder deferred its action states while empty (see resetActionStates); re-render now it has a panel.
+    // Placeholder deferred its action states while empty (see applyActionStates); re-render now it has a panel.
     if (reusedEmptyGroup && group.api.location.type === 'grid') {
-        reRenderActionStates(group);
+        refreshGroupActionStates(group);
         // The restore left a _pendingSize; clear it so a later setVisible(true) (float->dock) won't replay this stale size.
         if (initialWidth > 0 || initialHeight > 0) group.api._pendingSize = undefined;
     }
@@ -179,7 +178,7 @@ const refreshActionStates = dockview => {
     queueMicrotask(() => {
         actionStatesPending.delete(dockview)
         if (dockview._isDisposed) return
-        dockview.groups.forEach(reRenderActionStates)
+        dockview.groups.forEach(refreshGroupActionStates)
 
         dockview.element?.dispatchEvent(new Event('bb-dockview-actions-refreshed'))
     })
@@ -264,7 +263,7 @@ class BBHeaderActions {
         this._disposeEvents = bindActionEvents(group)
         setTimeout(() => {
             if (this._disposed) return
-            resetActionStates(group, actionContainer)
+            applyActionStates(group, actionContainer)
         }, 0)
     }
 

@@ -100,10 +100,11 @@ const initDockviewFromConfig = (dockview, options) => {
         dockview.params.invisiblePanels = [];
     }
 
-    syncLayoutToContainer(dockview);
+    resizeDockviewToContainer(dockview);
 }
 
-const syncLayoutToContainer = dockview => {
+// Match the DockView layout to its mounted container's current size.
+const resizeDockviewToContainer = dockview => {
     const el = dockview.gridview?.element?.parentElement ?? dockview.element;
     if (!el) return;
     const width = el.clientWidth;

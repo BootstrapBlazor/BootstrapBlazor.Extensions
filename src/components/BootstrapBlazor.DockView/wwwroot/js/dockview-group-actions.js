@@ -17,6 +17,12 @@ const defaultFloatingRect = (dockview, packup) => {
 
 const getOriginKey = id => id.split('_')[0]
 
+// Map a grid group id to its floating counterpart, and vice versa.
+const getCounterpartFloatingGroupId = id => {
+    const arr = id.split('_')
+    return arr.length == 1 ? id + '_floating' : arr[0]
+}
+
 const findOriginGroup = group => {
     const key = getOriginKey(group.id)
     return group.api.accessor.groups.find(g => g.id !== group.id && getOriginKey(g.id) === key)
@@ -30,7 +36,8 @@ const findEdgeGroupByOrigin = (dockview, groupId) => {
     )
 }
 
-const resetActionStates = (group, actionContainer) => {
+// Apply action-button visibility/state classes for one group.
+const applyActionStates = (group, actionContainer) => {
     const dockview = group.api.accessor;
     // Empty group: `[].every()` is vacuously true so every show*() falls back to options defaults, wrongly showing
     // buttons that stick once re-filled. Defer until it has panels (re-rendered on insert in addPanelToExistingGroup).
@@ -73,10 +80,10 @@ const resetActionStates = (group, actionContainer) => {
     applyPackupVisual(group, isFloatingGroup(group) && isFloatingPackup(group))
 }
 
-// Re-render action buttons after an empty placeholder gains a panel (its actions were deferred while empty).
-const reRenderActionStates = group => {
+// Re-apply action buttons for one group after a move/action, including a filled empty placeholder.
+const refreshGroupActionStates = group => {
     const actionContainer = group.header.element.querySelector('.dv-right-actions-container');
-    if (actionContainer) resetActionStates(group, actionContainer);
+    if (actionContainer) applyActionStates(group, actionContainer);
 }
 
 const toggleIconDisabled = (actionContainer, selector, disabled) => {
@@ -191,10 +198,10 @@ const pinToEdge = group => {
     activePanel.api.setActive()
 
     dockview.setVisible(group, false)
-    reRenderActionStates(group)
+    refreshGroupActionStates(group)
 
     edgeGroup.api.collapse()
-    reRenderActionStates(edgeGroup)
+    refreshGroupActionStates(edgeGroup)
     saveConfig(dockview)
 }
 
@@ -241,7 +248,7 @@ const unpinFromEdge = (group, originId) => {
             delete panel.params.edgeOrigin
         })
         keepActive?.api.setActive()
-        reRenderActionStates(target)
+        refreshGroupActionStates(target)
     })
 
     if (group.panels.length == 0 && dockview.getEdgeGroup(position)) {
@@ -330,7 +337,7 @@ const createFloatingGroup = (group, rect, initGroup = () => {}) => {
     // Keep active content mounted while the whole group becomes a floating group.
     dockview.params.floatingTransition = true
     try {
-        floatingGroup = dockview.createGroup({ id: toggleFloatingGroupId(group.id) });
+        floatingGroup = dockview.createGroup({ id: getCounterpartFloatingGroupId(group.id) });
         observeFloatingGroupLocationChange(floatingGroup)
         const activePanel = group.activePanel
         group.panels.slice(0).forEach((panel, index) => {
@@ -445,15 +452,11 @@ const observeFloatingGroupLocationChange = group => {
 
                 group.header.rightActionsContainer.classList.remove('bb-float')
                 group.header.rightActionsContainer.classList.remove('bb-pin')
-                reRenderActionStates(group)
+                refreshGroupActionStates(group)
             }, 0)
             group.header.rightActionsContainer.classList.add('bb-pin')
         }
     })
-}
-const toggleFloatingGroupId = id => {
-    const arr = id.split('_')
-    return arr.length == 1 ? id + '_floating' : arr[0]
 }
 
 const floatingShell = group => group.element.closest('.dv-resize-container')
@@ -523,7 +526,7 @@ const dockGroup = group => {
         to: { group: originGroup, position: 'center' }
     })
     // originGroup was an empty placeholder while floated; its deferred action buttons need re-rendering now it is filled.
-    reRenderActionStates(originGroup)
+    refreshGroupActionStates(originGroup)
     saveConfig(dockview)
 }
 
@@ -606,4 +609,4 @@ const floatingExitMaximized = group => {
     group.setParams({ rect: { ...rect, isMaximized: false } })
 }
 
-export { getOriginKey, findEdgeGroupByOrigin, defaultFloatingRect, pinToEdge, unpinFromEdge, closeEdgeGroup, floatGroup, createFloatingGroup, dockGroup, toggleFloatingPackup, floatingMaximize, floatingExitMaximized, observeOverlayChange, observeFloatingGroupLocationChange, toggleFloatingGroupId, canFloat, canPin, isLocked, isFloatingGroup, isEdgeGroup, isFloatingPackup, applyGroupLock, setGroupMaximizeClass, onMaximizedGroupChange, resetActionStates, reRenderActionStates };
+export { getOriginKey, findEdgeGroupByOrigin, defaultFloatingRect, pinToEdge, unpinFromEdge, closeEdgeGroup, floatGroup, dockGroup, toggleFloatingPackup, floatingMaximize, floatingExitMaximized, observeOverlayChange, observeFloatingGroupLocationChange, getCounterpartFloatingGroupId, isLocked, applyGroupLock, setGroupMaximizeClass, onMaximizedGroupChange, applyActionStates, refreshGroupActionStates };
