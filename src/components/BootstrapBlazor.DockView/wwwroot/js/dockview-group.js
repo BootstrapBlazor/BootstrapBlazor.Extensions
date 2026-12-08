@@ -4,7 +4,7 @@ import { findContentFromPanels } from "./dockview-panel.js"
 import { deleteInvisiblePanel, syncLoadTabs } from "./dockview-panel-state.js"
 import { saveConfig } from "./dockview-config.js"
 import EventHandler from '../../BootstrapBlazor/modules/event-handler.js'
-import { findEdgeGroupByOrigin, getOriginKey, toggleFloatingGroupId, floatGroup, dockGroup, toggleFloatingPackup, pinToEdge, closeEdgeGroup, applyGroupLock, setGroupMaximizeClass, onMaximizedGroupChange, observeOverlayChange, observeFloatingGroupLocationChange, resetActionStates, reRenderActionStates, isLocked, floatingMaximize, floatingExitMaximized, isFloatingGroup, isFloatingPackup } from "./dockview-group-actions.js"
+import { findEdgeGroupByOrigin, getOriginKey, toggleFloatingGroupId, defaultFloatingRect, floatGroup, dockGroup, toggleFloatingPackup, pinToEdge, closeEdgeGroup, applyGroupLock, setGroupMaximizeClass, onMaximizedGroupChange, observeOverlayChange, observeFloatingGroupLocationChange, resetActionStates, reRenderActionStates, isLocked, floatingMaximize, floatingExitMaximized, isFloatingGroup, isFloatingPackup } from "./dockview-group-actions.js"
 
 // Mark the first visible sibling view so CSS can drop the container-edge separator.
 const markFirstVisibleElement = group => {
@@ -85,18 +85,12 @@ const addPanelToExistingGroup = (dockview, panel, index) => {
     let { rect = {}, packup, currentPosition } = panel.params || {}
     if (!group) {
         group = dockview.createGroup({ id: panel.groupId })
-        const width = dockview.width > 500 ? 500 : (dockview.width - 10)
-        const height = dockview.height > 460 ? 460 : (dockview.height - 10)
-        const left = (dockview.width - width) / 2
-        const top = (dockview.height - height) / 2
         // Prefer currentPosition (saved on hide) over rect (only refreshed on un-float) to keep last size & position.
 
         const validPosition = (currentPosition?.width ?? 0) >= 120 && (currentPosition?.height ?? 0) >= 80
         const floatingGroupRect = validPosition
             ? { width: currentPosition.width, height: currentPosition.height, position: { top: currentPosition.top, left: currentPosition.left } }
-            : ((rect?.width ?? 0) > 0
-                ? rect
-                : { width, height: packup?.isPackup ? packup.height : height, position: { left, top } })
+            : ((rect?.width ?? 0) > 0 ? rect : defaultFloatingRect(dockview, packup))
         dockview.addFloatingGroup(group, { ...floatingGroupRect, skipRemoveGroup: true })
         const overlay = dockview.floatingGroups.find(fg => fg.group.id == group.id).overlay
         observeOverlayChange(overlay, group)

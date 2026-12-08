@@ -42,8 +42,8 @@ const onRemovePanel = event => {
     if (dockview.params.resetting) {
         movePanelContentToTemplate(event, true)
     }
-    // Data-driven channels (showClose=false) must not enter invisiblePanels, else suppressed by the visible filter
-    const isDataChannel = event.params?.showClose === false;
+    // Data-driven channels (showClose=false) never enter invisiblePanels; skip their geometry reads.
+    if (event.params?.showClose === false) return;
 
     const isEdgeGroup = event.group.api.location.type === 'edge';
     const params = { ...event.params };
@@ -62,7 +62,7 @@ const onRemovePanel = event => {
             left: geoEle.offsetLeft
         };
     }
-    let invisiblePanel = {
+    const invisiblePanel = {
         id: event.id,
         title: event.title,
         component: event.view.contentComponent,
@@ -70,9 +70,7 @@ const onRemovePanel = event => {
         groupId: event.group.id,
         params
     }
-    if (!isDataChannel) {
-        saveInvisiblePanel(dockview, invisiblePanel)
-    }
+    saveInvisiblePanel(dockview, invisiblePanel)
 }
 
 const saveInvisiblePanel = (dockview, invisiblePanel) => {

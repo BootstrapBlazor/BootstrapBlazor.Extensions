@@ -1,6 +1,20 @@
 // Floating/edge group operations (float, dock, pin, peek, packup, maximize) and header action-button state.
 import { saveConfig } from "./dockview-config.js"
 
+const DEFAULT_FLOATING_WIDTH = 500
+const DEFAULT_FLOATING_HEIGHT = 460
+
+// Default geometry for a new floating group; callers keep their own rect/currentPosition priority.
+const defaultFloatingRect = (dockview, packup) => {
+    const width = dockview.width > DEFAULT_FLOATING_WIDTH ? DEFAULT_FLOATING_WIDTH : (dockview.width - 10)
+    const height = dockview.height > DEFAULT_FLOATING_HEIGHT ? DEFAULT_FLOATING_HEIGHT : (dockview.height - 10)
+    return {
+        width,
+        height: packup?.isPackup ? packup.height : height,
+        position: { left: (dockview.width - width) / 2, top: (dockview.height - height) / 2 }
+    }
+}
+
 const getOriginKey = id => id.split('_')[0]
 
 const findOriginGroup = group => {
@@ -271,14 +285,8 @@ const onMaximizedGroupChange = event => {
 const floatGroup = (group, initGroup = () => {}) => {
     if (!canFloat(group)) return;
     const dockview = group.api.accessor
-    const width = dockview.width > 500 ? 500 : (dockview.width - 10)
-    const height = dockview.height > 460 ? 460 : (dockview.height - 10)
-    const left = (dockview.width - width) / 2
-    const top = (dockview.height - height) / 2
     const { rect, packup } = group.getParams()
-    const floatingGroupRect = rect || {
-        width, height: packup?.isPackup ? packup.height : height, position: { left, top }
-    }
+    const floatingGroupRect = rect || defaultFloatingRect(dockview, packup)
     dockview.params.maximizing = true;
     try {
         group.api.isMaximized() && group.api.exitMaximized()
@@ -392,7 +400,7 @@ const normalizePackupByHeight = (overlay, group) => {
     }
     else if (!collapsed && height <= minHeight + FLOAT_HEIGHT_SLACK) {
         const restore = lastExpandedHeight.get(group)
-        group.setParams({ packup: { isPackup: true, height: Number.isFinite(restore) ? restore : 460 } })
+        group.setParams({ packup: { isPackup: true, height: Number.isFinite(restore) ? restore : DEFAULT_FLOATING_HEIGHT } })
         applyPackupVisual(group, true)
     }
 
@@ -530,11 +538,11 @@ const toggleFloatingPackup = group => {
 
     if (expand) {
         group.setParams({ packup: { ...packup, isPackup: false } })
-        setHeight(packup.height || 460)
+        setHeight(packup.height || DEFAULT_FLOATING_HEIGHT)
         applyPackupVisual(group, false)
     }
     else {
-        group.setParams({ packup: { isPackup: true, height: Number.isFinite(current) ? current : 460 } });
+        group.setParams({ packup: { isPackup: true, height: Number.isFinite(current) ? current : DEFAULT_FLOATING_HEIGHT } });
         setHeight(collapsedHeight(group))
         applyPackupVisual(group, true)
     }
@@ -598,4 +606,4 @@ const floatingExitMaximized = group => {
     group.setParams({ rect: { ...rect, isMaximized: false } })
 }
 
-export { getOriginKey, findEdgeGroupByOrigin, pinToEdge, unpinFromEdge, closeEdgeGroup, floatGroup, createFloatingGroup, dockGroup, toggleFloatingPackup, floatingMaximize, floatingExitMaximized, observeOverlayChange, observeFloatingGroupLocationChange, toggleFloatingGroupId, canFloat, canPin, isLocked, isFloatingGroup, isEdgeGroup, isFloatingPackup, applyGroupLock, setGroupMaximizeClass, onMaximizedGroupChange, resetActionStates, reRenderActionStates };
+export { getOriginKey, findEdgeGroupByOrigin, defaultFloatingRect, pinToEdge, unpinFromEdge, closeEdgeGroup, floatGroup, createFloatingGroup, dockGroup, toggleFloatingPackup, floatingMaximize, floatingExitMaximized, observeOverlayChange, observeFloatingGroupLocationChange, toggleFloatingGroupId, canFloat, canPin, isLocked, isFloatingGroup, isEdgeGroup, isFloatingPackup, applyGroupLock, setGroupMaximizeClass, onMaximizedGroupChange, resetActionStates, reRenderActionStates };
