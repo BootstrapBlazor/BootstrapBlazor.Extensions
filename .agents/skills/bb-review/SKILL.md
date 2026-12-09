@@ -1,6 +1,6 @@
 ---
 name: bb-review
-description: Review BootstrapBlazor.Extensions changes using the repository's component, API, and packaging conventions. Use when explicitly invoked or when the entire prompt, after trimming whitespace, is review, 代码审查, or 审查代码.
+description: 按仓库的组件、API 和打包规范审查 BootstrapBlazor.Extensions 的改动。仅在明确调用，或去除首尾空白后完整提示为 review、代码审查或审查代码时使用。
 ---
 
 # BootstrapBlazor.Extensions 快捷代码审查
