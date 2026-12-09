@@ -14,56 +14,34 @@ class AzureOpenAIChatService(AzureOpenAIOption option) : IAzureOpenAIChatService
 {
     private ChatClient? _client;
     private readonly List<ChatMessage> _messages = [];
-    private readonly SemaphoreSlim _conversationLock = new(1, 1);
+    private readonly object _conversationLock = new();
     private long _topicVersion;
 
     public async Task<IEnumerable<AzureOpenAIChatMessage>> GetChatCompletionsAsync(string context, CancellationToken cancellationToken = default)
     {
-        await _conversationLock.WaitAsync(cancellationToken);
-        try
+        cancellationToken.ThrowIfCancellationRequested();
+        var userMessage = new UserChatMessage(context);
+        var (client, messages, topicVersion) = StartTurn(userMessage);
+        var completion = await client.CompleteChatAsync(messages, null, cancellationToken);
+        var response = completion.Value;
+        var result = response.Content.Select(static x => new AzureOpenAIChatMessage
         {
-            _client ??= CreateClient();
-            var userMessage = new UserChatMessage(context);
-            var messages = new List<ChatMessage>(_messages) { userMessage };
-            var completion = await _client.CompleteChatAsync(messages, null, cancellationToken);
-            var response = completion.Value;
-            var result = response.Content.Select(x => new AzureOpenAIChatMessage
-            {
-                Role = ChatRole.Assistant,
-                Content = x.Text
-            }).ToArray();
+            Role = ChatRole.Assistant,
+            Content = x.Text
+        }).ToArray();
 
-            _messages.Add(userMessage);
-            _messages.Add(new AssistantChatMessage(response));
-
-            return result;
-        }
-        finally
-        {
-            _conversationLock.Release();
-        }
+        cancellationToken.ThrowIfCancellationRequested();
+        SaveTurn(topicVersion, userMessage, new AssistantChatMessage(response));
+        return result;
     }
 
     public async IAsyncEnumerable<AzureOpenAIChatMessage> GetChatCompletionsStreamingAsync(string context, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        ChatClient client;
-        List<ChatMessage> messages;
-        long topicVersion;
+        cancellationToken.ThrowIfCancellationRequested();
         var userMessage = new UserChatMessage(context);
-
-        await _conversationLock.WaitAsync(cancellationToken);
-        try
-        {
-            client = _client ??= CreateClient();
-            messages = new List<ChatMessage>(_messages) { userMessage };
-            topicVersion = _topicVersion;
-        }
-        finally
-        {
-            _conversationLock.Release();
-        }
-
+        var (client, messages, topicVersion) = StartTurn(userMessage);
         var response = new StringBuilder();
+
         await foreach (var chatUpdate in client.CompleteChatStreamingAsync(messages, null, cancellationToken))
         {
             foreach (var partText in chatUpdate.ContentUpdate)
@@ -77,18 +55,29 @@ class AzureOpenAIChatService(AzureOpenAIOption option) : IAzureOpenAIChatService
             }
         }
 
-        await _conversationLock.WaitAsync(cancellationToken);
-        try
+        cancellationToken.ThrowIfCancellationRequested();
+        SaveTurn(topicVersion, userMessage, new AssistantChatMessage(response.ToString()));
+    }
+
+    private (ChatClient Client, List<ChatMessage> Messages, long TopicVersion) StartTurn(UserChatMessage userMessage)
+    {
+        lock (_conversationLock)
+        {
+            var client = _client ??= CreateClient();
+            var messages = new List<ChatMessage>(_messages) { userMessage };
+            return (client, messages, _topicVersion);
+        }
+    }
+
+    private void SaveTurn(long topicVersion, UserChatMessage userMessage, AssistantChatMessage assistantMessage)
+    {
+        lock (_conversationLock)
         {
             if (topicVersion == _topicVersion)
             {
                 _messages.Add(userMessage);
-                _messages.Add(new AssistantChatMessage(response.ToString()));
+                _messages.Add(assistantMessage);
             }
-        }
-        finally
-        {
-            _conversationLock.Release();
         }
     }
 
@@ -98,17 +87,14 @@ class AzureOpenAIChatService(AzureOpenAIOption option) : IAzureOpenAIChatService
         return new AzureOpenAIClient(new Uri(option.Endpoint), new ApiKeyCredential(option.Key)).GetChatClient(option.DeploymentName);
     }
 
-    public async Task CreateNewTopic()
+    public Task CreateNewTopic()
     {
-        await _conversationLock.WaitAsync();
-        try
+        lock (_conversationLock)
         {
             _messages.Clear();
             _topicVersion++;
         }
-        finally
-        {
-            _conversationLock.Release();
-        }
+
+        return Task.CompletedTask;
     }
 }

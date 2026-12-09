@@ -16,6 +16,10 @@ public interface IAzureOpenAIChatService
     /// <para lang="en">Gets the collection of chat completion messages.</para>
     /// <para><version>11.1.0</version></para>
     /// </summary>
+    /// <remarks>
+    /// <para lang="zh">使用请求开始时的历史快照，不包含仍在进行的请求。</para>
+    /// <para lang="en">Uses a snapshot of the history when the request starts, excluding requests still in progress.</para>
+    /// </remarks>
     /// <param name="context">
     /// <para lang="zh">用户输入。</para>
     /// <para lang="en">The user input.</para>
@@ -36,8 +40,8 @@ public interface IAzureOpenAIChatService
     /// <para><version>11.1.0</version></para>
     /// </summary>
     /// <remarks>
-    /// <para lang="zh">请求使用开始时的对话历史快照；并发请求不会包含尚未完成的回复。流完成前开始新话题时，该流不会写入新话题的历史。</para>
-    /// <para lang="en">The request uses a snapshot of the conversation history at its start; concurrent requests do not include responses that are still in progress. If a new topic is started before the stream completes, the stream is not added to the new topic's history.</para>
+    /// <para lang="zh">使用开始枚举时的历史快照。只有完整枚举且话题未切换时，本轮请求和回复才会写入历史。</para>
+    /// <para lang="en">Uses a snapshot of the history when enumeration starts. This turn is added to the history only if enumeration completes and the topic has not changed.</para>
     /// </remarks>
     /// <param name="context">
     /// <para lang="zh">用户输入。</para>
@@ -58,6 +62,10 @@ public interface IAzureOpenAIChatService
     /// <para lang="en">Clears the current conversation history and starts a new topic.</para>
     /// <para><version>11.1.0</version></para>
     /// </summary>
+    /// <remarks>
+    /// <para lang="zh">不等待或取消正在进行的请求；其结果不会写入新话题的历史。</para>
+    /// <para lang="en">Does not wait for or cancel in-flight requests; their results are not added to the new topic's history.</para>
+    /// </remarks>
     /// <returns>
     /// <para lang="zh">表示异步操作的任务。</para>
     /// <para lang="en">A task representing the asynchronous operation.</para>

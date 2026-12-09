@@ -14,8 +14,8 @@ namespace Microsoft.Extensions.DependencyInjection;
 public static class BootstrapBlazorAzureOpenAIServiceExtensions
 {
     /// <summary>
-    /// <para lang="zh">向依赖注入容器添加 Azure OpenAI 聊天、图像及 MAI 图像服务和配置选项。</para>
-    /// <para lang="en">Adds Azure OpenAI chat, image, and MAI image services and their options to the dependency injection container.</para>
+    /// <para lang="zh">向依赖注入容器添加 Azure OpenAI 服务工厂和配置选项。聊天、Azure OpenAI 图像及 MAI 图像服务由工厂创建，不直接注册。</para>
+    /// <para lang="en">Registers the Azure OpenAI service factory and configuration options. The factory creates the chat, Azure OpenAI image, and MAI image services, which are not registered directly.</para>
     /// <para><version>11.1.0</version></para>
     /// </summary>
     /// <param name="services">
