@@ -3,6 +3,7 @@ import { getOptionPanels, getRootContent, normalizeRenderer } from "./dockview-p
 
 const EDGE_POSITIONS = ['left', 'right', 'top', 'bottom']
 
+// Build a fresh native layout from options.content.
 const buildLayoutFromContent = options => {
     const { width, height } = { width: 800, height: 600 };
     const groups = [];
@@ -35,6 +36,7 @@ const pickActiveGroup = groups => {
     return groups.find(g => g.visible)?.id ?? '';
 }
 
+// Clean invisiblePanels, then merge the saved layout with the current option panels.
 const mergeLayoutWithOptions = (config, options) => {
     const { layout, invisiblePanels } = config;
     // Clean invisiblePanels before merging, so sync's panelsToAdd can re-add the cleaned channels
@@ -111,17 +113,19 @@ const getSize = (size, rate) => {
     return rate ? size * (rate / 100) : false
 }
 
+const makePanelDescriptor = (item, parent, options) => ({
+    id: item.id,
+    title: item.title,
+    renderer: normalizeRenderer(item.renderer, options.renderer),
+    tabComponent: item.componentName,
+    contentComponent: item.componentName,
+    params: { ...item, parentId: parent.id }
+})
+
 const getGroupNode = (contentItem, size, boxSize, parent, panels, getGroupId, options) => {
     const visible = contentItem.content.some(item => item.visible !== false);
     const views = contentItem.content.map(item => {
-        panels[item.id] = {
-            id: item.id,
-            title: item.title,
-            renderer: normalizeRenderer(item.renderer, options.renderer),
-            tabComponent: item.componentName,
-            contentComponent: item.componentName,
-            params: { ...item, parentId: parent.id }
-        }
+        panels[item.id] = makePanelDescriptor(item, parent, options)
         return item.id
     });
 
@@ -151,14 +155,7 @@ const getLeafNode = (contentItem, size, boxSize, parent, panels, getGroupId, opt
             views: [contentItem.id]
         }
     };
-    panels[contentItem.id] = {
-        id: contentItem.id,
-        title: contentItem.title,
-        renderer: normalizeRenderer(contentItem.renderer, options.renderer),
-        tabComponent: contentItem.componentName,
-        contentComponent: contentItem.componentName,
-        params: { ...contentItem, parentId: parent.id }
-    }
+    panels[contentItem.id] = makePanelDescriptor(contentItem, parent, options)
     return data;
 }
 
@@ -244,6 +241,7 @@ const normalizeMaximizeState = grid => {
 };
 
 
+// Apply current option-panel descriptors to a saved layout: update, prune, add.
 const syncLayoutWithOptions = (layout, options, invisiblePanels = []) => {
     const optionPanels = getOptionPanels(options);
     const optionPanelByKey = new Map(optionPanels.map(p => [p.params.key, p]));
@@ -459,8 +457,8 @@ const _createIndependentLeaf = (layout, optionPanel, optionPanels, localIdByKey)
         if (inserted) return;
     }
 
-    const rootBranch = _findFirstBranch(layout.grid.root);
-    if (rootBranch) {
+    const rootBranch = layout.grid.root;
+    if (rootBranch.type === 'branch') {
         rootBranch.data.push(makeLeaf(optionPanel.id, rootBranch.data.length > 0 ? rootBranch.data[0].size : 100));
         rebalanceSizes(rootBranch);
     }
@@ -480,12 +478,6 @@ const _insertLeafNextToSibling = (node, siblingId, newPanelId) => {
         }
     }
     return false;
-}
-
-const _findFirstBranch = node => {
-    if (node.type === 'branch') return node;
-    if (node.type === 'leaf') return null;
-    return null;
 }
 
 const _appendToRootAsIndependentLeaf = (layout, optionPanel) => {

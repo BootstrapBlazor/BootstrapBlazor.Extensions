@@ -94,10 +94,7 @@ const saveInvisiblePanel = (dockview, invisiblePanel) => {
     const { invisiblePanels } = dockview.params;
     if (!invisiblePanels) return
     invisiblePanels.push(invisiblePanel)
-    const timer = setTimeout(() => {
-        clearTimeout(timer)
-        saveConfig(dockview)
-    }, 0);
+    setTimeout(() => saveConfig(dockview), 0);
 }
 
 const deleteInvisiblePanel = (dockview, invisiblePanel) => {
