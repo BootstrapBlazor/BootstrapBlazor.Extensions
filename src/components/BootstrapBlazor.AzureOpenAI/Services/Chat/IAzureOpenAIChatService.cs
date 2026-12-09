@@ -50,8 +50,8 @@ public interface IAzureOpenAIChatService
     IAsyncEnumerable<AzureOpenAIChatMessage> GetChatCompletionsStreamingAsync(string context, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// <para lang="zh">创建新话题。</para>
-    /// <para lang="en">Creates a new chat topic.</para>
+    /// <para lang="zh">清空当前对话历史并开始新话题。</para>
+    /// <para lang="en">Clears the current conversation history and starts a new topic.</para>
     /// <para><version>11.0.2</version></para>
     /// </summary>
     /// <returns>
