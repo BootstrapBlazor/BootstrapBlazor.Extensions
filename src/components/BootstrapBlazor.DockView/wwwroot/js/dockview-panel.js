@@ -1,6 +1,10 @@
 // Panel content component plus title/close helpers and option-panel parsing.
 import { getIcon } from "./dockview-icon.js"
 
+const addClassTokens = (element, classNames) => {
+    classNames?.split(/\s+/).filter(Boolean).forEach(name => element.classList.add(name));
+}
+
 export class DockviewPanelContent {
     constructor(option) {
         this.option = option
@@ -18,15 +22,13 @@ export class DockviewPanelContent {
         }
 
         if (titleClass) {
-            tab._content.classList.add(titleClass);
+            addClassTokens(tab._content, titleClass);
         }
         if (titleWidth) {
             tab._content.style.width = `${titleWidth}px`;
         }
         if (panelClass) {
-            panelClass.split(' ').forEach(className => {
-                content.element.classList.add(className);
-            })
+            addClassTokens(content.element, panelClass);
         }
     }
 
@@ -60,7 +62,7 @@ const updateTitle = panel => {
     if (titleElement) {
         const { titleClass, titleWidth } = panel.params;
         if (titleClass) {
-            titleElement.classList.add(titleClass);
+            addClassTokens(titleElement, titleClass);
         }
         if (titleWidth) {
             titleElement.style.width = `${titleWidth}px`;
