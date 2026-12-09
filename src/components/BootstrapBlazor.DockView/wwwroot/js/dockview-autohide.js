@@ -181,15 +181,9 @@ class BBAutoHideService {
         const actions = doc.createElement('div')
         actions.className = 'bb-edge-peek-actions'
 
-        const cloneIcon = (selector, name) => {
-            const source = group.element.querySelector(`.dv-right-actions-container ${selector}`)
-            const icon = source ? source.cloneNode(true) : getIcon(name)
-            icon.classList.remove('bb-show', 'bb-pin')
-            return icon
-        }
-        const unpin = cloneIcon('.bb-dockview-control-icon-pushpin', 'pushpin')
+        const unpin = getIcon('pushpin')
         unpin.classList.add('bb-edge-peek-pin')
-        const close = cloneIcon('.bb-dockview-control-icon-close', 'close')
+        const close = getIcon('close')
         close.classList.add('bb-edge-peek-close')
 
         const peekLocked = !!isLocked(group)
