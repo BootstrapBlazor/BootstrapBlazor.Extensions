@@ -56,7 +56,7 @@ const applyActionStates = (group, actionContainer) => {
     const showPinButton = isEdge || (optionShown(dockview, group, 'showPin') && optionShown(dockview, group, 'showFloat') && !noOrigin)
     actionContainer.classList.toggle('bb-show-pin', showPinButton)
     if (showPinButton) {
-        actionContainer.classList.toggle('bb-pin', isEdgeGroup(group));
+        actionContainer.classList.toggle('bb-pin', isEdge);
 
         toggleIconDisabled(actionContainer, '.bb-dockview-control-icon-pin, .bb-dockview-control-icon-pushpin', !canPin(group))
     }
@@ -81,10 +81,7 @@ const applyActionStates = (group, actionContainer) => {
 }
 
 // Re-apply action buttons for one group after a move/action, including a filled empty placeholder.
-const refreshGroupActionStates = group => {
-    const actionContainer = group.header.element.querySelector('.dv-right-actions-container');
-    if (actionContainer) applyActionStates(group, actionContainer);
-}
+const refreshGroupActionStates = group => applyActionStates(group, group.header.rightActionsContainer)
 
 const toggleIconDisabled = (actionContainer, selector, disabled) => {
     actionContainer.querySelectorAll(selector).forEach(icon => icon.classList.toggle('bb-disabled', !!disabled))
@@ -97,10 +94,6 @@ const optionShown = (dockview, group, key) => {
         ? !!options[key]
         : group.panels.some(panel => panel.params[key] === true)
 }
-const isEdgeGroup = group => {
-    return group.model.location.type == 'edge'
-}
-
 const isLocked = group => {
     if (group.locked) return true
     const { options } = group.api.accessor.params
@@ -272,9 +265,8 @@ const applyGroupLock = (group, actionContainer, isLock, persist = true) => {
 }
 
 const setGroupMaximizeClass = (group, maximized) => {
-    const actionContainer = group.header.element.querySelector('.dv-right-actions-container');
-    actionContainer?.classList.toggle('bb-maximize', maximized);
-    group.element.parentElement?.classList.toggle('bb-maximize', maximized);
+    group.header.rightActionsContainer.classList.toggle('bb-maximize', maximized)
+    group.element.parentElement?.classList.toggle('bb-maximize', maximized)
 }
 
 const onMaximizedGroupChange = event => {
@@ -390,7 +382,7 @@ const rememberExpandedHeight = group => {
 }
 // Packup visual state: expanded shows the up icon, collapsed hides overflowing content.
 const applyPackupVisual = (group, isPackup) => {
-    group.header.rightActionsContainer?.classList.toggle('bb-up', isFloatingGroup(group) && !isPackup)
+    group.header.rightActionsContainer.classList.toggle('bb-up', isFloatingGroup(group) && !isPackup)
     group.panels.forEach(panel => panel.view.content.element.classList.toggle('bb-overflowHidden', isPackup))
 }
 
@@ -450,8 +442,7 @@ const observeFloatingGroupLocationChange = group => {
                     saveConfig(dockview)
                 }
 
-                group.header.rightActionsContainer.classList.remove('bb-float')
-                group.header.rightActionsContainer.classList.remove('bb-pin')
+                group.header.rightActionsContainer.classList.remove('bb-float', 'bb-pin')
                 refreshGroupActionStates(group)
             }, 0)
             group.header.rightActionsContainer.classList.add('bb-pin')
@@ -504,8 +495,7 @@ const dockGroup = group => {
     const originGroup = findOriginGroup(group)
     if (!originGroup) return
     dockview.setVisible(originGroup, true)
-    originGroup.header.rightActionsContainer.classList.remove('bb-maximize')
-    originGroup.element.parentElement.classList.remove('bb-maximize')
+    setGroupMaximizeClass(originGroup, false)
     const { rect = {} } = group.getParams()
     const inset = floatingParent(group).style.inset.split(' ').map(item => isNaN(parseFloat(item)) ? item : parseFloat(item))
     if (!rect.isMaximized) {

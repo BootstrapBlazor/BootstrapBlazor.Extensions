@@ -192,7 +192,7 @@ const actionName = ele => {
 }
 
 const bindActionEvents = group => {
-    const actionContainer = group.header.element.querySelector('.dv-right-actions-container');
+    const actionContainer = group.header.rightActionsContainer
 
     const panelOfTab = tab => tab && group.panels.find(p => p.view?.tab?.element && tab.contains(p.view.tab.element))
     const isClosable = panel => panel
@@ -256,7 +256,7 @@ class BBHeaderActions {
 
     init() {
         const group = this._group
-        const actionContainer = group.header.element.querySelector('.dv-right-actions-container')
+        const actionContainer = group.header.rightActionsContainer
         getIcons().forEach(item => {
             if (item.name !== 'bar') this.element.append(getIcon(item.name))
         })
