@@ -210,6 +210,10 @@
             align-items: center;
         }
 
+            .bb-dockview .dv-right-actions-container.dv-right-actions-container-vertical > .bb-dockview-actions {
+                flex-direction: column;
+            }
+
         .bb-dockview .dv-tab-on > .dv-default-tab-content + .dv-default-tab-action,
         .bb-dockview .dv-tab-on > .bb-dockview-item-title + .dv-default-tab-action,
         .bb-dockview .dv-tabs-and-actions-container:has(.dv-tab-on) > .dv-right-actions-container > .bb-dockview-actions > .bb-dockview-control-icon-close,
