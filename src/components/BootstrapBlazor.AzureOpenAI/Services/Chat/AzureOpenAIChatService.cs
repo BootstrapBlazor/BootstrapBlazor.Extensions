@@ -15,6 +15,7 @@ class AzureOpenAIChatService(AzureOpenAIOption option) : IAzureOpenAIChatService
     private ChatClient? _client;
     private readonly List<ChatMessage> _messages = [];
     private readonly SemaphoreSlim _conversationLock = new(1, 1);
+    private long _topicVersion;
 
     public async Task<IEnumerable<AzureOpenAIChatMessage>> GetChatCompletionsAsync(string context, CancellationToken cancellationToken = default)
     {
@@ -45,29 +46,45 @@ class AzureOpenAIChatService(AzureOpenAIOption option) : IAzureOpenAIChatService
 
     public async IAsyncEnumerable<AzureOpenAIChatMessage> GetChatCompletionsStreamingAsync(string context, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
+        ChatClient client;
+        List<ChatMessage> messages;
+        long topicVersion;
+        var userMessage = new UserChatMessage(context);
+
         await _conversationLock.WaitAsync(cancellationToken);
         try
         {
-            _client ??= CreateClient();
-            var userMessage = new UserChatMessage(context);
-            var messages = new List<ChatMessage>(_messages) { userMessage };
-            var response = new StringBuilder();
+            client = _client ??= CreateClient();
+            messages = new List<ChatMessage>(_messages) { userMessage };
+            topicVersion = _topicVersion;
+        }
+        finally
+        {
+            _conversationLock.Release();
+        }
 
-            await foreach (var chatUpdate in _client.CompleteChatStreamingAsync(messages, null, cancellationToken))
+        var response = new StringBuilder();
+        await foreach (var chatUpdate in client.CompleteChatStreamingAsync(messages, null, cancellationToken))
+        {
+            foreach (var partText in chatUpdate.ContentUpdate)
             {
-                foreach (var partText in chatUpdate.ContentUpdate)
+                response.Append(partText.Text);
+                yield return new AzureOpenAIChatMessage
                 {
-                    response.Append(partText.Text);
-                    yield return new AzureOpenAIChatMessage
-                    {
-                        Role = ChatRole.Assistant,
-                        Content = partText.Text
-                    };
-                }
+                    Role = ChatRole.Assistant,
+                    Content = partText.Text
+                };
             }
+        }
 
-            _messages.Add(userMessage);
-            _messages.Add(new AssistantChatMessage(response.ToString()));
+        await _conversationLock.WaitAsync(cancellationToken);
+        try
+        {
+            if (topicVersion == _topicVersion)
+            {
+                _messages.Add(userMessage);
+                _messages.Add(new AssistantChatMessage(response.ToString()));
+            }
         }
         finally
         {
@@ -87,6 +104,7 @@ class AzureOpenAIChatService(AzureOpenAIOption option) : IAzureOpenAIChatService
         try
         {
             _messages.Clear();
+            _topicVersion++;
         }
         finally
         {

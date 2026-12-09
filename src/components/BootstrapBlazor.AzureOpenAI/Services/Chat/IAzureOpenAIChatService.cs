@@ -35,6 +35,10 @@ public interface IAzureOpenAIChatService
     /// <para lang="en">Gets chat completion messages as a stream.</para>
     /// <para><version>11.0.2</version></para>
     /// </summary>
+    /// <remarks>
+    /// <para lang="zh">请求使用开始时的对话历史快照；并发请求不会包含尚未完成的回复。流完成前开始新话题时，该流不会写入新话题的历史。</para>
+    /// <para lang="en">The request uses a snapshot of the conversation history at its start; concurrent requests do not include responses that are still in progress. If a new topic is started before the stream completes, the stream is not added to the new topic's history.</para>
+    /// </remarks>
     /// <param name="context">
     /// <para lang="zh">用户输入。</para>
     /// <para lang="en">The user input.</para>
