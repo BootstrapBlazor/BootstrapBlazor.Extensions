@@ -31,8 +31,7 @@ description: 随 BootstrapBlazor.AzureOpenAI NuGet 包提供的 API 参考。需
 }
 ```
 
-每个数组项须包含 `Name`、`Endpoint`、`Key` 和 `DeploymentName`。`Name` 未匹配时，工厂会抛出 `InvalidOperationException`；其他必填项缺失时，会在首次调用服务时抛出包含配置路径的 `InvalidOperationException`。
-
+每个数组项须包含 `Name`、`Endpoint`、`Key` 和 `DeploymentName`。`Key` 必须通过配置项提供；生产环境应使用安全的配置提供程序存储密钥，避免将密钥提交到源码。参数非法或者缺失时，工厂会抛出 `InvalidOperationException`。
 `IAzureMaiImageService` 将配置项的 `Endpoint` 作为请求 URL，`DeploymentName` 作为请求中的 `model` 字段。MAI 返回值仅提供 `ImageBytes`（PNG），`ImageUri` 为 `null`。
 
 优先读取当前项目实际还原版本的文档，不要选择全局缓存中的最高版本，也不要凭记忆编造 API。
