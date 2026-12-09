@@ -112,7 +112,10 @@ const getPanels = (contentItem, options, parent = {}, panels = []) => {
 }
 
 const findPanelByContent = (panels, content) => {
-    return panels.find((p => p.params.key && p.params.key === content.params.key) || p.id === content.id || p.title === content.title);
+    const key = content.params?.key
+    return panels.find(p => (key && p.params?.key)
+        ? p.params.key === key
+        : p.id === content.id || p.title === content.title)
 }
 
 export const movePanelContentToTemplate = (panel, titleMenu = false) => {
