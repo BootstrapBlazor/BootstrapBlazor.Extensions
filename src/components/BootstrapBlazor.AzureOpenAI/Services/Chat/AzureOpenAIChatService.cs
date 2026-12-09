@@ -3,14 +3,13 @@
 // Website: https://www.blazor.zone
 
 using Azure.AI.OpenAI;
-using Microsoft.Extensions.Options;
 using OpenAI.Chat;
 using System.ClientModel;
 using System.Runtime.CompilerServices;
 
 namespace BootstrapBlazor.Components;
 
-class AzureOpenAIChatService(IOptions<AzureOpenAIOptions> options) : IAzureOpenAIChatService
+class AzureOpenAIChatService(AzureOpenAIOption option) : IAzureOpenAIChatService
 {
     private ChatClient? _client;
 
@@ -42,8 +41,7 @@ class AzureOpenAIChatService(IOptions<AzureOpenAIOptions> options) : IAzureOpenA
 
     private ChatClient CreateClient()
     {
-        var option = options.Value.Chat;
-        option.Validate($"{nameof(AzureOpenAIOptions)}:{nameof(AzureOpenAIOptions.Chat)}");
+        option.Validate($"{nameof(AzureOpenAIOptions)}:{option.Name}");
         return new AzureOpenAIClient(new Uri(option.Endpoint), new ApiKeyCredential(option.Key)).GetChatClient(option.DeploymentName);
     }
 

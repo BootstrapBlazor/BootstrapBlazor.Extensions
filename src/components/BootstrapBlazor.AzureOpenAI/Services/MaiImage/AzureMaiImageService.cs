@@ -2,7 +2,6 @@
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 // Website: https://www.blazor.zone
 
-using Microsoft.Extensions.Options;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
@@ -10,12 +9,11 @@ using System.Text.Json.Serialization;
 
 namespace BootstrapBlazor.Components;
 
-class AzureMaiImageService(IOptions<AzureOpenAIOptions> options, IHttpClientFactory httpClientFactory) : IAzureMaiImageService
+class AzureMaiImageService(AzureOpenAIOption option, IHttpClientFactory httpClientFactory) : IAzureMaiImageService
 {
     public Task<AzureOpenAIImage> GenerateImageAsync(string prompt, CancellationToken cancellationToken = default)
     {
-        var option = options.Value.MaiImage;
-        option.Validate($"{nameof(AzureOpenAIOptions)}:{nameof(AzureOpenAIOptions.MaiImage)}");
+        option.Validate($"{nameof(AzureOpenAIOptions)}:{option.Name}");
         return GenerateImageAsync(option, httpClientFactory, prompt, cancellationToken);
     }
 
