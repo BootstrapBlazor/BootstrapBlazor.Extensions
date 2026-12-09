@@ -149,23 +149,15 @@ const addPanelToNewGroup = (dockview, panel, panels) => {
     dockview.addPanel(option);
 }
 
-const getOrientation = function (child, group) {
-    if (child.children) {
-        let targetGroup = child.children.find(item => !item.children && item.element === group.element)
-        if (targetGroup) {
-            return child.orientation
-        }
-        else {
-            for (const item of child.children) {
-                let orientation = getOrientation(item, group)
-                if (orientation) {
-                    return orientation
-                }
-            }
-        }
-    }
-    else {
-        return false
+const getOrientation = (child, group) => {
+    if (!child.children) return false
+
+    const target = child.children.find(item => !item.children && item.element === group.element)
+    if (target) return child.orientation
+
+    for (const item of child.children) {
+        const orientation = getOrientation(item, group)
+        if (orientation) return orientation
     }
 }
 
