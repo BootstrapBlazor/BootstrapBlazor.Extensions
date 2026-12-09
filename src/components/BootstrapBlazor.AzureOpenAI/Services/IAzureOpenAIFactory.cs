@@ -7,14 +7,14 @@ namespace BootstrapBlazor.Components;
 /// <summary>
 /// <para lang="zh">根据配置名称创建 Azure OpenAI 服务。</para>
 /// <para lang="en">Creates Azure OpenAI services by configuration name.</para>
-/// <para><version>11.0.5</version></para>
+/// <para><version>11.1.0</version></para>
 /// </summary>
 public interface IAzureOpenAIFactory
 {
     /// <summary>
     /// <para lang="zh">创建聊天服务。</para>
     /// <para lang="en">Creates a chat service.</para>
-    /// <para><version>11.0.5</version></para>
+    /// <para><version>11.1.0</version></para>
     /// </summary>
     /// <param name="name">
     /// <para lang="zh">配置项的名称。</para>
@@ -31,7 +31,7 @@ public interface IAzureOpenAIFactory
     /// <summary>
     /// <para lang="zh">创建图像服务。</para>
     /// <para lang="en">Creates an image service.</para>
-    /// <para><version>11.0.5</version></para>
+    /// <para><version>11.1.0</version></para>
     /// </summary>
     /// <param name="name">
     /// <para lang="zh">配置项的名称。</para>
@@ -48,7 +48,7 @@ public interface IAzureOpenAIFactory
     /// <summary>
     /// <para lang="zh">创建 MAI 图像服务。</para>
     /// <para lang="en">Creates a MAI image service.</para>
-    /// <para><version>11.0.5</version></para>
+    /// <para><version>11.1.0</version></para>
     /// </summary>
     /// <param name="name">
     /// <para lang="zh">配置项的名称。</para>

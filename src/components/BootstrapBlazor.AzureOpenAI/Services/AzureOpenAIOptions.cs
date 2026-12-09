@@ -7,7 +7,7 @@ namespace BootstrapBlazor.Components;
 /// <summary>
 /// <para lang="zh">Azure OpenAI 配置选项集合。</para>
 /// <para lang="en">A collection of Azure OpenAI configuration options.</para>
-/// <para><version>11.0.5</version></para>
+/// <para><version>11.1.0</version></para>
 /// </summary>
 public class AzureOpenAIOptions : List<AzureOpenAIOption>
 {

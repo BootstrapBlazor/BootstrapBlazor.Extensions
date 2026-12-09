@@ -14,7 +14,7 @@ public class AzureOpenAIOption
     /// <summary>
     /// <para lang="zh">获取或设置配置名称。</para>
     /// <para lang="en">Gets or sets the configuration name.</para>
-    /// <para><version>11.0.5</version></para>
+    /// <para><version>11.1.0</version></para>
     /// </summary>
     public string Name { get; set; } = string.Empty;
 
