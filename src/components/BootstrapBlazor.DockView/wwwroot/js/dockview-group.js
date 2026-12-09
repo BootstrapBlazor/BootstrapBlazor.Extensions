@@ -44,8 +44,8 @@ const addPanelFromOptions = (dockview, panel, panels, index) => {
 
 const addPanelToExistingGroup = (dockview, panel, index) => {
     let group = dockview.api.getGroup(panel.groupId)
-    // The group may have moved (floated/docked) since this panel was closed; getCounterpartFloatingGroupId maps its
-    // grid<->floating id. If our entry is empty/gone but the counterpart holds the panels, route there so the panel rejoins the group.
+    // The group may have floated/docked since this panel closed; map grid<->floating ids and
+    // rejoin the populated counterpart when the local group is empty or gone.
     if (!group || group.panels.length === 0) {
         const counterpart = dockview.api.getGroup(getCounterpartFloatingGroupId(panel.groupId))
         if (counterpart && counterpart.panels.length > 0) group = counterpart
@@ -62,7 +62,7 @@ const addPanelToExistingGroup = (dockview, panel, index) => {
     if (!group && panel.params?.edgeOrigin) {
         group = dockview.api.getGroup(panel.params.edgeOrigin)
     }
-    // Empty pre-existing group = deleted-side placeholder (deferred actions + collapsed branch); a populated one is healthy.
+    // An empty pre-existing group is a deleted-side placeholder; a populated group is healthy.
     const reusedEmptyGroup = !!group && group.panels.length === 0;
     const isNewFloatingGroup = !group;
     let { rect = {}, packup, currentPosition } = panel.params || {}
@@ -90,8 +90,7 @@ const addPanelToExistingGroup = (dockview, panel, index) => {
         }
     }
 
-    // Restore a saved dimension only when the group collapsed to its minimum; if the structure already gave it a real
-    // size, restoring a stale saved value would shrink it and squeeze/blank a sibling.
+    // Restore a saved size only when the group collapsed to its minimum; stale sizes squeeze siblings.
     let initialWidth, initialHeight;
     if (reusedEmptyGroup && group.api.location.type === 'grid' && group.element.parentElement) {
         const cp = panel.params?.currentPosition;
@@ -116,10 +115,10 @@ const addPanelToExistingGroup = (dockview, panel, index) => {
         refreshGroupActionStates(group)
     }
 
-    // Placeholder deferred its action states while empty (see applyActionStates); re-render now it has a panel.
+    // The empty placeholder deferred action states; re-render now it has a panel.
     if (reusedEmptyGroup && group.api.location.type === 'grid') {
         refreshGroupActionStates(group);
-        // The restore left a _pendingSize; clear it so a later setVisible(true) (float->dock) won't replay this stale size.
+        // Clear the restore's _pendingSize so a later setVisible(true) does not replay it.
         if (initialWidth > 0 || initialHeight > 0) group.api._pendingSize = undefined;
     }
 }

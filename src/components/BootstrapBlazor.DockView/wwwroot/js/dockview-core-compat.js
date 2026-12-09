@@ -1,10 +1,10 @@
-// Installs the wrapper's dockview-core patches: prototype overrides plus per-instance guards.
-// Core internals used directly (re-check on dockview-core upgrade):
-//   DockviewComponent.isDisposed (CompositeDisposable public getter), ._rootDropTargetService
-//   DockviewPanel._params, DefaultTab._content, DefaultTab.action, DockviewGroupPanelApiImpl._pendingSize
-//   PopupService._element, Gridview._maximizedNode, Splitview._proportions
-// Semi-public: group.model.location, group.header.rightActionsContainer, floatingGroups[].overlay, panel.view.tab/content.
-// Emitters created by `dockview.on(...)` (e.g. _loadTabs/_saveConfig) are wrapper-owned, not core internals.
+// dockview-core patches: prototype overrides plus per-instance guards.
+// Core internals used directly (re-check on upgrade):
+//   DockviewComponent.isDisposed / ._rootDropTargetService; toJSON().floatingGroups order
+//   DockviewPanel._params; DefaultTab._content/.action; DockviewGroupPanelApiImpl._pendingSize
+//   PopupService._element; Gridview._maximizedNode; Splitview._proportions
+// Semi-public: group.model.location/header.rightActionsContainer, floatingGroups[].overlay,
+// panel.view.tab/content. Emitters from `dockview.on()` are wrapper-owned.
 import { DockviewComponent, DockviewGroupPanel, DockviewGroupPanelModel, DockviewEmitter } from "./dockview-core.esm.js"
 import { movePanelContentToTemplate } from "./dockview-panel.js"
 import { closeEdgeGroup } from "./dockview-group-actions.js"
@@ -31,12 +31,11 @@ const installPrototypeCompat = () => {
         })
     }
 
-    // core removeGroup has no edge or floating branch; close their panels so visibility events fire.
+    // core removeGroup has no edge/floating branch: close their panels so visibility events fire.
     const removeGroup = DockviewComponent.prototype.removeGroup
     DockviewComponent.prototype.removeGroup = function (...args) {
         const group = args[0]
-        // While the layout is resetting (or reclaiming a float origin), removal only returns panel
-        // content to the template instead of closing panels.
+        // While resetting (or reclaiming a float origin), removal only returns content to the template.
         if (this.params.resetting) {
             const panels = [...group.panels];
             removeGroup.apply(this, args)
@@ -58,7 +57,7 @@ const installPrototypeCompat = () => {
             return
         }
         else if (type == 'floating') {
-            // Close panels (like the grid path) so each fires _panelVisibleChanged; the last close re-enters empty and removes the group.
+            // Close panels so each fires _panelVisibleChanged; the last close removes the empty group.
             const panels = [...group.panels]
             if (panels.length === 0) {
                 return removeGroup.apply(this, args)
@@ -69,7 +68,7 @@ const installPrototypeCompat = () => {
 
     const closePanel = DockviewGroupPanelModel.prototype.closePanel;
 
-    // Locks guard user entry points only; programmatic closes must still proceed.
+    // Locks guard user entry points only; programmatic closes must proceed.
     DockviewGroupPanelModel.prototype.closePanel = function (panel, triggerVisibleChangedCallback = true, moveToTemplate = true) {
         closePanel.call(this, panel);
         if (triggerVisibleChangedCallback) {

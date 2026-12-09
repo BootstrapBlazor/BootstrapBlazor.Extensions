@@ -17,7 +17,6 @@ const defaultFloatingRect = (dockview, packup) => {
 
 const getOriginKey = id => id.split('_')[0]
 
-// Map a grid group id to its floating counterpart, and vice versa.
 const getCounterpartFloatingGroupId = id => {
     const arr = id.split('_')
     return arr.length == 1 ? id + '_floating' : arr[0]
@@ -36,18 +35,17 @@ const findEdgeGroupByOrigin = (dockview, groupId) => {
     )
 }
 
-// Apply action-button visibility/state classes for one group.
 const applyActionStates = (group, actionContainer) => {
     const dockview = group.api.accessor;
-    // Empty group: `[].every()` is vacuously true so every show*() falls back to options defaults, wrongly showing
-    // buttons that stick once re-filled. Defer until it has panels (re-rendered on insert in addPanelToExistingGroup).
+    // Empty groups defer action states: every/some are vacuous and buttons would stick when refilled.
+    // addPanelToExistingGroup re-renders once a panel exists.
     if (group.panels.length === 0) return;
 
     const isEdge = group.model.location.type == 'edge'
 
     const noOrigin = group.model.location.type == 'floating' && !findOriginGroup(group)
     actionContainer.classList.toggle('bb-no-origin', noOrigin)
-    // bb-show-lock only gates the button; apply the lock STATE regardless so a locked group stays locked when showLock=false.
+    // bb-show-lock only gates the button; lock state still applies when showLock=false.
     actionContainer.classList.toggle('bb-show-lock', optionShown(dockview, group, 'showLock'))
     if (isLocked(group)) {
         applyGroupLock(group, actionContainer, true, false)
@@ -519,7 +517,7 @@ const dockGroup = group => {
         from: { group: group },
         to: { group: originGroup, position: 'center' }
     })
-    // originGroup was an empty placeholder while floated; its deferred action buttons need re-rendering now it is filled.
+    // The origin was an empty placeholder; re-render its deferred actions now it is filled.
     refreshGroupActionStates(originGroup)
     saveConfig(dockview)
 }

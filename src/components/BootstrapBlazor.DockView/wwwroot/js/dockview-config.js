@@ -16,8 +16,7 @@ const loadLayout = (dockview, layout) => {
     dockview.fromJSON(layout)
 }
 
-// Normalize external configs (native dockview layout or legacy
-// { layout, invisiblePanels, lockState } envelope) to the internal shape.
+// Normalize native layouts and legacy { layout, invisiblePanels, lockState } envelopes.
 const toLayoutConfig = config => {
     if (!config || typeof config !== 'object' || Array.isArray(config)) return null;
     if (config.layout && typeof config.layout === 'object') return config;
@@ -104,7 +103,6 @@ const initDockviewFromConfig = (dockview, options) => {
     resizeDockviewToContainer(dockview);
 }
 
-// Match the DockView layout to its mounted container's current size.
 const resizeDockviewToContainer = dockview => {
     const el = dockview.gridview?.element?.parentElement ?? dockview.element;
     if (!el) return;
@@ -116,7 +114,7 @@ const resizeDockviewToContainer = dockview => {
 }
 
 
-// Normalized native layout (core toJSON shape); SaveLayout uses it directly, SaveConfig/localStorage embed it in an envelope.
+// Normalized native layout for SaveLayout; SaveConfig/localStorage wrap it in an envelope.
 const buildLayout = dockview => {
     let layout;
     const prevMaximizing = dockview.params.maximizing;

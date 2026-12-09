@@ -1,14 +1,7 @@
-// Wrapper module map (all modules are private to this component):
-//   entry        entry/composition root: createDockview, lifecycle listeners, update/reset/switchLayout
-//   config       layout load/save (localStorage or C# callback), native layout build, lock reconciliation
-//   layout       pure layout-JSON build/merge/prune helpers
-//   core-compat  one-time dockview-core prototype patches and per-instance guards
-//   group        group initialization, action container wiring, panel add/remove orchestration
-//   group-actions floating/edge/pin/packup/maximize operations and action button state
-//   panel        panel content component, title/close helpers, option-panel parsing
-//   panel-state  visibility marks/loadTabs publishes and closed-panel bookkeeping
-//   autohide     edge peek module (AutoHideEdgeGroup)
-//   icon         icon cache/clone
+// Wrapper modules (private to this component):
+//   entry/config/layout/core-compat: composition, layout load/save, JSON helpers, core patches.
+//   group/group-actions: header actions plus panel/floating/edge operations.
+//   panel/panel-state/autohide/icon: content, title/close, visibility bookkeeping, peek, icons.
 import { DockviewComponent } from "./dockview-core.esm.js"
 import { DockviewPanelContent } from "./dockview-panel.js"
 import { onAddGroup, addPanelFromOptions, refreshActionStates, createHeaderActionsRenderer } from "./dockview-group.js"
@@ -19,7 +12,7 @@ import { initDockviewFromConfig, saveConfig, buildLayout } from './dockview-conf
 import { installCoreCompat, syncHiddenSash } from './dockview-core-compat.js'
 import { registerEdgePeekModule } from './dockview-autohide.js'
 
-// Per-instance guard: layout listeners are registered once per dockview.
+// Layout listeners are registered once per dockview.
 const layoutEventsInited = new WeakSet()
 
 const viewportSize = () => ({
@@ -178,11 +171,8 @@ const postLayoutInit = dockview => {
 }
 
 const initDockview = (dockview, options, template) => {
-    // Wrapper-private state on the component instance; core never touches `this.params`.
-    // - data: options / template / invisiblePanels (options and invisiblePanels are persisted by saveConfig)
-    // - transition gates: inited / resetting / maximizing / floatingTransition — suppress content moves and
-    //   layout notifications while the layout is being built or is mid-transition.
-    // Check that dockview-core still leaves `this.params` free before upgrading the bundle.
+    // Wrapper-owned state (`options`/`template`/`invisiblePanels`) and transition gates that
+    // suppress content moves/layout notifications while resetting, maximizing or floating.
     dockview.params = { options, template };
     dockview.init = function (options) {
         initDockviewFromConfig(this, options);
@@ -316,8 +306,7 @@ const syncPanelsFromOptions = (dockview, options) => {
             if (pan.title !== p.title) {
                 pan.setTitle(p.title)
             }
-            // Write the core field directly: DockviewPanel exposes no params setter, and
-            // api.updateParameters does not update DockviewPanel._params, which toJSON() serializes.
+            // DockviewPanel has no params setter; update `_params` directly because toJSON serializes it.
             pan._params = {
                 ...pan.params,
                 ...p.params

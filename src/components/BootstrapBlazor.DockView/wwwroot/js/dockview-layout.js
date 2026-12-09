@@ -3,7 +3,6 @@ import { getOptionPanels, getRootContent, normalizeRenderer } from "./dockview-p
 
 const EDGE_POSITIONS = ['left', 'right', 'top', 'bottom']
 
-// Build a fresh native layout from options.content.
 const buildLayoutFromContent = options => {
     const { width, height } = { width: 800, height: 600 };
     const groups = [];
@@ -36,18 +35,17 @@ const pickActiveGroup = groups => {
     return groups.find(g => g.visible)?.id ?? '';
 }
 
-// Clean invisiblePanels, then merge the saved layout with the current option panels.
+// Clean invisiblePanels, then merge the saved layout with current option panels.
 const mergeLayoutWithOptions = (config, options) => {
     const { layout, invisiblePanels } = config;
-    // Clean invisiblePanels before merging, so sync's panelsToAdd can re-add the cleaned channels
+    // Clean first so sync's panelsToAdd can re-add the cleaned channels.
     const optionKeys = new Set(getOptionPanels(options).map(p => p.params?.key).filter(Boolean));
     const cleaned = (invisiblePanels || []).filter(p => {
-        if (p.params?.showClose === false) return false;   // data-driven channel wrongly registered -> drop
+        if (p.params?.showClose === false) return false;   // data-driven channel wrongly registered
         const key = p.params?.key;
-        if (key && !optionKeys.has(key)) return false;     // key no longer in options (stale after dataset switch)
+        if (key && !optionKeys.has(key)) return false;     // stale after dataset switch
         return true;
     });
-    // Sentinel: warn when a data-driven channel was wrongly in invisiblePanels (silent otherwise)
     const wronglyRegistered = (invisiblePanels || []).filter(p => p.params?.showClose === false);
     if (wronglyRegistered.length > 0) {
         console.warn('[dockview] data-driven channel wrongly in invisiblePanels (auto-cleared):',
@@ -132,6 +130,8 @@ const getGroupNode = (contentItem, size, boxSize, parent, panels, getGroupId, op
     return {
         type: 'leaf',
         size: getSize(boxSize, contentItem.width || contentItem.height) || size,
+        // Only a group with at least one visible child is visible; the same flag gates activeGroup.
+        // Hidden children are still materialized, then closed into invisiblePanels.
         visible: visible,
         data: {
             id: getGroupId(visible),
@@ -146,6 +146,8 @@ const getLeafNode = (contentItem, size, boxSize, parent, panels, getGroupId, opt
     const visible = contentItem.visible !== false;
     const data = {
         type: 'leaf',
+        // A hidden component keeps a layout placeholder; getGroupId(visible) excludes it from
+        // activeGroup, and postLayoutInit closes the hidden panel so a later show reuses this geometry.
         visible: true,
         size: getSize(boxSize, contentItem.width || contentItem.height) || size,
         data: {
@@ -159,8 +161,7 @@ const getLeafNode = (contentItem, size, boxSize, parent, panels, getGroupId, opt
     return data;
 }
 
-// Drop view ids rejected by `keep` from one leaf/group view list, fixing activeView.
-// Returns true when the list had views and pruning removed all of them.
+// Remove view ids rejected by `keep` and fix activeView; true when all views were removed.
 const pruneViewIds = (data, keep) => {
     if (!data || !Array.isArray(data.views)) return false;
     const before = data.views.length;
@@ -171,7 +172,6 @@ const pruneViewIds = (data, keep) => {
     return before > 0 && data.views.length === 0;
 };
 
-// Prune grid leaves/branches emptied by `pruneViewIds`.
 const pruneGridViews = (root, keep) => {
     const walk = (node, parent) => {
         if (!node) return;
@@ -202,9 +202,8 @@ const removeEmptyEdgeGroups = layout => {
     }
 };
 
-// Drop view ids missing from layout.panels; fromJSON throws on such orphans and reverts the
-// whole layout to empty. Only leaves/groups emptied by pruning are dropped, so already-empty
-// floating placeholders are kept and float/dock still work.
+// Drop view ids missing from layout.panels; fromJSON throws on orphans and reverts to empty.
+// Keep already-empty floating placeholders so float/dock still work.
 const pruneOrphanViews = layout => {
     if (!layout || !layout.panels) return;
     const has = id => Object.prototype.hasOwnProperty.call(layout.panels, id);
@@ -221,8 +220,8 @@ const pruneOrphanViews = layout => {
     }
 };
 
-// Strip maximize residue: drop maximizedNode and re-show non-empty hidden grid leaves
-// (a maximized group's hidden siblings; floating placeholders are empty leaves, left as-is).
+// Strip maximize residue: drop maximizedNode and re-show non-empty hidden grid leaves;
+// empty floating placeholders stay hidden.
 const normalizeMaximizeState = grid => {
     if (!grid) return;
     delete grid.maximizedNode;
@@ -304,10 +303,6 @@ const syncLayoutWithOptions = (layout, options, invisiblePanels = []) => {
     return newLayout;
 }
 
-/**
- * @param {Object} layout
- * @param {Set<string>} idsToDelete
- */
 const _removePanelIdsFromLayout = (layout, idsToDelete) => {
     for (const id of idsToDelete) {
         delete layout.panels[id];
@@ -335,12 +330,6 @@ const _removePanelIdsFromLayout = (layout, idsToDelete) => {
     }
 }
 
-/**
- * @param {Object} layout
- * @param {Object} optionPanel
- * @param {Array}  optionPanels
- * @param {Map}    localIdByKey
- */
 const _insertPanelIntoLayout = (layout, optionPanel, optionPanels, localIdByKey) => {
     layout.panels[optionPanel.id] = {
         id: optionPanel.id,
@@ -405,9 +394,6 @@ const _findSiblingLocalId = (targetPanel, optionPanels, localIdByKey) => {
     return null;
 }
 
-/**
- * @returns {boolean}
- */
 const _insertIntoLeafWithSibling = (node, siblingId, newPanelId) => {
     if (node.type === 'leaf') {
         if (node.data.views.includes(siblingId)) {
@@ -424,7 +410,7 @@ const _insertIntoLeafWithSibling = (node, siblingId, newPanelId) => {
     return false;
 }
 
-// Module-scoped nonce keeps generated ids unique across merges, empty placeholders and page reloads.
+// Module-scoped nonce keeps generated ids unique across merges and page reloads.
 const LEAF_GROUP_ID_NONCE = Math.random().toString(36).slice(2, 10)
 let leafGroupIdSeq = 0
 
