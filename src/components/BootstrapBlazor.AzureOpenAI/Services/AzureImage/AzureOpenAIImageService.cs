@@ -3,20 +3,18 @@
 // Website: https://www.blazor.zone
 
 using Azure.AI.OpenAI;
-using Microsoft.Extensions.Options;
 using OpenAI.Images;
 using System.ClientModel;
 
 namespace BootstrapBlazor.Components;
 
-class AzureOpenAIImageService(IOptions<AzureOpenAIOptions> options) : IAzureOpenAIImageService
+class AzureOpenAIImageService(AzureOpenAIOption option) : IAzureOpenAIImageService
 {
     private ImageClient? _client;
 
     public Task<AzureOpenAIImage> GenerateImageAsync(string prompt, CancellationToken cancellationToken = default)
     {
-        var option = options.Value.AzureImage;
-        option.Validate($"{nameof(AzureOpenAIOptions)}:{nameof(AzureOpenAIOptions.AzureImage)}");
+        option.Validate($"{nameof(AzureOpenAIOptions)}:{option.Name}");
 
         return GenerateAzureOpenAIImageAsync(option, prompt, cancellationToken);
     }
