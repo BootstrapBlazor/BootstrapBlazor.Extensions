@@ -132,7 +132,7 @@ const getGroupNode = (contentItem, size, boxSize, parent, panels, getGroupId, op
     return {
         type: 'leaf',
         size: getSize(boxSize, contentItem.width || contentItem.height) || size,
-        visible: contentItem.content.length > 0 || contentItem.content.some(item => item.visible !== false),
+        visible: visible,
         data: {
             id: getGroupId(visible),
             activeView: contentItem.content[0]?.id || '',
