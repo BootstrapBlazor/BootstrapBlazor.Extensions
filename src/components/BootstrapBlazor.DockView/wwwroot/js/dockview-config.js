@@ -28,6 +28,7 @@ const toLayoutConfig = config => {
 const initDockviewFromConfig = (dockview, options) => {
     const { layoutConfig, enableLocalStorage } = options;
     let config = null;
+    let legacyKeys = [];
     if (layoutConfig) {
         try {
             config = toLayoutConfig(JSON.parse(layoutConfig));
@@ -67,8 +68,7 @@ const initDockviewFromConfig = (dockview, options) => {
                             console.warn('Invalid legacy DockView invisible panels JSON:', error);
                         }
                     }
-                    localStorage.removeItem(panelsKey);
-                    localStorage.removeItem(legacyKey);
+                    legacyKeys = [panelsKey, legacyKey];
                     config = { layout, invisiblePanels };
                 }
             }
@@ -87,6 +87,7 @@ const initDockviewFromConfig = (dockview, options) => {
             loadLayout(dockview, layout);
             dockview.params.invisiblePanels = invisiblePanels || [];
             reconcileComponentLock(dockview, options, config.lockState)
+            legacyKeys.forEach(key => localStorage.removeItem(key))
         }
         catch (error) {
             console.error('Failed to apply DockView layout config:', error);
