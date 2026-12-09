@@ -11,14 +11,10 @@ namespace BootstrapBlazor.Components;
 
 class AzureMaiImageService(AzureOpenAIOption option, IHttpClientFactory httpClientFactory) : IAzureMaiImageService
 {
-    public Task<AzureOpenAIImage> GenerateImageAsync(string prompt, CancellationToken cancellationToken = default)
+    public async Task<AzureOpenAIImage> GenerateImageAsync(string prompt, CancellationToken cancellationToken = default)
     {
         option.Validate($"{nameof(AzureOpenAIOptions)}:{option.Name}");
-        return GenerateImageAsync(option, httpClientFactory, prompt, cancellationToken);
-    }
 
-    internal static async Task<AzureOpenAIImage> GenerateImageAsync(AzureOpenAIOption option, IHttpClientFactory httpClientFactory, string prompt, CancellationToken cancellationToken)
-    {
         using var httpClient = httpClientFactory.CreateClient();
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri($"{option.Endpoint}"))
         {
