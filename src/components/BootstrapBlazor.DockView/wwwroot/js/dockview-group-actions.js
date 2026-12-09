@@ -437,8 +437,12 @@ const observeFloatingGroupLocationChange = group => {
                 const originalGroup = findOriginGroup(group)
                 if (originalGroup) {
                     dockview.params.resetting = true
-                    dockview.removeGroup(originalGroup)
-                    dockview.params.resetting = false
+                    try {
+                        dockview.removeGroup(originalGroup)
+                    }
+                    finally {
+                        dockview.params.resetting = false
+                    }
                     saveConfig(dockview)
                 }
 
