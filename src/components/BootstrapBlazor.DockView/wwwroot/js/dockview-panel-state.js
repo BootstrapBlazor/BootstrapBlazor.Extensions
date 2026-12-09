@@ -26,7 +26,7 @@ const onAddPanel = panel => {
 }
 
 // The layout is being built or is mid-transition; visibility/loadTabs notifications would be noise.
-const isSettling = dockview => dockview._isDisposed || !dockview.params || dockview.params.maximizing || dockview.params.floatingTransition || !dockview.params.inited
+const isSettling = dockview => dockview.isDisposed || !dockview.params || dockview.params.maximizing || dockview.params.floatingTransition || !dockview.params.inited
 
 const observePanelActiveChange = panel => {
     panel.api.onDidVisibilityChange(({ isVisible }) => {

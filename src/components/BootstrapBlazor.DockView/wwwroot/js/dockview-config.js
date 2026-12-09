@@ -159,7 +159,7 @@ const buildLayout = dockview => {
 }
 
 const saveConfig = dockview => {
-    if (dockview._isDisposed) {
+    if (dockview.isDisposed) {
         return;
     }
 

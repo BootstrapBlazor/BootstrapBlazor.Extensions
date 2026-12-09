@@ -124,7 +124,7 @@ const promoteNestedPopupRoot = (el, dockview) => {
 }
 
 const postLayoutInit = dockview => {
-    if (dockview._isDisposed) {
+    if (dockview.isDisposed) {
         return
     }
 
@@ -149,7 +149,7 @@ const postLayoutInit = dockview => {
             pendingSashSync = true
             requestAnimationFrame(() => {
                 pendingSashSync = false
-                if (!dockview._isDisposed) syncHiddenSash(dockview)
+                if (!dockview.isDisposed) syncHiddenSash(dockview)
             })
         })
     }
@@ -157,7 +157,7 @@ const postLayoutInit = dockview => {
     dockview.params.inited = true;
 
     queueMicrotask(() => {
-        if (dockview._isDisposed) {
+        if (dockview.isDisposed) {
             return
         }
         dockview.params.invisiblePanels?.forEach(p => {
@@ -277,7 +277,7 @@ const initDockview = (dockview, options, template) => {
         if (movePanelTimer) return
         movePanelTimer = setTimeout(() => {
             movePanelTimer = null
-            if (dockview._isDisposed) return
+            if (dockview.isDisposed) return
             saveConfig(dockview)
         }, 0)
     })

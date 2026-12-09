@@ -164,12 +164,12 @@ const getOrientation = (child, group) => {
 // Coalesce refreshes per instance: at most one microtask pending.
 const actionStatesPending = new WeakSet()
 const refreshActionStates = dockview => {
-    if (!dockview?.params || dockview._isDisposed) return
+    if (!dockview?.params || dockview.isDisposed) return
     if (actionStatesPending.has(dockview)) return
     actionStatesPending.add(dockview)
     queueMicrotask(() => {
         actionStatesPending.delete(dockview)
-        if (dockview._isDisposed) return
+        if (dockview.isDisposed) return
         dockview.groups.forEach(refreshGroupActionStates)
 
         dockview.element?.dispatchEvent(new Event('bb-dockview-actions-refreshed'))
