@@ -225,13 +225,14 @@ const bindActionEvents = group => {
         pin: () => pinToEdge(group),
         pushpin: () => pinToEdge(group)
     }
-    EventHandler.on(actionContainer, 'click', '.bb-dockview-control-icon', e => {
+    const onActionClick = e => {
         handlers[actionName(e.delegateTarget)]?.()
-    });
+    }
+    EventHandler.on(actionContainer, 'click', '.bb-dockview-control-icon', onActionClick);
 
     return () => {
-        guards.forEach(([event, selector]) => EventHandler.off(header, event, selector))
-        EventHandler.off(actionContainer, 'click', '.bb-dockview-control-icon')
+        guards.forEach(([event, selector, handler]) => EventHandler.off(header, event, selector, handler))
+        EventHandler.off(actionContainer, 'click', '.bb-dockview-control-icon', onActionClick)
     }
 }
 
