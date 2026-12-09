@@ -16,7 +16,7 @@ public static class BootstrapBlazorAzureOpenAIServiceExtensions
     /// <summary>
     /// <para lang="zh">向依赖注入容器添加 Azure OpenAI 聊天、图像及 MAI 图像服务和配置选项。</para>
     /// <para lang="en">Adds Azure OpenAI chat, image, and MAI image services and their options to the dependency injection container.</para>
-    /// <para><version>11.0.2</version></para>
+    /// <para><version>11.1.0</version></para>
     /// </summary>
     /// <param name="services">
     /// <para lang="zh">服务集合。</para>

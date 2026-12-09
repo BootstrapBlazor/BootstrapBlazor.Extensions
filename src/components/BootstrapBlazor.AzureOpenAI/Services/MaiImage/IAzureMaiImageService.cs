@@ -7,14 +7,14 @@ namespace BootstrapBlazor.Components;
 /// <summary>
 /// <para lang="zh">MAI 图像服务接口。</para>
 /// <para lang="en">The interface for the MAI image service.</para>
-/// <para><version>11.0.4</version></para>
+/// <para><version>11.1.0</version></para>
 /// </summary>
 public interface IAzureMaiImageService
 {
     /// <summary>
     /// <para lang="zh">根据提示词生成图片。</para>
     /// <para lang="en">Generates an image from a prompt.</para>
-    /// <para><version>11.0.4</version></para>
+    /// <para><version>11.1.0</version></para>
     /// </summary>
     /// <param name="prompt">
     /// <para lang="zh">图片生成提示词。</para>
