@@ -21,6 +21,16 @@ namespace BootstrapBlazor.Components;
 /// <param name="logger"><para lang="zh">日志记录器。</para><para lang="en">The logger.</para></param>
 class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILogger<AzureTranslatorService> logger) : IAzureTranslatorService
 {
+#if NET9_0_OR_GREATER
+    private readonly Lock _clientLock = new();
+#else
+    private readonly object _clientLock = new();
+#endif
+
+    private TextTranslationClient? _client;
+    private string? _clientKey;
+    private string? _clientRegion;
+
     /// <summary>
     /// <para lang="zh">翻译文本。</para>
     /// <para lang="en">Translates text.</para>
@@ -113,16 +123,28 @@ class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILog
     /// <exception cref="InvalidOperationException"><para lang="zh">未配置 Azure Translator 的 Key 或 Region 时抛出。</para><para lang="en">Thrown when the Azure Translator Key or Region is not configured.</para></exception>
     private TextTranslationClient CreateClient()
     {
-        var op = option.CurrentValue;
-        if (string.IsNullOrWhiteSpace(op.Key))
+        lock (_clientLock)
         {
-            throw new InvalidOperationException("Azure Translator Key is not configured.");
-        }
-        if (string.IsNullOrWhiteSpace(op.Region))
-        {
-            throw new InvalidOperationException("Azure Translator Location/Region is not configured.");
-        }
+            var op = option.CurrentValue;
+            var key = op.Key;
+            var region = op.Region;
+            if (string.IsNullOrWhiteSpace(key))
+            {
+                throw new InvalidOperationException("Azure Translator Key is not configured.");
+            }
+            if (string.IsNullOrWhiteSpace(region))
+            {
+                throw new InvalidOperationException("Azure Translator Location/Region is not configured.");
+            }
 
-        return new TextTranslationClient(new AzureKeyCredential(op.Key), op.Region);
+            if (_client is null || _clientKey != key || _clientRegion != region)
+            {
+                _client = new TextTranslationClient(new AzureKeyCredential(key), region);
+                _clientKey = key;
+                _clientRegion = region;
+            }
+
+            return _client;
+        }
     }
 }
