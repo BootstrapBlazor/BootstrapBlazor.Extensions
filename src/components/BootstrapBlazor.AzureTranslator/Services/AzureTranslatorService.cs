@@ -93,7 +93,7 @@ class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILog
         }
         catch (RequestFailedException ex)
         {
-            logger.LogError("TranslateAsync request failed with status {Status}", ex.Status);
+            logger.LogError(ex, "TranslateAsync request failed with status {Status}", ex.Status);
             throw;
         }
         catch (OperationCanceledException ex) when (timeoutSource?.IsCancellationRequested == true && !cancellationToken.IsCancellationRequested)
