@@ -1,6 +1,6 @@
-// Copyright (c) Argo Zhang (argo@163.com). All rights reserved.
+// Copyright (c) BootstrapBlazor & Argo Zhang (argo@live.ca). All rights reserved.
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
-// Website: https://www.blazor.zone or https://argozhang.github.io/
+// Website: https://www.blazor.zone
 
 namespace BootstrapBlazor.Components;
 
@@ -25,8 +25,8 @@ public class AzureTranslatorOption
     public string? Region { get; set; }
 
     /// <summary>
-    /// <para lang="zh">获得或设置超时时长，默认值为 0，表示未设置。</para>
-    /// <para lang="en">Gets or sets the timeout duration. The default is 0, meaning it is not set.</para>
+    /// <para lang="zh">获得或设置翻译请求的总超时时长，单位为毫秒。默认值为 0；小于或等于 0 时表示不设置总超时，SDK 的默认网络超时仍然有效。</para>
+    /// <para lang="en">Gets or sets the overall translation request timeout in milliseconds. The default is 0; values less than or equal to 0 disable the overall timeout and SDK network timeouts still apply.</para>
     /// </summary>
     public int Timeout { get; set; }
 }
