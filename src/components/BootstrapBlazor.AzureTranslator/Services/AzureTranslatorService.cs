@@ -21,10 +21,6 @@ namespace BootstrapBlazor.Components;
 /// <param name="logger"><para lang="zh">日志记录器。</para><para lang="en">The logger.</para></param>
 class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILogger<AzureTranslatorService> logger) : IAzureTranslatorService
 {
-    private readonly IOptionsMonitor<AzureTranslatorOption> _option = option;
-
-    private readonly ILogger<AzureTranslatorService> _logger = logger;
-
     /// <summary>
     /// <para lang="zh">翻译文本。</para>
     /// <para lang="en">Translates text.</para>
@@ -46,7 +42,7 @@ class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILog
         }
         catch (RequestFailedException ex)
         {
-            _logger.LogError(ex, "TranslateAsync method failed target language: {targetLanguage}, input text: {inputText}", targetLanguage, inputText);
+            logger.LogError(ex, "TranslateAsync method failed target language: {targetLanguage}, input text: {inputText}", targetLanguage, inputText);
         }
         return ret ?? new List<TranslatedTextItem>();
     }
@@ -72,7 +68,7 @@ class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILog
         }
         catch (RequestFailedException ex)
         {
-            _logger.LogError(ex, "TranslateAsync method failed target language: {targetLanguage}, content: {inputText}", targetLanguage, content);
+            logger.LogError(ex, "TranslateAsync method failed target language: {targetLanguage}, content: {inputText}", targetLanguage, content);
         }
         return ret ?? new List<TranslatedTextItem>();
     }
@@ -104,7 +100,7 @@ class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILog
         }
         catch (RequestFailedException ex)
         {
-            _logger.LogError(ex, "TranslateAsync method failed target language: {targetLanguage}, content: {inputText}", targetLanguages, content);
+            logger.LogError(ex, "TranslateAsync method failed target language: {targetLanguage}, content: {inputText}", targetLanguages, content);
         }
         return ret ?? new List<TranslatedTextItem>();
     }
@@ -117,16 +113,16 @@ class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILog
     /// <exception cref="InvalidOperationException"><para lang="zh">未配置 Azure Translator 的 Key 或 Region 时抛出。</para><para lang="en">Thrown when the Azure Translator Key or Region is not configured.</para></exception>
     private TextTranslationClient CreateClient()
     {
-        var option = _option.CurrentValue;
-        if (string.IsNullOrWhiteSpace(option.Key))
+        var op = option.CurrentValue;
+        if (string.IsNullOrWhiteSpace(op.Key))
         {
             throw new InvalidOperationException("Azure Translator Key is not configured.");
         }
-        if (string.IsNullOrWhiteSpace(option.Region))
+        if (string.IsNullOrWhiteSpace(op.Region))
         {
             throw new InvalidOperationException("Azure Translator Location/Region is not configured.");
         }
 
-        return new TextTranslationClient(new AzureKeyCredential(option.Key), option.Region);
+        return new TextTranslationClient(new AzureKeyCredential(op.Key), op.Region);
     }
 }
