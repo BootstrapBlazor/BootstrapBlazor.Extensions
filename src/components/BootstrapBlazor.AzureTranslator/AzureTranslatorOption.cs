@@ -25,8 +25,8 @@ public class AzureTranslatorOption
     public string? Region { get; set; }
 
     /// <summary>
-    /// <para lang="zh">获得或设置超时时长，默认值为 0，表示未设置。</para>
-    /// <para lang="en">Gets or sets the timeout duration. The default is 0, meaning it is not set.</para>
+    /// <para lang="zh">获得或设置翻译请求的总超时时长，单位为毫秒。默认值为 0，表示不设置总超时，SDK 的默认网络超时仍然有效。</para>
+    /// <para lang="en">Gets or sets the overall translation request timeout in milliseconds. The default is 0, meaning no overall timeout is set; SDK network timeouts still apply.</para>
     /// </summary>
     public int Timeout { get; set; }
 }

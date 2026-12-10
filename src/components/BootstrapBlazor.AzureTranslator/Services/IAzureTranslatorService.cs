@@ -10,6 +10,10 @@ namespace BootstrapBlazor.Components;
 /// <para lang="zh">Azure 文本翻译服务接口。</para>
 /// <para lang="en">The Azure Text Translation service interface.</para>
 /// </summary>
+/// <remarks>
+/// <para lang="zh">请求失败时传播 Azure 请求异常；超时时抛出 <see cref="TimeoutException"/>，调用方取消时传播取消异常。负超时配置无效。</para>
+/// <para lang="en">Azure request failures are propagated; a timeout throws <see cref="TimeoutException"/> and caller cancellation propagates a cancellation exception. Negative timeout values are invalid.</para>
+/// </remarks>
 public interface IAzureTranslatorService
 {
     /// <summary>
