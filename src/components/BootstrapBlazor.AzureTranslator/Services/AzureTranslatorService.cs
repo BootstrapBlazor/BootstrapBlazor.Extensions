@@ -78,11 +78,6 @@ class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILog
             {
                 throw new InvalidOperationException("Azure Translator Location/Region is not configured.");
             }
-            if (timeout < 0)
-            {
-                throw new InvalidOperationException("Azure Translator Timeout cannot be negative.");
-            }
-
             if (_client is null || _clientKey != key || _clientRegion != region)
             {
                 _client = new TextTranslationClient(new AzureKeyCredential(key), region);
