@@ -54,7 +54,7 @@ class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILog
         {
             logger.LogError(ex, "TranslateAsync method failed target language: {targetLanguage}, input text: {inputText}", targetLanguage, inputText);
         }
-        return ret ?? new List<TranslatedTextItem>();
+        return ret ?? [];
     }
 
     /// <summary>
@@ -80,7 +80,7 @@ class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILog
         {
             logger.LogError(ex, "TranslateAsync method failed target language: {targetLanguage}, content: {inputText}", targetLanguage, content);
         }
-        return ret ?? new List<TranslatedTextItem>();
+        return ret ?? [];
     }
 
     /// <summary>
@@ -112,12 +112,12 @@ class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILog
         {
             logger.LogError(ex, "TranslateAsync method failed target language: {targetLanguage}, content: {inputText}", targetLanguages, content);
         }
-        return ret ?? new List<TranslatedTextItem>();
+        return ret ?? [];
     }
 
     /// <summary>
-    /// <para lang="zh">创建 Azure 文本翻译客户端，并校验必需配置。</para>
-    /// <para lang="en">Creates an Azure Text Translation client and validates required configuration.</para>
+    /// <para lang="zh">获取 Azure 文本翻译客户端，并校验必需配置。</para>
+    /// <para lang="en">Gets an Azure Text Translation client and validates required configuration.</para>
     /// </summary>
     /// <returns><para lang="zh">已配置的文本翻译客户端。</para><para lang="en">The configured Text Translation client.</para></returns>
     /// <exception cref="InvalidOperationException"><para lang="zh">未配置 Azure Translator 的 Key 或 Region 时抛出。</para><para lang="en">Thrown when the Azure Translator Key or Region is not configured.</para></exception>
