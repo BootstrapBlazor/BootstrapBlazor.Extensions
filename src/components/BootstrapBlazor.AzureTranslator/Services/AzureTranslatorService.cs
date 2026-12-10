@@ -9,16 +9,6 @@ using Microsoft.Extensions.Options;
 
 namespace BootstrapBlazor.Components;
 
-/// <summary>
-/// <para lang="zh">Azure 文本翻译服务实现。</para>
-/// <para lang="en">The Azure Text Translation service implementation.</para>
-/// </summary>
-/// <remarks>
-/// <para lang="zh">使用选项监视器和日志记录器构造服务。</para>
-/// <para lang="en">Constructs the service using an options monitor and logger.</para>
-/// </remarks>
-/// <param name="option"><para lang="zh">Azure 文本翻译配置监视器。</para><para lang="en">The Azure Text Translation options monitor.</para></param>
-/// <param name="logger"><para lang="zh">日志记录器。</para><para lang="en">The logger.</para></param>
 class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILogger<AzureTranslatorService> logger) : IAzureTranslatorService
 {
 #if NET9_0_OR_GREATER
@@ -31,42 +21,12 @@ class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILog
     private string? _clientKey;
     private string? _clientRegion;
 
-    /// <summary>
-    /// <para lang="zh">翻译文本。</para>
-    /// <para lang="en">Translates text.</para>
-    /// </summary>
-    /// <param name="targetLanguage"><para lang="zh">目标语言。</para><para lang="en">The target language.</para></param>
-    /// <param name="inputText"><para lang="zh">待翻译文本。</para><para lang="en">The text to translate.</para></param>
-    /// <param name="sourceLanguage"><para lang="zh">可选的源语言。</para><para lang="en">The optional source language.</para></param>
-    /// <param name="cancellationToken"><para lang="zh">取消令牌。</para><para lang="en">The cancellation token.</para></param>
-    /// <returns><para lang="zh">翻译结果列表。</para><para lang="en">A list of translation results.</para></returns>
-    /// <exception cref="InvalidOperationException"><para lang="zh">未配置 Azure Translator 的 Key 或 Region 时抛出。</para><para lang="en">Thrown when the Azure Translator Key or Region is not configured.</para></exception>
     public Task<IReadOnlyList<TranslatedTextItem>> TranslateAsync(string targetLanguage, string inputText, string? sourceLanguage = null, CancellationToken cancellationToken = default)
         => TranslateCoreAsync((client, token) => client.TranslateAsync(targetLanguage, inputText, sourceLanguage, token), cancellationToken);
 
-    /// <summary>
-    /// <para lang="zh">翻译文本集合。</para>
-    /// <para lang="en">Translates a collection of text.</para>
-    /// </summary>
-    /// <param name="targetLanguage"><para lang="zh">目标语言。</para><para lang="en">The target language.</para></param>
-    /// <param name="content"><para lang="zh">待翻译文本集合。</para><para lang="en">The collection of text to translate.</para></param>
-    /// <param name="sourceLanguage"><para lang="zh">可选的源语言。</para><para lang="en">The optional source language.</para></param>
-    /// <param name="cancellationToken"><para lang="zh">取消令牌。</para><para lang="en">The cancellation token.</para></param>
-    /// <returns><para lang="zh">翻译结果列表。</para><para lang="en">A list of translation results.</para></returns>
-    /// <exception cref="InvalidOperationException"><para lang="zh">未配置 Azure Translator 的 Key 或 Region 时抛出。</para><para lang="en">Thrown when the Azure Translator Key or Region is not configured.</para></exception>
     public Task<IReadOnlyList<TranslatedTextItem>> TranslateAsync(string targetLanguage, IEnumerable<string> content, string? sourceLanguage = null, CancellationToken cancellationToken = default)
         => TranslateCoreAsync((client, token) => client.TranslateAsync(targetLanguage, content, sourceLanguage, token), cancellationToken);
 
-    /// <summary>
-    /// <para lang="zh">翻译文本集合到多个目标语言。</para>
-    /// <para lang="en">Translates a collection of text into multiple target languages.</para>
-    /// </summary>
-    /// <param name="targetLanguages"><para lang="zh">目标语言集合。</para><para lang="en">The collection of target languages.</para></param>
-    /// <param name="content"><para lang="zh">待翻译文本集合。</para><para lang="en">The collection of text to translate.</para></param>
-    /// <param name="sourceLanguage"><para lang="zh">可选的源语言。</para><para lang="en">The optional source language.</para></param>
-    /// <param name="cancellationToken"><para lang="zh">取消令牌。</para><para lang="en">The cancellation token.</para></param>
-    /// <returns><para lang="zh">翻译结果列表。</para><para lang="en">A list of translation results.</para></returns>
-    /// <exception cref="InvalidOperationException"><para lang="zh">未配置 Azure Translator 的 Key 或 Region 时抛出。</para><para lang="en">Thrown when the Azure Translator Key or Region is not configured.</para></exception>
     public Task<IReadOnlyList<TranslatedTextItem>> TranslateAsync(IEnumerable<string> targetLanguages, IEnumerable<string> content, string? sourceLanguage = null, CancellationToken cancellationToken = default)
         => TranslateCoreAsync((client, token) =>
         {
@@ -102,13 +62,6 @@ class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILog
         }
     }
 
-    /// <summary>
-    /// <para lang="zh">获取 Azure 文本翻译客户端，并校验必需配置。</para>
-    /// <para lang="en">Gets an Azure Text Translation client and validates required configuration.</para>
-    /// </summary>
-    /// <param name="timeout"><para lang="zh">请求超时，单位为毫秒。</para><para lang="en">The request timeout in milliseconds.</para></param>
-    /// <returns><para lang="zh">已配置的文本翻译客户端。</para><para lang="en">The configured Text Translation client.</para></returns>
-    /// <exception cref="InvalidOperationException"><para lang="zh">配置无效时抛出。</para><para lang="en">Thrown when the configuration is invalid.</para></exception>
     private TextTranslationClient CreateClient(out int timeout)
     {
         lock (_clientLock)
