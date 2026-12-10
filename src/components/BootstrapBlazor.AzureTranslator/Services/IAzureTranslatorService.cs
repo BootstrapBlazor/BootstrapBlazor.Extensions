@@ -25,7 +25,10 @@ public interface IAzureTranslatorService
     /// <param name="sourceLanguage"><para lang="zh">可选的源语言。</para><para lang="en">The optional source language.</para></param>
     /// <param name="cancellationToken"><para lang="zh">取消令牌。</para><para lang="en">The cancellation token.</para></param>
     /// <returns><para lang="zh">翻译结果列表。</para><para lang="en">A list of translation results.</para></returns>
-    /// <exception cref="InvalidOperationException"><para lang="zh">未配置 Azure Translator 的 Key 或 Region 时抛出。</para><para lang="en">Thrown when the Azure Translator Key or Region is not configured.</para></exception>
+    /// <exception cref="InvalidOperationException"><para lang="zh">未配置 Key 或 Region，或超时值为负数时抛出。</para><para lang="en">Thrown when Key or Region is not configured, or the timeout is negative.</para></exception>
+    /// <exception cref="Azure.RequestFailedException"><para lang="zh">Azure 翻译请求失败时抛出。</para><para lang="en">Thrown when the Azure translation request fails.</para></exception>
+    /// <exception cref="TimeoutException"><para lang="zh">请求超过配置的总超时时抛出。</para><para lang="en">Thrown when the request exceeds the configured overall timeout.</para></exception>
+    /// <exception cref="OperationCanceledException"><para lang="zh">调用方取消请求时抛出。</para><para lang="en">Thrown when the caller cancels the request.</para></exception>
     Task<IReadOnlyList<TranslatedTextItem>> TranslateAsync(string targetLanguage, string inputText, string? sourceLanguage = null, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -37,7 +40,10 @@ public interface IAzureTranslatorService
     /// <param name="sourceLanguage"><para lang="zh">可选的源语言。</para><para lang="en">The optional source language.</para></param>
     /// <param name="cancellationToken"><para lang="zh">取消令牌。</para><para lang="en">The cancellation token.</para></param>
     /// <returns><para lang="zh">翻译结果列表。</para><para lang="en">A list of translation results.</para></returns>
-    /// <exception cref="InvalidOperationException"><para lang="zh">未配置 Azure Translator 的 Key 或 Region 时抛出。</para><para lang="en">Thrown when the Azure Translator Key or Region is not configured.</para></exception>
+    /// <exception cref="InvalidOperationException"><para lang="zh">未配置 Key 或 Region，或超时值为负数时抛出。</para><para lang="en">Thrown when Key or Region is not configured, or the timeout is negative.</para></exception>
+    /// <exception cref="Azure.RequestFailedException"><para lang="zh">Azure 翻译请求失败时抛出。</para><para lang="en">Thrown when the Azure translation request fails.</para></exception>
+    /// <exception cref="TimeoutException"><para lang="zh">请求超过配置的总超时时抛出。</para><para lang="en">Thrown when the request exceeds the configured overall timeout.</para></exception>
+    /// <exception cref="OperationCanceledException"><para lang="zh">调用方取消请求时抛出。</para><para lang="en">Thrown when the caller cancels the request.</para></exception>
     Task<IReadOnlyList<TranslatedTextItem>> TranslateAsync(string targetLanguage, IEnumerable<string> content, string? sourceLanguage = null, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -49,6 +55,9 @@ public interface IAzureTranslatorService
     /// <param name="sourceLanguage"><para lang="zh">可选的源语言。</para><para lang="en">The optional source language.</para></param>
     /// <param name="cancellationToken"><para lang="zh">取消令牌。</para><para lang="en">The cancellation token.</para></param>
     /// <returns><para lang="zh">翻译结果列表。</para><para lang="en">A list of translation results.</para></returns>
-    /// <exception cref="InvalidOperationException"><para lang="zh">未配置 Azure Translator 的 Key 或 Region 时抛出。</para><para lang="en">Thrown when the Azure Translator Key or Region is not configured.</para></exception>
+    /// <exception cref="InvalidOperationException"><para lang="zh">未配置 Key 或 Region，或超时值为负数时抛出。</para><para lang="en">Thrown when Key or Region is not configured, or the timeout is negative.</para></exception>
+    /// <exception cref="Azure.RequestFailedException"><para lang="zh">Azure 翻译请求失败时抛出。</para><para lang="en">Thrown when the Azure translation request fails.</para></exception>
+    /// <exception cref="TimeoutException"><para lang="zh">请求超过配置的总超时时抛出。</para><para lang="en">Thrown when the request exceeds the configured overall timeout.</para></exception>
+    /// <exception cref="OperationCanceledException"><para lang="zh">调用方取消请求时抛出。</para><para lang="en">Thrown when the caller cancels the request.</para></exception>
     Task<IReadOnlyList<TranslatedTextItem>> TranslateAsync(IEnumerable<string> targetLanguages, IEnumerable<string> content, string? sourceLanguage = null, CancellationToken cancellationToken = default);
 }
