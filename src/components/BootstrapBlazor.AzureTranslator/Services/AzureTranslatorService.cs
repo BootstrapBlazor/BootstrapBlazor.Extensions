@@ -43,7 +43,7 @@ class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILog
         Func<TextTranslationClient, CancellationToken, Task<Response<IReadOnlyList<TranslatedTextItem>>>> translate,
         CancellationToken cancellationToken)
     {
-        var client = CreateClient(out var timeout);
+        var client = GetClient(out var timeout);
         using var timeoutSource = timeout > 0 ? CancellationTokenSource.CreateLinkedTokenSource(cancellationToken) : null;
         timeoutSource?.CancelAfter(timeout);
         try
@@ -62,7 +62,7 @@ class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILog
         }
     }
 
-    private TextTranslationClient CreateClient(out int timeout)
+    private TextTranslationClient GetClient(out int timeout)
     {
         lock (_clientLock)
         {
