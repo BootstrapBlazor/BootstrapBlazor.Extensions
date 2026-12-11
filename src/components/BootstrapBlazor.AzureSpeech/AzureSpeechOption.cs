@@ -14,7 +14,7 @@ public class AzureSpeechOption
     /// <summary>
     /// <para lang="zh">获取或设置 Azure Speech 资源的订阅密钥。</para>
     /// <para lang="en">Gets or sets the subscription key for the Azure Speech resource.</para>
-    /// <para><version>11.0.1</version></para>
+    /// <para><version>11.1.0</version></para>
     /// </summary>
     [NotNull]
     public string? Key { get; set; }
@@ -22,13 +22,15 @@ public class AzureSpeechOption
     /// <summary>
     /// <para lang="zh">获取或设置 Azure Speech 资源的 HTTPS 终结点 URL。</para>
     /// <para lang="en">Gets or sets the HTTPS endpoint URL for the Azure Speech resource.</para>
-    /// <para><version>11.0.1</version></para>
+    /// <para><version>11.1.0</version></para>
     /// </summary>
     [NotNull]
     public string? EndPoint { get; set; }
 
     /// <summary>
-    /// 
+    /// <para lang="zh">获取或设置语音合成使用的声音名称。</para>
+    /// <para lang="en">Gets or sets the voice name used for speech synthesis.</para>
+    /// <para><version>11.1.0</version></para>
     /// </summary>
     public string? SpeechSynthesisVoiceName { get; set; }
 

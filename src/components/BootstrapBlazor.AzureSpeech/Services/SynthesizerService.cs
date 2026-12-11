@@ -9,21 +9,11 @@ using Microsoft.JSInterop;
 
 namespace BootstrapBlazor.Components;
 
-/// <summary>
-/// <para lang="zh">语音合成服务</para>
-/// <para lang="en">Speech Synthesis Service</para>
-/// <para><version>11.1.0</version></para>
-/// </summary>
-/// <param name="options">Azure Speech 配置 / Azure Speech options.</param>
-/// <param name="runtime">JavaScript 运行时 / JavaScript runtime.</param>
-/// <param name="factory">HTTP 客户端工厂 / HTTP client factory.</param>
-/// <param name="cache">令牌缓存 / Token cache.</param>
-/// <param name="logger">日志记录器 / Logger.</param>
 sealed class SynthesizerService(IOptionsMonitor<AzureSpeechOption> options,
     IJSRuntime runtime,
     IHttpClientFactory factory,
     IMemoryCache cache,
-    ILogger<SynthesizerService> logger) : ISynthesizerService, IAsyncDisposable
+    ILogger<SynthesizerService> logger) : ISynthesizerService
 {
     private DotNetObjectReference<SynthesizerService>? _interop;
 
@@ -35,15 +25,6 @@ sealed class SynthesizerService(IOptionsMonitor<AzureSpeechOption> options,
 
     private Func<SynthesizerStatus, string?, Task>? _callback;
 
-    /// <summary>
-    /// <para lang="zh">启动一次合成并通过回调返回状态和错误。</para>
-    /// <para lang="en">Starts one synthesis operation and reports status and errors through a callback.</para>
-    /// <para><version>11.1.0</version></para>
-    /// </summary>
-    /// <param name="inputText">待合成文本 / Text to synthesize.</param>
-    /// <param name="speechSynthesisLanguage">合成语言代码 / Synthesis language code.</param>
-    /// <param name="callback">可选合成回调 / Optional synthesis callback.</param>
-    /// <returns>启动任务 / The start task.</returns>
     public async Task SynthesizerOnceAsync(string inputText, string speechSynthesisLanguage, Func<SynthesizerStatus, string?, Task>? callback)
     {
         _isSynthesizing = true;
@@ -65,7 +46,6 @@ sealed class SynthesizerService(IOptionsMonitor<AzureSpeechOption> options,
         }
     }
 
-    /// <inheritdoc />
     public async Task CloseAsync()
     {
         _isSynthesizing = false;
@@ -87,14 +67,6 @@ sealed class SynthesizerService(IOptionsMonitor<AzureSpeechOption> options,
         _callback = null;
     }
 
-    /// <summary>
-    /// <para lang="zh">接收并转发浏览器端的合成状态及错误。</para>
-    /// <para lang="en">Receives and forwards browser-side synthesis status and errors.</para>
-    /// <para><version>11.1.0</version></para>
-    /// </summary>
-    /// <param name="status">合成状态 / Synthesis status.</param>
-    /// <param name="error">错误详情 / Error details.</param>
-    /// <returns>回调任务 / The callback task.</returns>
     [JSInvokable]
     public async Task Callback(SynthesizerStatus status, string? error)
     {
@@ -113,37 +85,22 @@ sealed class SynthesizerService(IOptionsMonitor<AzureSpeechOption> options,
         if (callback is not null) await callback(status, error);
     }
 
-    /// <summary>
-    /// <para lang="zh">释放合成服务及浏览器端资源。</para>
-    /// <para lang="en">Disposes the synthesis service and its browser resources.</para>
-    /// <para><version>11.1.0</version></para>
-    /// </summary>
-    /// <returns>释放任务 / The disposal task.</returns>
     public async ValueTask DisposeAsync()
     {
-        try
+        await CloseAsync();
+        _interop?.Dispose();
+        if (_module is not null)
         {
-            await CloseAsync();
-        }
-        catch (JSDisconnectedException ex)
-        {
-            logger.LogDebug(ex, "The browser disconnected while closing speech synthesis.");
-        }
-        finally
-        {
-            _interop?.Dispose();
-            if (_module is not null)
+            try
             {
-                try
-                {
-                    await _module.DisposeAsync();
-                }
-                catch (JSDisconnectedException ex)
-                {
-                    logger.LogDebug(ex, "The browser disconnected while disposing the speech module.");
-                }
+                await _module.DisposeAsync();
+            }
+            catch (JSDisconnectedException ex)
+            {
+                logger.LogDebug(ex, "The browser disconnected while disposing the speech module.");
             }
         }
+
         GC.SuppressFinalize(this);
     }
 }
