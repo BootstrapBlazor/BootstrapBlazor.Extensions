@@ -19,7 +19,7 @@ namespace BootstrapBlazor.Components;
 /// <param name="factory">HTTP 客户端工厂 / HTTP client factory.</param>
 /// <param name="cache">令牌缓存 / Token cache.</param>
 /// <param name="logger">日志记录器 / Logger.</param>
-public sealed class SynthesizerService(IOptionsMonitor<AzureSpeechOption> options,
+sealed class SynthesizerService(IOptionsMonitor<AzureSpeechOption> options,
     IJSRuntime runtime,
     IHttpClientFactory factory,
     IMemoryCache cache,
@@ -35,12 +35,6 @@ public sealed class SynthesizerService(IOptionsMonitor<AzureSpeechOption> option
 
     private Func<SynthesizerStatus, string?, Task>? _callback;
 
-    private bool _disposed;
-
-    /// <inheritdoc />
-    public Task SynthesizerOnceAsync(string inputText, string speechSynthesisLanguage)
-        => SynthesizerOnceCoreAsync(inputText, speechSynthesisLanguage, null);
-
     /// <summary>
     /// <para lang="zh">启动一次合成并通过回调返回状态和错误。</para>
     /// <para lang="en">Starts one synthesis operation and reports status and errors through a callback.</para>
@@ -50,10 +44,7 @@ public sealed class SynthesizerService(IOptionsMonitor<AzureSpeechOption> option
     /// <param name="speechSynthesisLanguage">合成语言代码 / Synthesis language code.</param>
     /// <param name="callback">可选合成回调 / Optional synthesis callback.</param>
     /// <returns>启动任务 / The start task.</returns>
-    public Task SynthesizerOnceAsync(string inputText, string speechSynthesisLanguage, Func<SynthesizerStatus, string?, Task>? callback)
-        => SynthesizerOnceCoreAsync(inputText, speechSynthesisLanguage, callback);
-
-    private async Task SynthesizerOnceCoreAsync(string inputText, string speechSynthesisLanguage, Func<SynthesizerStatus, string?, Task>? callback)
+    public async Task SynthesizerOnceAsync(string inputText, string speechSynthesisLanguage, Func<SynthesizerStatus, string?, Task>? callback)
     {
         _isSynthesizing = true;
         _callback = callback;
@@ -61,18 +52,8 @@ public sealed class SynthesizerService(IOptionsMonitor<AzureSpeechOption> option
         {
             var azureSpeechOption = options.CurrentValue;
             _provider ??= new SpeechTokenProvider(azureSpeechOption, factory, cache);
+            _module ??= await runtime.InvokeAsync<IJSObjectReference>("import", "./_content/BootstrapBlazor.AzureSpeech/js/speech.js");
             var token = await _provider.GetTokenAsync();
-            if (!_isSynthesizing) return;
-            if (_module is null)
-            {
-                var module = await runtime.InvokeAsync<IJSObjectReference>("import", "./_content/BootstrapBlazor.AzureSpeech/js/speech.js");
-                if (!_isSynthesizing)
-                {
-                    await module.DisposeAsync();
-                    return;
-                }
-                _module = module;
-            }
             _interop ??= DotNetObjectReference.Create(this);
             await _module.InvokeVoidAsync("bb_azure_speech_synthesizerOnce", _interop, nameof(Callback), token, azureSpeechOption.EndPoint, speechSynthesisLanguage, azureSpeechOption.SpeechSynthesisVoiceName, inputText);
         }
@@ -87,18 +68,23 @@ public sealed class SynthesizerService(IOptionsMonitor<AzureSpeechOption> option
     /// <inheritdoc />
     public async Task CloseAsync()
     {
-        var isSynthesizing = _isSynthesizing;
-        var callback = _callback;
         _isSynthesizing = false;
+        try
+        {
+            if (_module != null)
+            {
+                await _module.InvokeVoidAsync("bb_azure_close_synthesizer");
+            }
+            if (_callback != null)
+            {
+                await _callback(SynthesizerStatus.Cancel, null);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error occurred while closing the synthesizer.");
+        }
         _callback = null;
-        if (isSynthesizing && _module is not null)
-        {
-            await _module.InvokeVoidAsync("bb_azure_close_synthesizer");
-        }
-        if (isSynthesizing && callback is not null)
-        {
-            await callback(SynthesizerStatus.Cancel, null);
-        }
     }
 
     /// <summary>
@@ -135,8 +121,6 @@ public sealed class SynthesizerService(IOptionsMonitor<AzureSpeechOption> option
     /// <returns>释放任务 / The disposal task.</returns>
     public async ValueTask DisposeAsync()
     {
-        if (_disposed) return;
-        _disposed = true;
         try
         {
             await CloseAsync();
