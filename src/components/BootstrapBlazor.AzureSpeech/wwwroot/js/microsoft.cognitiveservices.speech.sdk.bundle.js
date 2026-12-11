@@ -8,7 +8,11 @@
 
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
-    Object.defineProperty(o, k2, { enumerable: true, get: function() { return m[k]; } });
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
 }) : (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     o[k2] = m[k];
@@ -28,7 +32,6 @@ void new Exports_js_1.AgentConfig();
 __exportStar(__webpack_require__(85), exports);
 
 
-
 /***/ }),
 /* 2 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
@@ -39,7 +42,11 @@ __exportStar(__webpack_require__(85), exports);
 // Licensed under the MIT license.
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
-    Object.defineProperty(o, k2, { enumerable: true, get: function() { return m[k]; } });
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
 }) : (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     o[k2] = m[k];
@@ -48,7 +55,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
     for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.AutoDetectSourceLanguagesOpenRangeOptionName = exports.ForceDictationPropertyName = exports.ServicePropertiesPropertyName = exports.CancellationErrorCodePropertyName = exports.OutputFormatPropertyName = exports.SpeechSynthesisAdapter = exports.AvatarSynthesisAdapter = void 0;
+exports.AutoDetectSourceLanguagesOpenRangeOptionName = exports.ModelOptionsPropertyName = exports.ModelNamePropertyName = exports.ForceDictationPropertyName = exports.ServicePropertiesPropertyName = exports.CancellationErrorCodePropertyName = exports.OutputFormatPropertyName = exports.SpeechSynthesisAdapter = exports.AvatarSynthesisAdapter = void 0;
 // Make sure not to export internal modules.
 //
 __exportStar(__webpack_require__(3), exports);
@@ -58,18 +65,15 @@ __exportStar(__webpack_require__(62), exports);
 __exportStar(__webpack_require__(63), exports);
 __exportStar(__webpack_require__(64), exports);
 __exportStar(__webpack_require__(65), exports);
-__exportStar(__webpack_require__(202), exports);
-__exportStar(__webpack_require__(203), exports);
-__exportStar(__webpack_require__(204), exports);
 __exportStar(__webpack_require__(205), exports);
 __exportStar(__webpack_require__(206), exports);
 __exportStar(__webpack_require__(207), exports);
 __exportStar(__webpack_require__(208), exports);
 __exportStar(__webpack_require__(209), exports);
-__exportStar(__webpack_require__(180), exports);
+__exportStar(__webpack_require__(210), exports);
 __exportStar(__webpack_require__(211), exports);
 __exportStar(__webpack_require__(212), exports);
-__exportStar(__webpack_require__(213), exports);
+__exportStar(__webpack_require__(181), exports);
 __exportStar(__webpack_require__(214), exports);
 __exportStar(__webpack_require__(215), exports);
 __exportStar(__webpack_require__(216), exports);
@@ -78,33 +82,37 @@ __exportStar(__webpack_require__(218), exports);
 __exportStar(__webpack_require__(219), exports);
 __exportStar(__webpack_require__(220), exports);
 __exportStar(__webpack_require__(221), exports);
+__exportStar(__webpack_require__(222), exports);
 __exportStar(__webpack_require__(223), exports);
 __exportStar(__webpack_require__(224), exports);
-__exportStar(__webpack_require__(225), exports);
 __exportStar(__webpack_require__(226), exports);
+__exportStar(__webpack_require__(227), exports);
 __exportStar(__webpack_require__(228), exports);
-__exportStar(__webpack_require__(230), exports);
+__exportStar(__webpack_require__(229), exports);
 __exportStar(__webpack_require__(231), exports);
 __exportStar(__webpack_require__(233), exports);
-__exportStar(__webpack_require__(239), exports);
-__exportStar(__webpack_require__(240), exports);
-__exportStar(__webpack_require__(244), exports);
-__exportStar(__webpack_require__(245), exports);
+__exportStar(__webpack_require__(234), exports);
+__exportStar(__webpack_require__(236), exports);
+__exportStar(__webpack_require__(242), exports);
+__exportStar(__webpack_require__(243), exports);
 __exportStar(__webpack_require__(247), exports);
-var AvatarSynthesisAdapter_js_1 = __webpack_require__(248);
-Object.defineProperty(exports, "AvatarSynthesisAdapter", ({ enumerable: true, get: function () { return AvatarSynthesisAdapter_js_1.AvatarSynthesisAdapter; } }));
-var SpeechSynthesisAdapter_js_1 = __webpack_require__(249);
-Object.defineProperty(exports, "SpeechSynthesisAdapter", ({ enumerable: true, get: function () { return SpeechSynthesisAdapter_js_1.SpeechSynthesisAdapter; } }));
+__exportStar(__webpack_require__(248), exports);
 __exportStar(__webpack_require__(250), exports);
-__exportStar(__webpack_require__(251), exports);
-__exportStar(__webpack_require__(252), exports);
+var AvatarSynthesisAdapter_js_1 = __webpack_require__(251);
+Object.defineProperty(exports, "AvatarSynthesisAdapter", ({ enumerable: true, get: function () { return AvatarSynthesisAdapter_js_1.AvatarSynthesisAdapter; } }));
+var SpeechSynthesisAdapter_js_1 = __webpack_require__(252);
+Object.defineProperty(exports, "SpeechSynthesisAdapter", ({ enumerable: true, get: function () { return SpeechSynthesisAdapter_js_1.SpeechSynthesisAdapter; } }));
 __exportStar(__webpack_require__(253), exports);
+__exportStar(__webpack_require__(254), exports);
+__exportStar(__webpack_require__(255), exports);
+__exportStar(__webpack_require__(256), exports);
 exports.OutputFormatPropertyName = "OutputFormat";
 exports.CancellationErrorCodePropertyName = "CancellationErrorCode";
 exports.ServicePropertiesPropertyName = "ServiceProperties";
 exports.ForceDictationPropertyName = "ForceDictation";
+exports.ModelNamePropertyName = "SPEECH-ModelName";
+exports.ModelOptionsPropertyName = "SPEECH-ModelOptions";
 exports.AutoDetectSourceLanguagesOpenRangeOptionName = "UND";
-
 
 
 /***/ }),
@@ -161,7 +169,6 @@ class CognitiveSubscriptionKeyAuthentication {
 exports.CognitiveSubscriptionKeyAuthentication = CognitiveSubscriptionKeyAuthentication;
 
 
-
 /***/ }),
 /* 4 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
@@ -172,7 +179,11 @@ exports.CognitiveSubscriptionKeyAuthentication = CognitiveSubscriptionKeyAuthent
 // Licensed under the MIT license.
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
-    Object.defineProperty(o, k2, { enumerable: true, get: function() { return m[k]; } });
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
 }) : (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     o[k2] = m[k];
@@ -216,7 +227,6 @@ __exportStar(__webpack_require__(55), exports);
 __exportStar(__webpack_require__(56), exports);
 __exportStar(__webpack_require__(57), exports);
 __exportStar(__webpack_require__(58), exports);
-
 
 
 /***/ }),
@@ -309,7 +319,6 @@ class AudioStreamNodeErrorEvent extends AudioStreamNodeEvent {
 exports.AudioStreamNodeErrorEvent = AudioStreamNodeErrorEvent;
 
 
-
 /***/ }),
 /* 6 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
@@ -328,7 +337,7 @@ var EventType;
     EventType[EventType["Warning"] = 2] = "Warning";
     EventType[EventType["Error"] = 3] = "Error";
     EventType[EventType["None"] = 4] = "None";
-})(EventType = exports.EventType || (exports.EventType = {}));
+})(EventType || (exports.EventType = EventType = {}));
 class PlatformEvent {
     constructor(eventName, eventType) {
         this.privName = eventName;
@@ -356,7 +365,6 @@ class PlatformEvent {
 exports.PlatformEvent = PlatformEvent;
 
 
-
 /***/ }),
 /* 7 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
@@ -372,7 +380,6 @@ const createGuid = () => (0, uuid_1.v4)();
 exports.createGuid = createGuid;
 const createNoDashGuid = () => createGuid().replace(new RegExp("-", "g"), "").toUpperCase();
 exports.createNoDashGuid = createNoDashGuid;
-
 
 
 /***/ }),
@@ -1302,7 +1309,6 @@ class ConnectionRedirectEvent extends ConnectionEvent {
 exports.ConnectionRedirectEvent = ConnectionRedirectEvent;
 
 
-
 /***/ }),
 /* 30 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
@@ -1320,7 +1326,7 @@ var MessageType;
 (function (MessageType) {
     MessageType[MessageType["Text"] = 0] = "Text";
     MessageType[MessageType["Binary"] = 1] = "Binary";
-})(MessageType = exports.MessageType || (exports.MessageType = {}));
+})(MessageType || (exports.MessageType = MessageType = {}));
 class ConnectionMessage {
     constructor(messageType, body, headers, id) {
         this.privBody = null;
@@ -1369,7 +1375,6 @@ class ConnectionMessage {
     }
 }
 exports.ConnectionMessage = ConnectionMessage;
-
 
 
 /***/ }),
@@ -1452,7 +1457,6 @@ class ObjectDisposedError extends Error {
 exports.ObjectDisposedError = ObjectDisposedError;
 
 
-
 /***/ }),
 /* 32 */
 /***/ ((__unused_webpack_module, exports) => {
@@ -1476,7 +1480,6 @@ class ConnectionOpenResponse {
     }
 }
 exports.ConnectionOpenResponse = ConnectionOpenResponse;
-
 
 
 /***/ }),
@@ -1520,7 +1523,6 @@ class DeferralMap {
 exports.DeferralMap = DeferralMap;
 
 
-
 /***/ }),
 /* 34 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
@@ -1550,7 +1552,6 @@ class SendingAgentContextMessageEvent extends DialogEvent {
 exports.SendingAgentContextMessageEvent = SendingAgentContextMessageEvent;
 
 
-
 /***/ }),
 /* 35 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
@@ -1576,7 +1577,6 @@ class Events {
 }
 exports.Events = Events;
 Events.privInstance = new EventSource_js_1.EventSource();
-
 
 
 /***/ }),
@@ -1653,7 +1653,6 @@ class EventSource {
 exports.EventSource = EventSource;
 
 
-
 /***/ }),
 /* 37 */
 /***/ ((__unused_webpack_module, exports) => {
@@ -1663,7 +1662,6 @@ exports.EventSource = EventSource;
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT license.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-
 
 
 /***/ }),
@@ -1682,8 +1680,7 @@ var ConnectionState;
     ConnectionState[ConnectionState["Connected"] = 1] = "Connected";
     ConnectionState[ConnectionState["Connecting"] = 2] = "Connecting";
     ConnectionState[ConnectionState["Disconnected"] = 3] = "Disconnected";
-})(ConnectionState = exports.ConnectionState || (exports.ConnectionState = {}));
-
+})(ConnectionState || (exports.ConnectionState = ConnectionState = {}));
 
 
 /***/ }),
@@ -1697,7 +1694,6 @@ var ConnectionState;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 
 
-
 /***/ }),
 /* 40 */
 /***/ ((__unused_webpack_module, exports) => {
@@ -1707,7 +1703,6 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT license.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-
 
 
 /***/ }),
@@ -1721,7 +1716,6 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 
 
-
 /***/ }),
 /* 42 */
 /***/ ((__unused_webpack_module, exports) => {
@@ -1731,7 +1725,6 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT license.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-
 
 
 /***/ }),
@@ -1745,7 +1738,6 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 
 
-
 /***/ }),
 /* 44 */
 /***/ ((__unused_webpack_module, exports) => {
@@ -1753,7 +1745,6 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 "use strict";
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-
 
 
 /***/ }),
@@ -1767,7 +1758,6 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 
 
-
 /***/ }),
 /* 46 */
 /***/ ((__unused_webpack_module, exports) => {
@@ -1777,7 +1767,6 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT license.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-
 
 
 /***/ }),
@@ -1992,7 +1981,6 @@ class List {
 exports.List = List;
 
 
-
 /***/ }),
 /* 48 */
 /***/ ((__unused_webpack_module, exports) => {
@@ -2002,14 +1990,15 @@ exports.List = List;
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT license.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.marshalPromiseToCallbacks = exports.Sink = exports.Deferred = exports.PromiseResultEventSource = exports.PromiseResult = exports.PromiseState = void 0;
+exports.Sink = exports.Deferred = exports.PromiseResultEventSource = exports.PromiseResult = exports.PromiseState = void 0;
+exports.marshalPromiseToCallbacks = marshalPromiseToCallbacks;
 /* eslint-disable max-classes-per-file, @typescript-eslint/typedef */
 var PromiseState;
 (function (PromiseState) {
     PromiseState[PromiseState["None"] = 0] = "None";
     PromiseState[PromiseState["Resolved"] = 1] = "Resolved";
     PromiseState[PromiseState["Rejected"] = 2] = "Rejected";
-})(PromiseState = exports.PromiseState || (exports.PromiseState = {}));
+})(PromiseState || (exports.PromiseState = PromiseState = {}));
 class PromiseResult {
     constructor(promiseResultEventSource) {
         this.throwIfError = () => {
@@ -2204,8 +2193,6 @@ function marshalPromiseToCallbacks(promise, cb, err) {
         }
     });
 }
-exports.marshalPromiseToCallbacks = marshalPromiseToCallbacks;
-
 
 
 /***/ }),
@@ -2270,6 +2257,27 @@ class Queue {
     length() {
         this.throwIfDispose();
         return this.privList.length();
+    }
+    // Removes the pending dequeue requests, so that items added later are not handed to them.
+    // Their promises are left pending on purpose. Once removed here, nothing references the
+    // deferrals, so they and any continuations awaiting them are garbage collected; this does
+    // not leak. They must not be resolved instead: a caller such as Stream.read() treats an
+    // undefined or end-of-stream item as end of stream and disposes this queue, which would
+    // end the stream for every later reader.
+    cancelPendingDequeues() {
+        if (this.isDisposed() || this.privIsDisposing) {
+            return;
+        }
+        const remaining = new List_js_1.List();
+        while (this.privSubscribers.length() > 0) {
+            const subscriber = this.privSubscribers.removeFirst();
+            if (subscriber.type !== SubscriberType.Dequeue) {
+                remaining.add(subscriber);
+            }
+        }
+        while (remaining.length() > 0) {
+            this.privSubscribers.add(remaining.removeFirst());
+        }
     }
     isDisposed() {
         return this.privSubscribers == null;
@@ -2384,7 +2392,6 @@ class Queue {
 exports.Queue = Queue;
 
 
-
 /***/ }),
 /* 50 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
@@ -2440,7 +2447,6 @@ class RawWebsocketMessage {
     }
 }
 exports.RawWebsocketMessage = RawWebsocketMessage;
-
 
 
 /***/ }),
@@ -2506,7 +2512,6 @@ class RiffPcmEncoder {
     }
 }
 exports.RiffPcmEncoder = RiffPcmEncoder;
-
 
 
 /***/ }),
@@ -2578,6 +2583,14 @@ class Stream {
             this.privReaderQueue = new Queue_js_1.Queue();
         }
     }
+    // Cancels reads that are waiting for data: data written later goes to the next reader.
+    // The cancelled reads never complete. This is safe: nothing references them afterwards,
+    // so they are garbage collected. They are deliberately not resolved with an end-of-stream
+    // chunk, because read() disposes the reader queue on end of stream, which would end the
+    // stream for the next reader as well (see Queue.cancelPendingDequeues).
+    cancelPendingReads() {
+        this.privReaderQueue.cancelPendingDequeues();
+    }
     throwIfClosed() {
         if (this.privIsWriteEnded) {
             throw new Error_js_1.InvalidOperationError("Stream closed");
@@ -2585,7 +2598,6 @@ class Stream {
     }
 }
 exports.Stream = Stream;
-
 
 
 /***/ }),
@@ -2612,8 +2624,7 @@ var TranslationStatus;
      * @member TranslationStatus.Error
      */
     TranslationStatus[TranslationStatus["Error"] = 1] = "Error";
-})(TranslationStatus = exports.TranslationStatus || (exports.TranslationStatus = {}));
-
+})(TranslationStatus || (exports.TranslationStatus = TranslationStatus = {}));
 
 
 /***/ }),
@@ -2666,20 +2677,35 @@ class ChunkedArrayBufferStream extends Exports_js_1.Stream {
             }
         }
     }
+    // Inline commit: queues a marker after all audio written so far, including any
+    // partially filled chunk, which is written out first as a short chunk.
+    writeCommitMarker(marker) {
+        this.flush();
+        super.writeStreamChunk({
+            buffer: null,
+            commit: marker,
+            isEnd: false,
+            timeReceived: Date.now(),
+        });
+    }
     close() {
         // Send whatever is pending, then close the base class.
+        this.flush();
+        super.close();
+    }
+    flush() {
         if (0 !== this.privNextBufferReadyBytes && !this.isClosed) {
             super.writeStreamChunk({
                 buffer: this.privNextBufferToWrite.slice(0, this.privNextBufferReadyBytes),
                 isEnd: false,
                 timeReceived: this.privNextBufferStartTime,
             });
+            this.privNextBufferReadyBytes = 0;
+            this.privNextBufferToWrite = undefined;
         }
-        super.close();
     }
 }
 exports.ChunkedArrayBufferStream = ChunkedArrayBufferStream;
-
 
 
 /***/ }),
@@ -2691,7 +2717,6 @@ exports.ChunkedArrayBufferStream = ChunkedArrayBufferStream;
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT license.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-
 
 
 /***/ }),
@@ -2797,7 +2822,6 @@ Timeout.workerTimers = null;
 Timeout.clearTimeout = (timerId) => Timeout.timers().clearTimeout(timerId);
 Timeout.setTimeout = (func, delay) => Timeout.timers().setTimeout(func, delay);
 Timeout.timers = Timeout.loadWorkerTimers();
-
 
 
 /***/ }),
@@ -2927,7 +2951,6 @@ class OCSPCacheUpdateErrorEvent extends OCSPEvent {
 exports.OCSPCacheUpdateErrorEvent = OCSPCacheUpdateErrorEvent;
 
 
-
 /***/ }),
 /* 58 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
@@ -2949,7 +2972,6 @@ class BackgroundEvent extends Exports_js_1.PlatformEvent {
     }
 }
 exports.BackgroundEvent = BackgroundEvent;
-
 
 
 /***/ }),
@@ -2983,7 +3005,6 @@ HeaderNames.ContinuationToken = "X-Continuation-Token";
 HeaderNames.ContinuationAudioStreamOffset = "X-Continuation-Audio-Streams-1-Offset";
 
 
-
 /***/ }),
 /* 60 */
 /***/ ((__unused_webpack_module, exports) => {
@@ -3007,7 +3028,6 @@ class AuthInfo {
     }
 }
 exports.AuthInfo = AuthInfo;
-
 
 
 /***/ }),
@@ -3045,7 +3065,6 @@ exports.CognitiveTokenAuthentication = CognitiveTokenAuthentication;
 CognitiveTokenAuthentication.privTokenPrefix = "Bearer ";
 
 
-
 /***/ }),
 /* 62 */
 /***/ ((__unused_webpack_module, exports) => {
@@ -3057,7 +3076,6 @@ CognitiveTokenAuthentication.privTokenPrefix = "Bearer ";
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 
 
-
 /***/ }),
 /* 63 */
 /***/ ((__unused_webpack_module, exports) => {
@@ -3067,7 +3085,6 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT license.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-
 
 
 /***/ }),
@@ -3164,7 +3181,7 @@ var RecognitionCompletionStatus;
     RecognitionCompletionStatus[RecognitionCompletionStatus["ConnectError"] = 7] = "ConnectError";
     RecognitionCompletionStatus[RecognitionCompletionStatus["ClientRecognitionActivityTimeout"] = 8] = "ClientRecognitionActivityTimeout";
     RecognitionCompletionStatus[RecognitionCompletionStatus["UnknownError"] = 9] = "UnknownError";
-})(RecognitionCompletionStatus = exports.RecognitionCompletionStatus || (exports.RecognitionCompletionStatus = {}));
+})(RecognitionCompletionStatus || (exports.RecognitionCompletionStatus = RecognitionCompletionStatus = {}));
 class RecognitionEndedEvent extends SpeechRecognitionEvent {
     constructor(requestId, audioSourceId, audioNodeId, authFetchEventId, sessionId, serviceTag, status, error) {
         super("RecognitionEndedEvent", requestId, sessionId, status === RecognitionCompletionStatus.Success ? Exports_js_1.EventType.Info : Exports_js_1.EventType.Error);
@@ -3197,7 +3214,6 @@ class RecognitionEndedEvent extends SpeechRecognitionEvent {
 exports.RecognitionEndedEvent = RecognitionEndedEvent;
 
 
-
 /***/ }),
 /* 65 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
@@ -3212,21 +3228,23 @@ const Exports_js_1 = __webpack_require__(66);
 const Exports_js_2 = __webpack_require__(4);
 const Exports_js_3 = __webpack_require__(85);
 const Exports_js_4 = __webpack_require__(2);
-const SpeechConnectionMessage_Internal_js_1 = __webpack_require__(188);
-const Segmentation_js_1 = __webpack_require__(189);
-const PhraseDetectionContext_js_1 = __webpack_require__(116);
-const OnSuccess_js_1 = __webpack_require__(190);
-const InterimResults_js_1 = __webpack_require__(191);
-const LanguageIdContext_js_1 = __webpack_require__(192);
-const OnSuccess_js_2 = __webpack_require__(193);
-const OnUnknown_js_1 = __webpack_require__(194);
-const InterimResults_js_2 = __webpack_require__(195);
-const PhraseResults_js_1 = __webpack_require__(196);
-const OnSuccess_js_3 = __webpack_require__(197);
-const InteractiveEnrichmentOptions_js_1 = __webpack_require__(198);
-const ConversationEnrichmentOptions_js_1 = __webpack_require__(199);
-const DictationEnrichmentOptions_js_1 = __webpack_require__(200);
-const DisfluencyMode_js_1 = __webpack_require__(201);
+const InlineCommitSender_js_1 = __webpack_require__(189);
+const InlineCommitTracker_js_1 = __webpack_require__(190);
+const SpeechConnectionMessage_Internal_js_1 = __webpack_require__(191);
+const Segmentation_js_1 = __webpack_require__(192);
+const PhraseDetectionContext_js_1 = __webpack_require__(117);
+const OnSuccess_js_1 = __webpack_require__(193);
+const InterimResults_js_1 = __webpack_require__(194);
+const LanguageIdContext_js_1 = __webpack_require__(195);
+const OnSuccess_js_2 = __webpack_require__(196);
+const OnUnknown_js_1 = __webpack_require__(197);
+const InterimResults_js_2 = __webpack_require__(198);
+const PhraseResults_js_1 = __webpack_require__(199);
+const OnSuccess_js_3 = __webpack_require__(200);
+const InteractiveEnrichmentOptions_js_1 = __webpack_require__(201);
+const ConversationEnrichmentOptions_js_1 = __webpack_require__(202);
+const DictationEnrichmentOptions_js_1 = __webpack_require__(203);
+const DisfluencyMode_js_1 = __webpack_require__(204);
 class ServiceRecognizerBase {
     constructor(authentication, connectionFactory, audioSource, recognizerConfig, recognizer) {
         // A promise for a configured connection.
@@ -3239,6 +3257,10 @@ class ServiceRecognizerBase {
         this.privIsLiveAudio = false;
         this.privAverageBytesPerMs = 0;
         this.privEnableReliableReconnect = false;
+        // Inline commit: unacknowledged commits of the current session, and a commit held until
+        // the current turn has sent its first audio message (the wave header), which opens the
+        // turn for the service.
+        this.privCommitSender = new InlineCommitSender_js_1.InlineCommitSender(() => this.privRequestSession.requestId);
         this.privEnableSpeakerId = false;
         this.privExpectContentAssessmentResponse = false;
         this.recognizeOverride = undefined;
@@ -3318,10 +3340,10 @@ class ServiceRecognizerBase {
             const categoryId = this.privRecognizerConfig.parameters.getProperty(Exports_js_3.PropertyId.SpeechServiceConnection_TranslationCategoryId, undefined);
             const action = (translationVoice !== undefined) ? OnSuccess_js_1.NextAction.Synthesize : OnSuccess_js_1.NextAction.None;
             this.privSpeechContext.getContext().translation = {
-                onPassthrough: { action },
+                onPassthrough: { action }, // Add onPassthrough with same action
                 onSuccess: { action },
                 output: {
-                    includePassThroughResults: true,
+                    includePassThroughResults: true, // Explicitly set pass-through results
                     interimResults: { mode: InterimResults_js_1.Mode.Always }
                 },
                 targetLanguages: languages,
@@ -3440,6 +3462,15 @@ class ServiceRecognizerBase {
         // No longer setting translation-specific configuration here
         // This is now handled in setTranslationJson and setupTranslationWithLanguageId methods
         this.privSpeechContext.getContext().phraseDetection = phraseDetection;
+    }
+    setModelJson() {
+        // The model name/options are advanced, service-level properties set via the generic
+        // property bag (mirrors the C++ SPEECH-ModelName / SPEECH-ModelOptions properties).
+        const modelName = this.privRecognizerConfig.parameters.getProperty(Exports_js_4.ModelNamePropertyName, undefined);
+        if (modelName) {
+            const modelOptions = this.privRecognizerConfig.parameters.getProperty(Exports_js_4.ModelOptionsPropertyName, undefined);
+            this.privSpeechContext.setModel(modelName, modelOptions);
+        }
     }
     setOutputDetailLevelJson() {
         const requestWordLevelTimestamps = this.privRecognizerConfig.parameters.getProperty(Exports_js_3.PropertyId.SpeechServiceResponse_RequestWordLevelTimestamps, "false").toLowerCase();
@@ -3678,9 +3709,11 @@ class ServiceRecognizerBase {
         this.setProfanityOptionJson();
         this.setPostProcessingOptionJson();
         this.setStableIntermediateThresholdJson();
+        this.setModelJson();
         this.privSuccessCallback = successCallback;
         this.privErrorCallback = errorCallBack;
         this.privRequestSession.startNewRecognition();
+        this.privCommitSender.reset("start of a new recognition");
         this.privRequestSession.listenForServiceTelemetry(this.privAudioSource.events);
         if (this.privEnableReliableReconnect) {
             this.privContinuationState.reset();
@@ -3734,6 +3767,7 @@ class ServiceRecognizerBase {
             }
             finally {
                 await this.privRequestSession.dispose();
+                this.privCommitSender.reset("end of recognition");
             }
         }
         return;
@@ -3872,7 +3906,7 @@ class ServiceRecognizerBase {
                         }
                         break;
                     case "speech.startdetected":
-                        const speechStartDetected = Exports_js_4.SpeechDetected.fromJSON(connectionMessage.textBody, this.privRequestSession.currentTurnAudioOffset);
+                        const speechStartDetected = Exports_js_4.SpeechDetected.fromJSON(connectionMessage.textBody, this.serviceOffsetBase);
                         const speechStartEventArgs = new Exports_js_3.RecognitionEventArgs(speechStartDetected.Offset, this.privRequestSession.sessionId);
                         if (!!this.privRecognizer.speechStartDetected) {
                             this.privRecognizer.speechStartDetected(this.privRecognizer, speechStartEventArgs);
@@ -3887,13 +3921,14 @@ class ServiceRecognizerBase {
                             // If the request was empty, the JSON returned is empty.
                             json = "{ Offset: 0 }";
                         }
-                        const speechStopDetected = Exports_js_4.SpeechDetected.fromJSON(json, this.privRequestSession.currentTurnAudioOffset);
-                        const speechStopEventArgs = new Exports_js_3.RecognitionEventArgs(speechStopDetected.Offset + this.privRequestSession.currentTurnAudioOffset, this.privRequestSession.sessionId);
+                        const speechStopDetected = Exports_js_4.SpeechDetected.fromJSON(json, this.serviceOffsetBase);
+                        const speechStopEventArgs = new Exports_js_3.RecognitionEventArgs(speechStopDetected.Offset, this.privRequestSession.sessionId);
                         if (!!this.privRecognizer.speechEndDetected) {
                             this.privRecognizer.speechEndDetected(this.privRecognizer, speechStopEventArgs);
                         }
                         break;
                     case "turn.end":
+                        this.privCommitSender.onTurnClosed("the turn ended");
                         await this.sendTelemetryData();
                         // Reliable reconnect: turn.end does NOT clear the continuation state; the
                         // token/offset/service tag persist for the session.
@@ -3915,11 +3950,16 @@ class ServiceRecognizerBase {
                         }
                         break;
                     default:
+                        const commitToken = InlineCommitSender_js_1.InlineCommitSender.tokenFromMessage(connectionMessage);
                         if (!await this.processTypeSpecificMessages(connectionMessage)) {
                             // here are some messages that the derived class has not processed, dispatch them to connect class
                             if (!!this.privServiceEvents) {
                                 this.serviceEvents.onEvent(new Exports_js_2.ServiceEvent(connectionMessage.path.toLowerCase(), connectionMessage.textBody));
                             }
+                        }
+                        // Inline commit: bookkeeping only; the result has already been delivered.
+                        if (commitToken !== 0) {
+                            this.privCommitSender.onAcknowledged(commitToken);
                         }
                 }
             }
@@ -3938,6 +3978,9 @@ class ServiceRecognizerBase {
     // Undefined disables the X-StreamId header, preserving legacy behavior.
     get audioStreamId() {
         return this.privEnableReliableReconnect ? this.privContinuationState.defaultStreamId : undefined;
+    }
+    get serviceOffsetBase() {
+        return this.privEnableReliableReconnect ? 0 : this.privRequestSession.currentTurnAudioOffset;
     }
     // Injects the reliable-reconnect sections into speech.context: the audio.streams marker
     // (always present) and the continuation section (only when resuming an interrupted turn).
@@ -3961,6 +4004,8 @@ class ServiceRecognizerBase {
         }
         const speechContextJson = this.speechContext.toJSON();
         if (generateNewRequestId) {
+            // Inline commit: a new request id starts a new turn, which opens with its wave header.
+            this.privCommitSender.onNewTurn();
             this.privRequestSession.onSpeechContext();
         }
         if (speechContextJson) {
@@ -4015,7 +4060,38 @@ class ServiceRecognizerBase {
     async sendWaveHeader(connection) {
         const format = await this.audioSource.format;
         // this.writeBufferToConsole(format.header);
-        return connection.send(new SpeechConnectionMessage_Internal_js_1.SpeechConnectionMessage(Exports_js_2.MessageType.Binary, "audio", this.privRequestSession.requestId, "audio/x-wav", format.header, this.audioStreamId));
+        const sendPromise = connection.send(new SpeechConnectionMessage_Internal_js_1.SpeechConnectionMessage(Exports_js_2.MessageType.Binary, "audio", this.privRequestSession.requestId, "audio/x-wav", format.header, this.audioStreamId));
+        // Inline commit: the turn is now open; release a commit held until this point. It is
+        // queued on the connection after the header.
+        this.privCommitSender.onTurnAudioStarted(connection);
+        return sendPromise;
+    }
+    // Inline commit: whether this recognizer type sends commits; others discard them with a
+    // log. Enabled for SpeechRecognizer, TranslationRecognizer and ConversationTranscriber.
+    get supportsInlineCommit() {
+        return false;
+    }
+    // Inline commit: handles a commit marker read from the audio stream.
+    onCommitMarkerRead(marker, connection, startRecogNumber, offsetBytes) {
+        if (marker.discarded) {
+            InlineCommitTracker_js_1.InlineCommitTracker.log(`skipping commit token=${marker.token} discarded at end of audio`, Exports_js_2.EventType.Debug);
+            return;
+        }
+        // The marker has left the stream, so it belongs to this session whatever happens next.
+        marker.delivered = true;
+        // Read by this session, but recognition stopped before it was handled (the read was
+        // already complete). The session is ending, so the commit is discarded, as a commit
+        // still pending at teardown is. Commits not yet read stay in the stream for the next
+        // reader; reads still waiting at stop are cancelled (see the push stream's detach).
+        if (!this.privRequestSession.isRecognizing || this.privRequestSession.recogNumber !== startRecogNumber) {
+            InlineCommitTracker_js_1.InlineCommitTracker.log(`discarding commit token=${marker.token}: read as recognition stopped`, Exports_js_2.EventType.Warning);
+            return;
+        }
+        if (!this.supportsInlineCommit) {
+            InlineCommitTracker_js_1.InlineCommitTracker.log(`discarding commit token=${marker.token}: inline commit is not supported by this recognizer type`, Exports_js_2.EventType.Warning);
+            return;
+        }
+        this.privCommitSender.onCommitRead(connection, marker.token, marker.channelId, offsetBytes);
     }
     reconnect() {
         if (this.privConnectionPromise !== undefined && !this.privServiceHasSentMessage) {
@@ -4094,6 +4170,19 @@ class ServiceRecognizerBase {
         const fastLaneSizeMs = this.privRecognizerConfig.parameters.getProperty("SPEECH-TransmitLengthBeforThrottleMs", "5000");
         const maxSendUnthrottledBytes = audioFormat.avgBytesPerSec / 1000 * parseInt(fastLaneSizeMs, 10);
         const startRecogNumber = this.privRequestSession.recogNumber;
+        // Inline commit: byte positions for placing commits come from the replayable node.
+        const replayNode = audioStreamNode instanceof Exports_js_1.ReplayableAudioNode ? audioStreamNode : undefined;
+        let lastReplaySerial = replayNode !== undefined ? replayNode.replaySerial : 0;
+        // Inline commit: audio is being replayed (new connection or new turn). Re-place pending
+        // commits relative to the replayed audio; those at its start go first. Checked before
+        // each read and again after it, because a replay can be requested while a read is
+        // waiting for data, and that read then returns replayed audio.
+        const handleReplay = (connection) => {
+            if (replayNode !== undefined && replayNode.replaySerial !== lastReplaySerial) {
+                lastReplaySerial = replayNode.replaySerial;
+                this.privCommitSender.onReplay(connection, replayNode.replayStartBytes);
+            }
+        };
         const readAndUploadCycle = async () => {
             // If speech is done, stop sending audio.
             if (!this.privIsDisposed &&
@@ -4101,11 +4190,25 @@ class ServiceRecognizerBase {
                 this.privRequestSession.isRecognizing &&
                 this.privRequestSession.recogNumber === startRecogNumber) {
                 const connection = await this.fetchConnection();
+                // Recognition may have stopped while connecting. Do not read then: the read would
+                // take data meant for the next recognition.
+                if (this.privIsDisposed ||
+                    !this.privRequestSession.isRecognizing ||
+                    this.privRequestSession.recogNumber !== startRecogNumber) {
+                    return;
+                }
+                handleReplay(connection);
                 const audioStreamChunk = await audioStreamNode.read();
                 // we have a new audio chunk to upload.
                 if (this.privRequestSession.isSpeechEnded) {
                     // If service already recognized audio end then don't send any more audio
                     return;
+                }
+                handleReplay(connection);
+                // Inline commit: a commit marker carries no audio and is not end of stream.
+                if (!!audioStreamChunk && !!audioStreamChunk.commit) {
+                    this.onCommitMarkerRead(audioStreamChunk.commit, connection, startRecogNumber, replayNode !== undefined ? replayNode.bufferedBytes : 0);
+                    return readAndUploadCycle();
                 }
                 let payload;
                 let sendDelay;
@@ -4138,6 +4241,10 @@ class ServiceRecognizerBase {
                         // eslint-disable-next-line @typescript-eslint/no-empty-function
                         this.privRequestSession.onServiceTurnEndResponse(this.privRecognizerConfig.isContinuousRecognition).catch(() => { });
                     });
+                    // Inline commit: re-send pending commits that the audio sent so far has reached.
+                    if (payload !== null && replayNode !== undefined) {
+                        this.privCommitSender.onAudioSent(connection, replayNode.lastReadEndBytes);
+                    }
                     if (!audioStreamChunk?.isEnd) {
                         // this.writeBufferToConsole(payload);
                         // Regardless of success or failure, schedule the next upload.
@@ -4227,6 +4334,9 @@ class ServiceRecognizerBase {
     // Takes an established websocket connection to the endpoint and sends speech configuration information.
     async configureConnection() {
         const connection = await this.connectImpl();
+        // Inline commit: a turn on a new connection opens with its wave header. A held commit
+        // is dropped; it is still pending and re-sent with the replayed audio if applicable.
+        this.privCommitSender.onTurnClosed("the connection was replaced");
         if (this.configConnectionOverride !== undefined) {
             return this.configConnectionOverride(connection);
         }
@@ -4239,7 +4349,6 @@ exports.ServiceRecognizerBase = ServiceRecognizerBase;
 ServiceRecognizerBase.telemetryDataEnabled = true;
 
 
-
 /***/ }),
 /* 66 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
@@ -4250,7 +4359,11 @@ ServiceRecognizerBase.telemetryDataEnabled = true;
 // Licensed under the MIT license.
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
-    Object.defineProperty(o, k2, { enumerable: true, get: function() { return m[k]; } });
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
 }) : (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     o[k2] = m[k];
@@ -4268,9 +4381,8 @@ __exportStar(__webpack_require__(76), exports);
 __exportStar(__webpack_require__(77), exports);
 __exportStar(__webpack_require__(83), exports);
 __exportStar(__webpack_require__(84), exports);
-__exportStar(__webpack_require__(184), exports);
-__exportStar(__webpack_require__(187), exports);
-
+__exportStar(__webpack_require__(185), exports);
+__exportStar(__webpack_require__(188), exports);
 
 
 /***/ }),
@@ -4284,7 +4396,11 @@ __exportStar(__webpack_require__(187), exports);
 // Licensed under the MIT license.
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
-    Object.defineProperty(o, k2, { enumerable: true, get: function() { return m[k]; } });
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
 }) : (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     o[k2] = m[k];
@@ -4294,13 +4410,23 @@ var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (
 }) : function(o, v) {
     o["default"] = v;
 });
-var __importStar = (this && this.__importStar) || function (mod) {
-    if (mod && mod.__esModule) return mod;
-    var result = {};
-    if (mod != null) for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
-    __setModuleDefault(result, mod);
-    return result;
-};
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ConsoleLoggingListener = void 0;
 const fs = __importStar(__webpack_require__(68));
@@ -4385,7 +4511,6 @@ class ConsoleLoggingListener {
 exports.ConsoleLoggingListener = ConsoleLoggingListener;
 
 
-
 /***/ }),
 /* 68 */
 /***/ (() => {
@@ -4404,7 +4529,6 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.LogLevel = void 0;
 const Exports_js_1 = __webpack_require__(4);
 Object.defineProperty(exports, "LogLevel", ({ enumerable: true, get: function () { return Exports_js_1.EventType; } }));
-
 
 
 /***/ }),
@@ -4483,7 +4607,6 @@ class Contracts {
 exports.Contracts = Contracts;
 
 
-
 /***/ }),
 /* 71 */
 /***/ ((__unused_webpack_module, exports) => {
@@ -4493,7 +4616,6 @@ exports.Contracts = Contracts;
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT license.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-
 
 
 /***/ }),
@@ -4755,7 +4877,6 @@ exports.MicAudioSource = MicAudioSource;
 MicAudioSource.AUDIOFORMAT = AudioStreamFormat_js_1.AudioStreamFormat.getDefaultInputFormat();
 
 
-
 /***/ }),
 /* 73 */
 /***/ ((__unused_webpack_module, exports) => {
@@ -4781,7 +4902,7 @@ var AudioFormatTag;
     AudioFormatTag[AudioFormatTag["OPUS"] = 10] = "OPUS";
     AudioFormatTag[AudioFormatTag["AMR_WB"] = 11] = "AMR_WB";
     AudioFormatTag[AudioFormatTag["G722"] = 12] = "G722";
-})(AudioFormatTag = exports.AudioFormatTag || (exports.AudioFormatTag = {}));
+})(AudioFormatTag || (exports.AudioFormatTag = AudioFormatTag = {}));
 /**
  * Represents audio stream format used for custom audio input configurations.
  * @class AudioStreamFormat
@@ -4950,7 +5071,6 @@ class AudioStreamFormatImpl extends AudioStreamFormat {
     }
 }
 exports.AudioStreamFormatImpl = AudioStreamFormatImpl;
-
 
 
 /***/ }),
@@ -5144,7 +5264,6 @@ class FileAudioSource {
 exports.FileAudioSource = FileAudioSource;
 
 
-
 /***/ }),
 /* 75 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
@@ -5286,7 +5405,6 @@ class PcmRecorder {
 exports.PcmRecorder = PcmRecorder;
 
 
-
 /***/ }),
 /* 76 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
@@ -5374,7 +5492,6 @@ class WebsocketConnection {
 exports.WebsocketConnection = WebsocketConnection;
 
 
-
 /***/ }),
 /* 77 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
@@ -5385,7 +5502,11 @@ exports.WebsocketConnection = WebsocketConnection;
 // Licensed under the MIT license.
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
-    Object.defineProperty(o, k2, { enumerable: true, get: function() { return m[k]; } });
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
 }) : (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     o[k2] = m[k];
@@ -5395,25 +5516,42 @@ var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (
 }) : function(o, v) {
     o["default"] = v;
 });
-var __importStar = (this && this.__importStar) || function (mod) {
-    if (mod && mod.__esModule) return mod;
-    var result = {};
-    if (mod != null) for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
-    __setModuleDefault(result, mod);
-    return result;
-};
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.WebsocketMessageAdapter = void 0;
-const net = __importStar(__webpack_require__(78));
-const tls = __importStar(__webpack_require__(79));
-const agent_base_1 = __importDefault(__webpack_require__(80));
-const https_proxy_agent_1 = __importDefault(__webpack_require__(81));
+// Node.JS specific web socket / browser support.
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+const http = __importStar(__webpack_require__(78));
+const net = __importStar(__webpack_require__(79));
+const tls = __importStar(__webpack_require__(80));
+const https_proxy_agent_1 = __webpack_require__(81);
 const ws_1 = __importDefault(__webpack_require__(82));
 const HeaderNames_js_1 = __webpack_require__(59);
 const Exports_js_1 = __webpack_require__(4);
+const addOcspOptions = (options) => ({
+    ...options,
+    requestOCSP: true,
+    servername: options.host,
+});
 class WebsocketMessageAdapter {
     constructor(uri, connectionId, messageFormatter, proxyInfo, headers, enableCompression) {
         if (!uri) {
@@ -5469,9 +5607,9 @@ class WebsocketMessageAdapter {
                 const options = { headers: this.privHeaders, perMessageDeflate: this.privEnableCompression, followRedirects: protocol.toLocaleLowerCase() === "https:" };
                 // The ocsp library will handle validation for us and fail the connection if needed.
                 this.privCertificateValidatedDeferral.resolve();
-                options.agent = this.getAgent();
-                // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-                options.agent.protocol = protocol;
+                const agent = this.getAgent(protocol);
+                agent.protocol = protocol;
+                options.agent = agent;
                 this.privWebsocketClient = new ws_1.default(this.privUri, options);
                 this.privWebsocketClient.on("redirect", (redirectUrl) => {
                     const event = new Exports_js_1.ConnectionRedirectEvent(this.privConnectionId, redirectUrl, this.privUri, `Getting redirect URL from endpoint ${this.privUri} with redirect URL '${redirectUrl}'`);
@@ -5647,66 +5785,39 @@ class WebsocketMessageAdapter {
         this.privConnectionEvents.onEvent(event);
         Exports_js_1.Events.instance.onEvent(event);
     }
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    getAgent() {
-        // eslint-disable-next-line @typescript-eslint/unbound-method
-        const agent = new agent_base_1.default.Agent(this.createConnection);
+    getAgent(protocol) {
         if (this.proxyInfo !== undefined &&
             this.proxyInfo.HostName !== undefined &&
             this.proxyInfo.Port > 0) {
-            agent.proxyInfo = this.proxyInfo;
+            return WebsocketMessageAdapter.GetProxyAgent(this.proxyInfo);
         }
+        const agent = new http.Agent();
+        agent.createConnection = (options) => {
+            const secureEndpoint = options.secureEndpoint ?? protocol.toLocaleLowerCase() === "https:";
+            const socketOptions = addOcspOptions({
+                ...options,
+                secureEndpoint,
+            });
+            return socketOptions.secureEndpoint ? tls.connect(socketOptions) : net.connect(socketOptions);
+        };
         return agent;
     }
     static GetProxyAgent(proxyInfo) {
-        const httpProxyOptions = {
-            host: proxyInfo.HostName,
-            port: proxyInfo.Port,
-        };
+        const proxyHost = proxyInfo.HostName.includes(":") && !proxyInfo.HostName.startsWith("[")
+            ? `[${proxyInfo.HostName}]`
+            : proxyInfo.HostName;
+        const proxyUrl = new URL(`http://${proxyHost}:${proxyInfo.Port}`);
         if (!!proxyInfo.UserName) {
-            httpProxyOptions.headers = {
-                "Proxy-Authentication": "Basic " + Buffer.from(`${proxyInfo.UserName}:${(proxyInfo.Password === undefined) ? "" : proxyInfo.Password}`).toString("base64"),
-            };
+            const proxyPassword = proxyInfo.Password === undefined ? "" : proxyInfo.Password;
+            proxyUrl.username = encodeURIComponent(proxyInfo.UserName);
+            proxyUrl.password = encodeURIComponent(proxyPassword);
         }
-        else {
-            httpProxyOptions.headers = {};
-        }
-        httpProxyOptions.headers.requestOCSP = "true";
-        const httpProxyAgent = new https_proxy_agent_1.default(httpProxyOptions);
-        return httpProxyAgent;
-    }
-    createConnection(request, options) {
-        let socketPromise;
-        options = {
-            ...options,
-            ...{
-                requestOCSP: true,
-                servername: options.host
-            }
-        };
-        if (!!this.proxyInfo) {
-            const httpProxyAgent = WebsocketMessageAdapter.GetProxyAgent(this.proxyInfo);
-            const baseAgent = httpProxyAgent;
-            socketPromise = new Promise((resolve, reject) => {
-                baseAgent.callback(request, options, (error, socket) => {
-                    if (!!error) {
-                        reject(error);
-                    }
-                    else {
-                        resolve(socket);
-                    }
-                });
-            });
-        }
-        else {
-            if (!!options.secureEndpoint) {
-                socketPromise = Promise.resolve(tls.connect(options));
-            }
-            else {
-                socketPromise = Promise.resolve(net.connect(options));
-            }
-        }
-        return socketPromise;
+        // https-proxy-agent handles Proxy-Authorization natively from URL credentials.
+        // OCSP stapling is configured via addOcspOptions on the socket options below.
+        const proxyAgent = new https_proxy_agent_1.HttpsProxyAgent(proxyUrl.toString());
+        const connect = proxyAgent.connect.bind(proxyAgent);
+        proxyAgent.connect = (request, options) => connect(request, addOcspOptions(options));
+        return proxyAgent;
     }
     get isWebsocketOpen() {
         return this.privWebsocketClient && this.privWebsocketClient.readyState === this.privWebsocketClient.OPEN;
@@ -5714,7 +5825,6 @@ class WebsocketMessageAdapter {
 }
 exports.WebsocketMessageAdapter = WebsocketMessageAdapter;
 WebsocketMessageAdapter.forceNpmWebSocket = false;
-
 
 
 /***/ }),
@@ -5767,6 +5877,15 @@ class ReplayableAudioNode {
         this.privBufferedBytes = 0;
         this.privReplay = false;
         this.privLastChunkAcquiredTime = 0;
+        // Inline commit: byte positions in this node's domain (bytes read through the node since
+        // it was created) used to place commits relative to the audio sent.
+        this.privLastReadEndBytes = 0;
+        this.privReplayStartBytes = 0;
+        this.privReplaySerial = 0;
+        // A chunk without audio (commit marker or end of stream) read while a replay was
+        // requested, returned once the replay is complete.
+        this.privHeldChunk = undefined;
+        this.privHasHeldChunk = false;
         this.privAudioNode = audioSource;
         this.privBytesPerSecond = bytesPerSecond;
     }
@@ -5780,20 +5899,10 @@ class ReplayableAudioNode {
     read() {
         // if there is a replay request to honor.
         if (!!this.privReplay && this.privBuffers.length !== 0) {
-            // Find the start point in the buffers.
-            // Offsets are in 100ns increments.
-            // So how many bytes do we need to seek to get the right offset?
-            const offsetToSeek = this.privReplayOffset - this.privBufferStartOffset;
-            let bytesToSeek = Math.round(offsetToSeek * this.privBytesPerSecond * 1e-7);
-            if (0 !== (bytesToSeek % 2)) {
-                bytesToSeek++;
-            }
-            let i = 0;
-            while (i < this.privBuffers.length && bytesToSeek >= this.privBuffers[i].chunk.buffer.byteLength) {
-                bytesToSeek -= this.privBuffers[i++].chunk.buffer.byteLength;
-            }
+            const { index: i, bytesIntoBuffer: bytesToSeek } = this.seekReplayPosition();
             if (i < this.privBuffers.length) {
                 const retVal = this.privBuffers[i].chunk.buffer.slice(bytesToSeek);
+                this.privLastReadEndBytes = this.privBuffers[i].byteOffset + bytesToSeek + retVal.byteLength;
                 this.privReplayOffset += (retVal.byteLength / this.privBytesPerSecond) * 1e+7;
                 // If we've reached the end of the buffers, stop replaying.
                 if (i === this.privBuffers.length - 1) {
@@ -5806,14 +5915,57 @@ class ReplayableAudioNode {
                 });
             }
         }
+        if (this.privHasHeldChunk) {
+            const held = this.privHeldChunk;
+            this.privHeldChunk = undefined;
+            this.privHasHeldChunk = false;
+            return Promise.resolve(held);
+        }
         return this.privAudioNode.read()
             .then((result) => {
             if (result && result.buffer && this.privBuffers) {
                 this.privBuffers.push(new BufferEntry(result, this.privBufferSerial++, this.privBufferedBytes));
                 this.privBufferedBytes += result.buffer.byteLength;
             }
+            // A replay was requested while this read was waiting for data. The replayed
+            // audio comes first: new audio has been added to the replay buffers above and is
+            // returned once, in order, at the end of the replay. A chunk without audio (a
+            // commit marker or end of stream) is held until the replay is complete, since it
+            // follows all the audio read before it.
+            if (this.isReplayPending()) {
+                if (!result || !result.buffer) {
+                    this.privHeldChunk = result;
+                    this.privHasHeldChunk = true;
+                }
+                return this.read();
+            }
+            if (result && result.buffer) {
+                this.privLastReadEndBytes = this.privBufferedBytes;
+            }
             return result;
         });
+    }
+    // Whether read() would return replayed audio.
+    isReplayPending() {
+        return !!this.privReplay && this.privBuffers !== undefined && this.privBuffers.length !== 0 &&
+            this.seekReplayPosition().index < this.privBuffers.length;
+    }
+    // Inline commit: total bytes of new (not replayed) audio read through this node. When a
+    // commit marker is read, this is the position of the commit.
+    get bufferedBytes() {
+        return this.privBufferedBytes;
+    }
+    // Inline commit: the position just after the audio returned by the latest read.
+    get lastReadEndBytes() {
+        return this.privLastReadEndBytes;
+    }
+    // Inline commit: the position where the latest replay request starts (equal to
+    // bufferedBytes if there is nothing to replay), and a counter of replay requests.
+    get replayStartBytes() {
+        return this.privReplayStartBytes;
+    }
+    get replaySerial() {
+        return this.privReplaySerial;
     }
     detach() {
         this.privBuffers = undefined;
@@ -5824,6 +5976,35 @@ class ReplayableAudioNode {
             this.privReplay = true;
             this.privReplayOffset = this.privLastShrinkOffset;
         }
+        this.privReplayStartBytes = this.findReplayStartBytes();
+        this.privReplaySerial++;
+    }
+    // Same seek as in read(), expressed as a byte position.
+    findReplayStartBytes() {
+        if (!this.privReplay || this.privBuffers === undefined || this.privBuffers.length === 0) {
+            return this.privBufferedBytes;
+        }
+        const { index: i, bytesIntoBuffer: bytesToSeek } = this.seekReplayPosition();
+        return i < this.privBuffers.length ? this.privBuffers[i].byteOffset + bytesToSeek : this.privBufferedBytes;
+    }
+    // Finds where the replay continues: the buffer index and the byte position within that
+    // buffer that correspond to the current replay offset. An index equal to the number of
+    // buffers means that there is nothing left to replay. Shared by read() and
+    // findReplayStartBytes() so that commits are placed exactly where the replayed audio
+    // starts. Requires privBuffers to be defined.
+    seekReplayPosition() {
+        // Offsets are in 100ns increments.
+        // So how many bytes do we need to seek to get the right offset?
+        const offsetToSeek = this.privReplayOffset - this.privBufferStartOffset;
+        let bytesToSeek = Math.round(offsetToSeek * this.privBytesPerSecond * 1e-7);
+        if (0 !== (bytesToSeek % 2)) {
+            bytesToSeek++;
+        }
+        let i = 0;
+        while (i < this.privBuffers.length && bytesToSeek >= this.privBuffers[i].chunk.buffer.byteLength) {
+            bytesToSeek -= this.privBuffers[i++].chunk.buffer.byteLength;
+        }
+        return { bytesIntoBuffer: bytesToSeek, index: i };
     }
     // Shrinks the existing audio buffers to start at the new offset, or at the
     // beginning of the buffer closest to the requested offset.
@@ -5878,7 +6059,6 @@ class BufferEntry {
 }
 
 
-
 /***/ }),
 /* 84 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
@@ -5917,7 +6097,6 @@ class ProxyInfo {
     }
 }
 exports.ProxyInfo = ProxyInfo;
-
 
 
 /***/ }),
@@ -5961,162 +6140,161 @@ var OutputFormat_js_1 = __webpack_require__(99);
 Object.defineProperty(exports, "OutputFormat", ({ enumerable: true, get: function () { return OutputFormat_js_1.OutputFormat; } }));
 var RecognitionResult_js_1 = __webpack_require__(100);
 Object.defineProperty(exports, "RecognitionResult", ({ enumerable: true, get: function () { return RecognitionResult_js_1.RecognitionResult; } }));
-var SpeechRecognitionResult_js_1 = __webpack_require__(101);
+var SpeechRecognitionResult_js_1 = __webpack_require__(102);
 Object.defineProperty(exports, "SpeechRecognitionResult", ({ enumerable: true, get: function () { return SpeechRecognitionResult_js_1.SpeechRecognitionResult; } }));
-var SpeechRecognitionEventArgs_js_1 = __webpack_require__(102);
+var SpeechRecognitionEventArgs_js_1 = __webpack_require__(103);
 Object.defineProperty(exports, "SpeechRecognitionEventArgs", ({ enumerable: true, get: function () { return SpeechRecognitionEventArgs_js_1.SpeechRecognitionEventArgs; } }));
 Object.defineProperty(exports, "ConversationTranscriptionEventArgs", ({ enumerable: true, get: function () { return SpeechRecognitionEventArgs_js_1.ConversationTranscriptionEventArgs; } }));
 Object.defineProperty(exports, "MeetingTranscriptionEventArgs", ({ enumerable: true, get: function () { return SpeechRecognitionEventArgs_js_1.MeetingTranscriptionEventArgs; } }));
-var SpeechRecognitionCanceledEventArgs_js_1 = __webpack_require__(103);
+var SpeechRecognitionCanceledEventArgs_js_1 = __webpack_require__(104);
 Object.defineProperty(exports, "SpeechRecognitionCanceledEventArgs", ({ enumerable: true, get: function () { return SpeechRecognitionCanceledEventArgs_js_1.SpeechRecognitionCanceledEventArgs; } }));
-var TranslationRecognitionEventArgs_js_1 = __webpack_require__(105);
+var TranslationRecognitionEventArgs_js_1 = __webpack_require__(106);
 Object.defineProperty(exports, "TranslationRecognitionEventArgs", ({ enumerable: true, get: function () { return TranslationRecognitionEventArgs_js_1.TranslationRecognitionEventArgs; } }));
-var TranslationSynthesisEventArgs_js_1 = __webpack_require__(106);
+var TranslationSynthesisEventArgs_js_1 = __webpack_require__(107);
 Object.defineProperty(exports, "TranslationSynthesisEventArgs", ({ enumerable: true, get: function () { return TranslationSynthesisEventArgs_js_1.TranslationSynthesisEventArgs; } }));
-var TranslationRecognitionResult_js_1 = __webpack_require__(107);
+var TranslationRecognitionResult_js_1 = __webpack_require__(108);
 Object.defineProperty(exports, "TranslationRecognitionResult", ({ enumerable: true, get: function () { return TranslationRecognitionResult_js_1.TranslationRecognitionResult; } }));
-var TranslationSynthesisResult_js_1 = __webpack_require__(108);
+var TranslationSynthesisResult_js_1 = __webpack_require__(109);
 Object.defineProperty(exports, "TranslationSynthesisResult", ({ enumerable: true, get: function () { return TranslationSynthesisResult_js_1.TranslationSynthesisResult; } }));
-var ResultReason_js_1 = __webpack_require__(109);
+var ResultReason_js_1 = __webpack_require__(110);
 Object.defineProperty(exports, "ResultReason", ({ enumerable: true, get: function () { return ResultReason_js_1.ResultReason; } }));
-var SpeechConfig_js_1 = __webpack_require__(110);
+var SpeechConfig_js_1 = __webpack_require__(111);
 Object.defineProperty(exports, "SpeechConfig", ({ enumerable: true, get: function () { return SpeechConfig_js_1.SpeechConfig; } }));
 Object.defineProperty(exports, "SpeechConfigImpl", ({ enumerable: true, get: function () { return SpeechConfig_js_1.SpeechConfigImpl; } }));
-var SpeechTranslationConfig_js_1 = __webpack_require__(111);
+var SpeechTranslationConfig_js_1 = __webpack_require__(112);
 Object.defineProperty(exports, "SpeechTranslationConfig", ({ enumerable: true, get: function () { return SpeechTranslationConfig_js_1.SpeechTranslationConfig; } }));
 Object.defineProperty(exports, "SpeechTranslationConfigImpl", ({ enumerable: true, get: function () { return SpeechTranslationConfig_js_1.SpeechTranslationConfigImpl; } }));
-var PropertyCollection_js_1 = __webpack_require__(112);
+var PropertyCollection_js_1 = __webpack_require__(113);
 Object.defineProperty(exports, "PropertyCollection", ({ enumerable: true, get: function () { return PropertyCollection_js_1.PropertyCollection; } }));
-var PropertyId_js_1 = __webpack_require__(113);
+var PropertyId_js_1 = __webpack_require__(114);
 Object.defineProperty(exports, "PropertyId", ({ enumerable: true, get: function () { return PropertyId_js_1.PropertyId; } }));
-var Recognizer_js_1 = __webpack_require__(114);
+var Recognizer_js_1 = __webpack_require__(115);
 Object.defineProperty(exports, "Recognizer", ({ enumerable: true, get: function () { return Recognizer_js_1.Recognizer; } }));
-var SpeechRecognizer_js_1 = __webpack_require__(115);
+var SpeechRecognizer_js_1 = __webpack_require__(116);
 Object.defineProperty(exports, "SpeechRecognizer", ({ enumerable: true, get: function () { return SpeechRecognizer_js_1.SpeechRecognizer; } }));
-var TranslationRecognizer_js_1 = __webpack_require__(117);
+var TranslationRecognizer_js_1 = __webpack_require__(118);
 Object.defineProperty(exports, "TranslationRecognizer", ({ enumerable: true, get: function () { return TranslationRecognizer_js_1.TranslationRecognizer; } }));
-var Translations_js_1 = __webpack_require__(120);
+var Translations_js_1 = __webpack_require__(121);
 Object.defineProperty(exports, "Translations", ({ enumerable: true, get: function () { return Translations_js_1.Translations; } }));
-var NoMatchReason_js_1 = __webpack_require__(121);
+var NoMatchReason_js_1 = __webpack_require__(122);
 Object.defineProperty(exports, "NoMatchReason", ({ enumerable: true, get: function () { return NoMatchReason_js_1.NoMatchReason; } }));
-var NoMatchDetails_js_1 = __webpack_require__(122);
+var NoMatchDetails_js_1 = __webpack_require__(123);
 Object.defineProperty(exports, "NoMatchDetails", ({ enumerable: true, get: function () { return NoMatchDetails_js_1.NoMatchDetails; } }));
-var TranslationRecognitionCanceledEventArgs_js_1 = __webpack_require__(123);
+var TranslationRecognitionCanceledEventArgs_js_1 = __webpack_require__(124);
 Object.defineProperty(exports, "TranslationRecognitionCanceledEventArgs", ({ enumerable: true, get: function () { return TranslationRecognitionCanceledEventArgs_js_1.TranslationRecognitionCanceledEventArgs; } }));
-var CancellationDetailsBase_js_1 = __webpack_require__(124);
+var CancellationDetailsBase_js_1 = __webpack_require__(125);
 Object.defineProperty(exports, "CancellationDetailsBase", ({ enumerable: true, get: function () { return CancellationDetailsBase_js_1.CancellationDetailsBase; } }));
-var CancellationDetails_js_1 = __webpack_require__(125);
+var CancellationDetails_js_1 = __webpack_require__(126);
 Object.defineProperty(exports, "CancellationDetails", ({ enumerable: true, get: function () { return CancellationDetails_js_1.CancellationDetails; } }));
-var CancellationErrorCodes_js_1 = __webpack_require__(126);
+var CancellationErrorCodes_js_1 = __webpack_require__(127);
 Object.defineProperty(exports, "CancellationErrorCode", ({ enumerable: true, get: function () { return CancellationErrorCodes_js_1.CancellationErrorCode; } }));
-var ConnectionEventArgs_js_1 = __webpack_require__(127);
+var ConnectionEventArgs_js_1 = __webpack_require__(128);
 Object.defineProperty(exports, "ConnectionEventArgs", ({ enumerable: true, get: function () { return ConnectionEventArgs_js_1.ConnectionEventArgs; } }));
-var ServiceEventArgs_js_1 = __webpack_require__(128);
+var ServiceEventArgs_js_1 = __webpack_require__(129);
 Object.defineProperty(exports, "ServiceEventArgs", ({ enumerable: true, get: function () { return ServiceEventArgs_js_1.ServiceEventArgs; } }));
-var Connection_js_1 = __webpack_require__(118);
+var Connection_js_1 = __webpack_require__(119);
 Object.defineProperty(exports, "Connection", ({ enumerable: true, get: function () { return Connection_js_1.Connection; } }));
-var PhraseListGrammar_js_1 = __webpack_require__(129);
+var PhraseListGrammar_js_1 = __webpack_require__(130);
 Object.defineProperty(exports, "PhraseListGrammar", ({ enumerable: true, get: function () { return PhraseListGrammar_js_1.PhraseListGrammar; } }));
-var DialogServiceConfig_js_1 = __webpack_require__(130);
+var DialogServiceConfig_js_1 = __webpack_require__(131);
 Object.defineProperty(exports, "DialogServiceConfig", ({ enumerable: true, get: function () { return DialogServiceConfig_js_1.DialogServiceConfig; } }));
-var BotFrameworkConfig_js_1 = __webpack_require__(131);
+var BotFrameworkConfig_js_1 = __webpack_require__(132);
 Object.defineProperty(exports, "BotFrameworkConfig", ({ enumerable: true, get: function () { return BotFrameworkConfig_js_1.BotFrameworkConfig; } }));
-var CustomCommandsConfig_js_1 = __webpack_require__(132);
+var CustomCommandsConfig_js_1 = __webpack_require__(133);
 Object.defineProperty(exports, "CustomCommandsConfig", ({ enumerable: true, get: function () { return CustomCommandsConfig_js_1.CustomCommandsConfig; } }));
-var DialogServiceConnector_js_1 = __webpack_require__(133);
+var DialogServiceConnector_js_1 = __webpack_require__(134);
 Object.defineProperty(exports, "DialogServiceConnector", ({ enumerable: true, get: function () { return DialogServiceConnector_js_1.DialogServiceConnector; } }));
-var ActivityReceivedEventArgs_js_1 = __webpack_require__(137);
+var ActivityReceivedEventArgs_js_1 = __webpack_require__(138);
 Object.defineProperty(exports, "ActivityReceivedEventArgs", ({ enumerable: true, get: function () { return ActivityReceivedEventArgs_js_1.ActivityReceivedEventArgs; } }));
-var TurnStatusReceivedEventArgs_js_1 = __webpack_require__(138);
+var TurnStatusReceivedEventArgs_js_1 = __webpack_require__(139);
 Object.defineProperty(exports, "TurnStatusReceivedEventArgs", ({ enumerable: true, get: function () { return TurnStatusReceivedEventArgs_js_1.TurnStatusReceivedEventArgs; } }));
-var ServicePropertyChannel_js_1 = __webpack_require__(140);
+var ServicePropertyChannel_js_1 = __webpack_require__(141);
 Object.defineProperty(exports, "ServicePropertyChannel", ({ enumerable: true, get: function () { return ServicePropertyChannel_js_1.ServicePropertyChannel; } }));
-var ProfanityOption_js_1 = __webpack_require__(141);
+var ProfanityOption_js_1 = __webpack_require__(142);
 Object.defineProperty(exports, "ProfanityOption", ({ enumerable: true, get: function () { return ProfanityOption_js_1.ProfanityOption; } }));
-var BaseAudioPlayer_js_1 = __webpack_require__(142);
+var BaseAudioPlayer_js_1 = __webpack_require__(143);
 Object.defineProperty(exports, "BaseAudioPlayer", ({ enumerable: true, get: function () { return BaseAudioPlayer_js_1.BaseAudioPlayer; } }));
-var ConnectionMessageEventArgs_js_1 = __webpack_require__(143);
+var ConnectionMessageEventArgs_js_1 = __webpack_require__(144);
 Object.defineProperty(exports, "ConnectionMessageEventArgs", ({ enumerable: true, get: function () { return ConnectionMessageEventArgs_js_1.ConnectionMessageEventArgs; } }));
-var ConnectionMessage_js_1 = __webpack_require__(119);
+var ConnectionMessage_js_1 = __webpack_require__(120);
 Object.defineProperty(exports, "ConnectionMessage", ({ enumerable: true, get: function () { return ConnectionMessage_js_1.ConnectionMessage; } }));
-var AutoDetectSourceLanguageConfig_js_1 = __webpack_require__(144);
+var AutoDetectSourceLanguageConfig_js_1 = __webpack_require__(145);
 Object.defineProperty(exports, "AutoDetectSourceLanguageConfig", ({ enumerable: true, get: function () { return AutoDetectSourceLanguageConfig_js_1.AutoDetectSourceLanguageConfig; } }));
-var AutoDetectSourceLanguageResult_js_1 = __webpack_require__(146);
+var AutoDetectSourceLanguageResult_js_1 = __webpack_require__(147);
 Object.defineProperty(exports, "AutoDetectSourceLanguageResult", ({ enumerable: true, get: function () { return AutoDetectSourceLanguageResult_js_1.AutoDetectSourceLanguageResult; } }));
-var SourceLanguageConfig_js_1 = __webpack_require__(147);
+var SourceLanguageConfig_js_1 = __webpack_require__(148);
 Object.defineProperty(exports, "SourceLanguageConfig", ({ enumerable: true, get: function () { return SourceLanguageConfig_js_1.SourceLanguageConfig; } }));
-var Exports_js_1 = __webpack_require__(148);
+var Exports_js_1 = __webpack_require__(149);
 Object.defineProperty(exports, "ConversationTranscriber", ({ enumerable: true, get: function () { return Exports_js_1.ConversationTranscriber; } }));
 Object.defineProperty(exports, "ConversationTranscriptionResult", ({ enumerable: true, get: function () { return Exports_js_1.ConversationTranscriptionResult; } }));
 Object.defineProperty(exports, "Meeting", ({ enumerable: true, get: function () { return Exports_js_1.Meeting; } }));
 Object.defineProperty(exports, "MeetingTranscriber", ({ enumerable: true, get: function () { return Exports_js_1.MeetingTranscriber; } }));
 Object.defineProperty(exports, "Participant", ({ enumerable: true, get: function () { return Exports_js_1.Participant; } }));
 Object.defineProperty(exports, "User", ({ enumerable: true, get: function () { return Exports_js_1.User; } }));
-var Synthesizer_js_1 = __webpack_require__(155);
+var Synthesizer_js_1 = __webpack_require__(156);
 Object.defineProperty(exports, "Synthesizer", ({ enumerable: true, get: function () { return Synthesizer_js_1.Synthesizer; } }));
 var SpeechSynthesisOutputFormat_js_1 = __webpack_require__(92);
 Object.defineProperty(exports, "SpeechSynthesisOutputFormat", ({ enumerable: true, get: function () { return SpeechSynthesisOutputFormat_js_1.SpeechSynthesisOutputFormat; } }));
-var SpeechSynthesizer_js_1 = __webpack_require__(156);
+var SpeechSynthesizer_js_1 = __webpack_require__(157);
 Object.defineProperty(exports, "SpeechSynthesizer", ({ enumerable: true, get: function () { return SpeechSynthesizer_js_1.SpeechSynthesizer; } }));
-var SynthesisResult_js_1 = __webpack_require__(157);
+var SynthesisResult_js_1 = __webpack_require__(158);
 Object.defineProperty(exports, "SynthesisResult", ({ enumerable: true, get: function () { return SynthesisResult_js_1.SynthesisResult; } }));
-var SpeechSynthesisResult_js_1 = __webpack_require__(158);
+var SpeechSynthesisResult_js_1 = __webpack_require__(159);
 Object.defineProperty(exports, "SpeechSynthesisResult", ({ enumerable: true, get: function () { return SpeechSynthesisResult_js_1.SpeechSynthesisResult; } }));
-var SpeechSynthesisEventArgs_js_1 = __webpack_require__(159);
+var SpeechSynthesisEventArgs_js_1 = __webpack_require__(160);
 Object.defineProperty(exports, "SpeechSynthesisEventArgs", ({ enumerable: true, get: function () { return SpeechSynthesisEventArgs_js_1.SpeechSynthesisEventArgs; } }));
-var SpeechSynthesisWordBoundaryEventArgs_js_1 = __webpack_require__(160);
+var SpeechSynthesisWordBoundaryEventArgs_js_1 = __webpack_require__(161);
 Object.defineProperty(exports, "SpeechSynthesisWordBoundaryEventArgs", ({ enumerable: true, get: function () { return SpeechSynthesisWordBoundaryEventArgs_js_1.SpeechSynthesisWordBoundaryEventArgs; } }));
-var SpeechSynthesisBookmarkEventArgs_js_1 = __webpack_require__(161);
+var SpeechSynthesisBookmarkEventArgs_js_1 = __webpack_require__(162);
 Object.defineProperty(exports, "SpeechSynthesisBookmarkEventArgs", ({ enumerable: true, get: function () { return SpeechSynthesisBookmarkEventArgs_js_1.SpeechSynthesisBookmarkEventArgs; } }));
-var SpeechSynthesisVisemeEventArgs_js_1 = __webpack_require__(162);
+var SpeechSynthesisVisemeEventArgs_js_1 = __webpack_require__(163);
 Object.defineProperty(exports, "SpeechSynthesisVisemeEventArgs", ({ enumerable: true, get: function () { return SpeechSynthesisVisemeEventArgs_js_1.SpeechSynthesisVisemeEventArgs; } }));
-var SpeechSynthesisBoundaryType_js_1 = __webpack_require__(163);
+var SpeechSynthesisBoundaryType_js_1 = __webpack_require__(164);
 Object.defineProperty(exports, "SpeechSynthesisBoundaryType", ({ enumerable: true, get: function () { return SpeechSynthesisBoundaryType_js_1.SpeechSynthesisBoundaryType; } }));
-var SpeechSynthesisRequest_js_1 = __webpack_require__(164);
+var SpeechSynthesisRequest_js_1 = __webpack_require__(165);
 Object.defineProperty(exports, "SpeechSynthesisRequest", ({ enumerable: true, get: function () { return SpeechSynthesisRequest_js_1.SpeechSynthesisRequest; } }));
 Object.defineProperty(exports, "SpeechSynthesisRequestInputStream", ({ enumerable: true, get: function () { return SpeechSynthesisRequest_js_1.SpeechSynthesisRequestInputStream; } }));
-var SpeechSynthesisRequestInputType_js_1 = __webpack_require__(165);
+var SpeechSynthesisRequestInputType_js_1 = __webpack_require__(166);
 Object.defineProperty(exports, "SpeechSynthesisRequestInputType", ({ enumerable: true, get: function () { return SpeechSynthesisRequestInputType_js_1.SpeechSynthesisRequestInputType; } }));
-var SynthesisVoicesResult_js_1 = __webpack_require__(167);
+var SynthesisVoicesResult_js_1 = __webpack_require__(168);
 Object.defineProperty(exports, "SynthesisVoicesResult", ({ enumerable: true, get: function () { return SynthesisVoicesResult_js_1.SynthesisVoicesResult; } }));
-var VoiceInfo_js_1 = __webpack_require__(168);
+var VoiceInfo_js_1 = __webpack_require__(169);
 Object.defineProperty(exports, "SynthesisVoiceGender", ({ enumerable: true, get: function () { return VoiceInfo_js_1.SynthesisVoiceGender; } }));
 Object.defineProperty(exports, "SynthesisVoiceType", ({ enumerable: true, get: function () { return VoiceInfo_js_1.SynthesisVoiceType; } }));
 Object.defineProperty(exports, "VoiceInfo", ({ enumerable: true, get: function () { return VoiceInfo_js_1.VoiceInfo; } }));
-var SpeakerAudioDestination_js_1 = __webpack_require__(169);
+var SpeakerAudioDestination_js_1 = __webpack_require__(170);
 Object.defineProperty(exports, "SpeakerAudioDestination", ({ enumerable: true, get: function () { return SpeakerAudioDestination_js_1.SpeakerAudioDestination; } }));
-var ConversationTranscriptionCanceledEventArgs_js_1 = __webpack_require__(170);
+var ConversationTranscriptionCanceledEventArgs_js_1 = __webpack_require__(171);
 Object.defineProperty(exports, "ConversationTranscriptionCanceledEventArgs", ({ enumerable: true, get: function () { return ConversationTranscriptionCanceledEventArgs_js_1.ConversationTranscriptionCanceledEventArgs; } }));
-var MeetingTranscriptionCanceledEventArgs_js_1 = __webpack_require__(171);
+var MeetingTranscriptionCanceledEventArgs_js_1 = __webpack_require__(172);
 Object.defineProperty(exports, "MeetingTranscriptionCanceledEventArgs", ({ enumerable: true, get: function () { return MeetingTranscriptionCanceledEventArgs_js_1.MeetingTranscriptionCanceledEventArgs; } }));
-var PronunciationAssessmentGradingSystem_js_1 = __webpack_require__(172);
+var PronunciationAssessmentGradingSystem_js_1 = __webpack_require__(173);
 Object.defineProperty(exports, "PronunciationAssessmentGradingSystem", ({ enumerable: true, get: function () { return PronunciationAssessmentGradingSystem_js_1.PronunciationAssessmentGradingSystem; } }));
-var PronunciationAssessmentGranularity_js_1 = __webpack_require__(173);
+var PronunciationAssessmentGranularity_js_1 = __webpack_require__(174);
 Object.defineProperty(exports, "PronunciationAssessmentGranularity", ({ enumerable: true, get: function () { return PronunciationAssessmentGranularity_js_1.PronunciationAssessmentGranularity; } }));
-var PronunciationAssessmentConfig_js_1 = __webpack_require__(174);
+var PronunciationAssessmentConfig_js_1 = __webpack_require__(175);
 Object.defineProperty(exports, "PronunciationAssessmentConfig", ({ enumerable: true, get: function () { return PronunciationAssessmentConfig_js_1.PronunciationAssessmentConfig; } }));
-var PronunciationAssessmentResult_js_1 = __webpack_require__(175);
+var PronunciationAssessmentResult_js_1 = __webpack_require__(176);
 Object.defineProperty(exports, "PronunciationAssessmentResult", ({ enumerable: true, get: function () { return PronunciationAssessmentResult_js_1.PronunciationAssessmentResult; } }));
-var LanguageIdMode_js_1 = __webpack_require__(145);
+var LanguageIdMode_js_1 = __webpack_require__(146);
 Object.defineProperty(exports, "LanguageIdMode", ({ enumerable: true, get: function () { return LanguageIdMode_js_1.LanguageIdMode; } }));
-var AvatarConfig_js_1 = __webpack_require__(176);
+var AvatarConfig_js_1 = __webpack_require__(177);
 Object.defineProperty(exports, "AvatarConfig", ({ enumerable: true, get: function () { return AvatarConfig_js_1.AvatarConfig; } }));
-var AvatarEventArgs_js_1 = __webpack_require__(177);
+var AvatarEventArgs_js_1 = __webpack_require__(178);
 Object.defineProperty(exports, "AvatarEventArgs", ({ enumerable: true, get: function () { return AvatarEventArgs_js_1.AvatarEventArgs; } }));
-var AvatarSceneConfig_js_1 = __webpack_require__(178);
+var AvatarSceneConfig_js_1 = __webpack_require__(179);
 Object.defineProperty(exports, "AvatarSceneConfig", ({ enumerable: true, get: function () { return AvatarSceneConfig_js_1.AvatarSceneConfig; } }));
-var AvatarSynthesizer_js_1 = __webpack_require__(179);
+var AvatarSynthesizer_js_1 = __webpack_require__(180);
 Object.defineProperty(exports, "AvatarSynthesizer", ({ enumerable: true, get: function () { return AvatarSynthesizer_js_1.AvatarSynthesizer; } }));
-var AvatarVideoFormat_js_1 = __webpack_require__(181);
+var AvatarVideoFormat_js_1 = __webpack_require__(182);
 Object.defineProperty(exports, "AvatarVideoFormat", ({ enumerable: true, get: function () { return AvatarVideoFormat_js_1.AvatarVideoFormat; } }));
 Object.defineProperty(exports, "Coordinate", ({ enumerable: true, get: function () { return AvatarVideoFormat_js_1.Coordinate; } }));
-var AvatarWebRTCConnectionResult_js_1 = __webpack_require__(182);
+var AvatarWebRTCConnectionResult_js_1 = __webpack_require__(183);
 Object.defineProperty(exports, "AvatarWebRTCConnectionResult", ({ enumerable: true, get: function () { return AvatarWebRTCConnectionResult_js_1.AvatarWebRTCConnectionResult; } }));
-var Diagnostics_js_1 = __webpack_require__(183);
+var Diagnostics_js_1 = __webpack_require__(184);
 Object.defineProperty(exports, "Diagnostics", ({ enumerable: true, get: function () { return Diagnostics_js_1.Diagnostics; } }));
 var LogLevel_js_1 = __webpack_require__(69);
 Object.defineProperty(exports, "LogLevel", ({ enumerable: true, get: function () { return LogLevel_js_1.LogLevel; } }));
-
 
 
 /***/ }),
@@ -6411,7 +6589,6 @@ class AudioOutputConfigImpl extends AudioConfig {
 exports.AudioOutputConfigImpl = AudioOutputConfigImpl;
 
 
-
 /***/ }),
 /* 87 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
@@ -6422,7 +6599,11 @@ exports.AudioOutputConfigImpl = AudioOutputConfigImpl;
 // Licensed under the MIT license.
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
-    Object.defineProperty(o, k2, { enumerable: true, get: function() { return m[k]; } });
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
 }) : (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     o[k2] = m[k];
@@ -6432,13 +6613,23 @@ var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (
 }) : function(o, v) {
     o["default"] = v;
 });
-var __importStar = (this && this.__importStar) || function (mod) {
-    if (mod && mod.__esModule) return mod;
-    var result = {};
-    if (mod != null) for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
-    __setModuleDefault(result, mod);
-    return result;
-};
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.AudioFileWriter = void 0;
 const fs = __importStar(__webpack_require__(88));
@@ -6483,7 +6674,6 @@ class AudioFileWriter {
     }
 }
 exports.AudioFileWriter = AudioFileWriter;
-
 
 
 /***/ }),
@@ -6582,6 +6772,9 @@ class PushAudioInputStreamImpl extends PushAudioInputStream {
      */
     constructor(format) {
         super();
+        this.privNextCommitToken = 1;
+        this.privLastCommitTime = undefined;
+        this.privUndeliveredCommits = [];
         if (format === undefined) {
             this.privFormat = AudioStreamFormat_js_1.AudioStreamFormatImpl.getDefaultInputFormat();
         }
@@ -6619,7 +6812,52 @@ class PushAudioInputStreamImpl extends PushAudioInputStream {
      * @public
      */
     close() {
+        // Inline commit: end of audio finalizes everything written, which is the boundary any
+        // undelivered commit asked for. Discard such commits so they cannot be sent later.
+        for (const marker of this.privUndeliveredCommits) {
+            if (!marker.delivered) {
+                marker.discarded = true;
+                PushAudioInputStreamImpl.log(`Discarding commit token=${marker.token}: end of audio was signalled before it was delivered`, Exports_js_2.EventType.Warning);
+            }
+        }
+        this.privUndeliveredCommits = [];
         this.privStream.close();
+    }
+    /**
+     * Requests a segmentation boundary after the audio written so far.
+     * @member PushAudioInputStreamImpl.prototype.commit
+     * @function
+     * @public
+     * @param {number} channelId - Optional 0-based channel index; all channels if omitted.
+     * @returns {number} A token greater than 0, or 0 if the request was rejected.
+     */
+    commit(channelId) {
+        if (channelId !== undefined && !(Number.isInteger(channelId) && channelId >= 0 && channelId <= 0xFFFFFFFF)) {
+            throw new Error(`channelId must be an integer from 0 to 4294967295 (got ${String(channelId)})`);
+        }
+        if (this.privStream.isClosed) {
+            throw new Exports_js_2.InvalidOperationError("Stream closed");
+        }
+        // Only uncompressed formats: for encoded audio a byte position does not denote a
+        // position in the audio that is recognized. 1 = PCM, 6 = A-law, 7 = mu-law.
+        const formatTag = this.privFormat.formatTag;
+        if (formatTag !== 1 && formatTag !== 6 && formatTag !== 7) {
+            PushAudioInputStreamImpl.log(`Commit rejected: inline commit is not supported for compressed or encoded audio (formatTag=${String(formatTag)})`, Exports_js_2.EventType.Error);
+            return 0;
+        }
+        const now = PushAudioInputStreamImpl.monotonicNow();
+        if (this.privLastCommitTime !== undefined && now - this.privLastCommitTime < PushAudioInputStreamImpl.CommitMinIntervalMs) {
+            PushAudioInputStreamImpl.log(`Commit rejected by rate limit: ${Math.round(now - this.privLastCommitTime)} ms since previous successful commit (min ${PushAudioInputStreamImpl.CommitMinIntervalMs} ms)`, Exports_js_2.EventType.Error);
+            return 0;
+        }
+        const token = this.privNextCommitToken++;
+        const marker = { channelId, token };
+        this.privStream.writeCommitMarker(marker);
+        this.privUndeliveredCommits = this.privUndeliveredCommits.filter((m) => !m.delivered);
+        this.privUndeliveredCommits.push(marker);
+        this.privLastCommitTime = now;
+        PushAudioInputStreamImpl.log(`Commit token=${token} channel=${channelId === undefined ? "all" : channelId}`, Exports_js_2.EventType.Debug);
+        return token;
     }
     id() {
         return this.privId;
@@ -6634,13 +6872,25 @@ class PushAudioInputStreamImpl extends PushAudioInputStream {
         await this.turnOn();
         const stream = this.privStream;
         this.onEvent(new Exports_js_2.AudioStreamNodeAttachedEvent(this.privId, audioNodeId));
+        let detached = false;
         return {
             detach: async () => {
+                // A read still waiting for data belongs to the session that is ending. Cancel it
+                // so that it does not take, and lose, the next data written, which belongs to
+                // the next reader.
+                detached = true;
+                stream.cancelPendingReads();
                 this.onEvent(new Exports_js_2.AudioStreamNodeDetachedEvent(this.privId, audioNodeId));
                 return this.turnOff();
             },
             id: () => audioNodeId,
-            read: () => stream.read(),
+            read: () => {
+                if (detached) {
+                    // Nothing more for a detached node; data is left in the stream.
+                    return Promise.resolve({ buffer: null, isEnd: true, timeReceived: Date.now() });
+                }
+                return stream.read();
+            },
         };
     }
     detach(audioNodeId) {
@@ -6667,6 +6917,12 @@ class PushAudioInputStreamImpl extends PushAudioInputStream {
         this.privEvents.onEvent(event);
         Exports_js_2.Events.instance.onEvent(event);
     }
+    static log(message, eventType) {
+        Exports_js_2.Events.instance.onEvent(new Exports_js_2.PlatformEvent(`PushAudioInputStream: ${message}`, eventType));
+    }
+    static monotonicNow() {
+        return (typeof performance !== "undefined" && typeof performance.now === "function") ? performance.now() : Date.now();
+    }
     toBuffer(arrayBuffer) {
         const buf = Buffer.alloc(arrayBuffer.byteLength);
         const view = new Uint8Array(arrayBuffer);
@@ -6677,6 +6933,7 @@ class PushAudioInputStreamImpl extends PushAudioInputStream {
     }
 }
 exports.PushAudioInputStreamImpl = PushAudioInputStreamImpl;
+PushAudioInputStreamImpl.CommitMinIntervalMs = 100;
 /*
  * Represents audio input stream used for custom audio input configurations.
  * @class PullAudioInputStream
@@ -6830,7 +7087,6 @@ class PullAudioInputStreamImpl extends PullAudioInputStream {
     }
 }
 exports.PullAudioInputStreamImpl = PullAudioInputStreamImpl;
-
 
 
 /***/ }),
@@ -7067,7 +7323,6 @@ class PushAudioOutputStreamImpl extends PushAudioOutputStream {
     }
 }
 exports.PushAudioOutputStreamImpl = PushAudioOutputStreamImpl;
-
 
 
 /***/ }),
@@ -7311,7 +7566,6 @@ AudioOutputFormatImpl.SpeechSynthesisOutputFormatToString = {
 };
 
 
-
 /***/ }),
 /* 92 */
 /***/ ((__unused_webpack_module, exports) => {
@@ -7551,8 +7805,7 @@ var SpeechSynthesisOutputFormat;
      * Added in version 1.38.0
      */
     SpeechSynthesisOutputFormat[SpeechSynthesisOutputFormat["G72216Khz64Kbps"] = 38] = "G72216Khz64Kbps";
-})(SpeechSynthesisOutputFormat = exports.SpeechSynthesisOutputFormat || (exports.SpeechSynthesisOutputFormat = {}));
-
+})(SpeechSynthesisOutputFormat || (exports.SpeechSynthesisOutputFormat = SpeechSynthesisOutputFormat = {}));
 
 
 /***/ }),
@@ -7581,8 +7834,7 @@ var CancellationReason;
      * @member CancellationReason.EndOfStream
      */
     CancellationReason[CancellationReason["EndOfStream"] = 1] = "EndOfStream";
-})(CancellationReason = exports.CancellationReason || (exports.CancellationReason = {}));
-
+})(CancellationReason || (exports.CancellationReason = CancellationReason = {}));
 
 
 /***/ }),
@@ -7605,7 +7857,6 @@ class PullAudioInputStreamCallback {
 exports.PullAudioInputStreamCallback = PullAudioInputStreamCallback;
 
 
-
 /***/ }),
 /* 95 */
 /***/ ((__unused_webpack_module, exports) => {
@@ -7624,7 +7875,6 @@ exports.PushAudioOutputStreamCallback = void 0;
 class PushAudioOutputStreamCallback {
 }
 exports.PushAudioOutputStreamCallback = PushAudioOutputStreamCallback;
-
 
 
 /***/ }),
@@ -7695,7 +7945,6 @@ class KeywordRecognitionModel {
 exports.KeywordRecognitionModel = KeywordRecognitionModel;
 
 
-
 /***/ }),
 /* 97 */
 /***/ ((__unused_webpack_module, exports) => {
@@ -7731,7 +7980,6 @@ class SessionEventArgs {
     }
 }
 exports.SessionEventArgs = SessionEventArgs;
-
 
 
 /***/ }),
@@ -7773,7 +8021,6 @@ class RecognitionEventArgs extends Exports_js_1.SessionEventArgs {
 exports.RecognitionEventArgs = RecognitionEventArgs;
 
 
-
 /***/ }),
 /* 99 */
 /***/ ((__unused_webpack_module, exports) => {
@@ -7798,13 +8045,12 @@ var OutputFormat;
      * @member OutputFormat.Detailed
      */
     OutputFormat[OutputFormat["Detailed"] = 1] = "Detailed";
-})(OutputFormat = exports.OutputFormat || (exports.OutputFormat = {}));
-
+})(OutputFormat || (exports.OutputFormat = OutputFormat = {}));
 
 
 /***/ }),
 /* 100 */
-/***/ ((__unused_webpack_module, exports) => {
+/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
 
@@ -7812,6 +8058,7 @@ var OutputFormat;
 // Licensed under the MIT license.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.RecognitionResult = void 0;
+const CommitToken_js_1 = __webpack_require__(101);
 /**
  * Defines result of speech recognition.
  * @class RecognitionResult
@@ -7956,13 +8203,87 @@ class RecognitionResult {
     get channel() {
         return this.privChannel;
     }
+    /**
+     * The token of the commit (see PushAudioInputStream.commit) that this
+     * result acknowledges, or 0 if the result is not a commit acknowledgment.
+     * An acknowledgment may carry no recognized text.
+     * @member RecognitionResult.prototype.commitToken
+     * @function
+     * @public
+     * @returns {number} The commit token, or 0.
+     */
+    get commitToken() {
+        if (this.privCommitToken === undefined) {
+            this.privCommitToken = (0, CommitToken_js_1.commitTokenFromJson)(this.privJson);
+        }
+        return this.privCommitToken;
+    }
 }
 exports.RecognitionResult = RecognitionResult;
 
 
-
 /***/ }),
 /* 101 */
+/***/ ((__unused_webpack_module, exports) => {
+
+"use strict";
+
+// Copyright (c) Microsoft Corporation. All rights reserved.
+// Licensed under the MIT license.
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.commitTokenFromJson = exports.commitTokenFromPhrase = exports.CommitChannelIndexHeaderName = exports.CommitTokenHeaderName = exports.ClientAudioMetadataPropertyName = void 0;
+// Inline commit: helpers for reading the commit token the service echoes back.
+// Kept free of imports so that both the SDK result classes and the service
+// recognizers can use them without introducing module cycles.
+exports.ClientAudioMetadataPropertyName = "clientAudioMetadata";
+exports.CommitTokenHeaderName = "X-Client-Commit-Token";
+exports.CommitChannelIndexHeaderName = "X-Client-Commit-Channel-Index";
+// Defensive cap on the size of the echoed metadata object.
+const MaxClientAudioMetadataSize = 4096;
+const MaxCommitToken = 0xFFFFFFFF;
+/**
+ * Returns the commit token in the clientAudioMetadata of a parsed phrase object,
+ * or 0 if there is none (the result is not a commit acknowledgment).
+ */
+const commitTokenFromPhrase = (phrase) => {
+    if (phrase === null || typeof phrase !== "object") {
+        return 0;
+    }
+    const metadata = phrase[exports.ClientAudioMetadataPropertyName];
+    if (metadata === null || typeof metadata !== "object" || Array.isArray(metadata)) {
+        return 0;
+    }
+    if (JSON.stringify(metadata).length > MaxClientAudioMetadataSize) {
+        return 0;
+    }
+    const value = metadata[exports.CommitTokenHeaderName];
+    if (typeof value !== "string" || !/^[0-9]+$/.test(value)) {
+        return 0;
+    }
+    const token = parseInt(value, 10);
+    return token <= MaxCommitToken ? token : 0;
+};
+exports.commitTokenFromPhrase = commitTokenFromPhrase;
+/**
+ * Returns the commit token in a phrase JSON string, or 0 if there is none.
+ */
+const commitTokenFromJson = (json) => {
+    // Cheap pre-check so ordinary results are not parsed again.
+    if (!json || json.indexOf(exports.ClientAudioMetadataPropertyName) < 0) {
+        return 0;
+    }
+    try {
+        return (0, exports.commitTokenFromPhrase)(JSON.parse(json));
+    }
+    catch {
+        return 0;
+    }
+};
+exports.commitTokenFromJson = commitTokenFromJson;
+
+
+/***/ }),
+/* 102 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -8012,9 +8333,8 @@ class SpeechRecognitionResult extends Exports_js_1.RecognitionResult {
 exports.SpeechRecognitionResult = SpeechRecognitionResult;
 
 
-
 /***/ }),
-/* 102 */
+/* 103 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -8090,9 +8410,8 @@ class MeetingTranscriptionEventArgs extends SpeechRecognitionEventArgs {
 exports.MeetingTranscriptionEventArgs = MeetingTranscriptionEventArgs;
 
 
-
 /***/ }),
-/* 103 */
+/* 104 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -8101,15 +8420,14 @@ exports.MeetingTranscriptionEventArgs = MeetingTranscriptionEventArgs;
 // Licensed under the MIT license.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.SpeechRecognitionCanceledEventArgs = void 0;
-const CancellationEventArgsBase_js_1 = __webpack_require__(104);
+const CancellationEventArgsBase_js_1 = __webpack_require__(105);
 class SpeechRecognitionCanceledEventArgs extends CancellationEventArgsBase_js_1.CancellationEventArgsBase {
 }
 exports.SpeechRecognitionCanceledEventArgs = SpeechRecognitionCanceledEventArgs;
 
 
-
 /***/ }),
-/* 104 */
+/* 105 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -8169,9 +8487,8 @@ class CancellationEventArgsBase extends Exports_js_1.RecognitionEventArgs {
 exports.CancellationEventArgsBase = CancellationEventArgsBase;
 
 
-
 /***/ }),
-/* 105 */
+/* 106 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -8211,9 +8528,8 @@ class TranslationRecognitionEventArgs extends Exports_js_1.RecognitionEventArgs 
 exports.TranslationRecognitionEventArgs = TranslationRecognitionEventArgs;
 
 
-
 /***/ }),
-/* 106 */
+/* 107 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -8252,9 +8568,8 @@ class TranslationSynthesisEventArgs extends Exports_js_1.SessionEventArgs {
 exports.TranslationSynthesisEventArgs = TranslationSynthesisEventArgs;
 
 
-
 /***/ }),
-/* 107 */
+/* 108 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -8308,9 +8623,8 @@ class TranslationRecognitionResult extends Exports_js_1.SpeechRecognitionResult 
 exports.TranslationRecognitionResult = TranslationRecognitionResult;
 
 
-
 /***/ }),
-/* 108 */
+/* 109 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -8359,9 +8673,8 @@ class TranslationSynthesisResult {
 exports.TranslationSynthesisResult = TranslationSynthesisResult;
 
 
-
 /***/ }),
-/* 109 */
+/* 110 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -8462,12 +8775,11 @@ var ResultReason;
      * @member ResultReason.TranslatedParticipantInstantMessage
      */
     ResultReason[ResultReason["TranslatedParticipantInstantMessage"] = 14] = "TranslatedParticipantInstantMessage";
-})(ResultReason = exports.ResultReason || (exports.ResultReason = {}));
-
+})(ResultReason || (exports.ResultReason = ResultReason = {}));
 
 
 /***/ }),
-/* 110 */
+/* 111 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -8676,6 +8988,15 @@ class SpeechConfigImpl extends SpeechConfig {
     setProfanity(profanity) {
         this.privProperties.setProperty(Exports_js_2.PropertyId.SpeechServiceResponse_ProfanityOption, Exports_js_2.ProfanityOption[profanity]);
     }
+    setModel(name, options) {
+        if (!name) {
+            return;
+        }
+        this.privProperties.setProperty(Exports_js_1.ModelNamePropertyName, name);
+        if (options !== undefined && options !== null) {
+            this.privProperties.setProperty(Exports_js_1.ModelOptionsPropertyName, JSON.stringify(options));
+        }
+    }
     enableAudioLogging() {
         this.privProperties.setProperty(Exports_js_2.PropertyId.SpeechServiceConnection_EnableAudioLogging, "true");
     }
@@ -8713,9 +9034,8 @@ class SpeechConfigImpl extends SpeechConfig {
 exports.SpeechConfigImpl = SpeechConfigImpl;
 
 
-
 /***/ }),
-/* 111 */
+/* 112 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -9045,6 +9365,15 @@ class SpeechTranslationConfigImpl extends SpeechTranslationConfig {
     setProfanity(profanity) {
         this.privSpeechProperties.setProperty(Exports_js_2.PropertyId.SpeechServiceResponse_ProfanityOption, Exports_js_2.ProfanityOption[profanity]);
     }
+    setModel(name, options) {
+        if (!name) {
+            return;
+        }
+        this.privSpeechProperties.setProperty(Exports_js_1.ModelNamePropertyName, name);
+        if (options !== undefined && options !== null) {
+            this.privSpeechProperties.setProperty(Exports_js_1.ModelOptionsPropertyName, JSON.stringify(options));
+        }
+    }
     enableAudioLogging() {
         this.privSpeechProperties.setProperty(Exports_js_2.PropertyId.SpeechServiceConnection_EnableAudioLogging, "true");
     }
@@ -9077,9 +9406,8 @@ class SpeechTranslationConfigImpl extends SpeechTranslationConfig {
 exports.SpeechTranslationConfigImpl = SpeechTranslationConfigImpl;
 
 
-
 /***/ }),
-/* 112 */
+/* 113 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -9197,9 +9525,8 @@ class PropertyCollection {
 exports.PropertyCollection = PropertyCollection;
 
 
-
 /***/ }),
-/* 113 */
+/* 114 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -9740,12 +10067,11 @@ var PropertyId;
      * @member PropertyId.SpeechSynthesis_RtfTimeoutThreshold
      */
     PropertyId[PropertyId["SpeechSynthesis_RtfTimeoutThreshold"] = 82] = "SpeechSynthesis_RtfTimeoutThreshold";
-})(PropertyId = exports.PropertyId || (exports.PropertyId = {}));
-
+})(PropertyId || (exports.PropertyId = PropertyId = {}));
 
 
 /***/ }),
-/* 114 */
+/* 115 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -9941,9 +10267,8 @@ class Recognizer {
 exports.Recognizer = Recognizer;
 
 
-
 /***/ }),
-/* 115 */
+/* 116 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -9953,7 +10278,7 @@ exports.Recognizer = Recognizer;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.SpeechRecognizer = void 0;
 const Exports_js_1 = __webpack_require__(2);
-const PhraseDetectionContext_js_1 = __webpack_require__(116);
+const PhraseDetectionContext_js_1 = __webpack_require__(117);
 const Exports_js_2 = __webpack_require__(4);
 const Contracts_js_1 = __webpack_require__(70);
 const Exports_js_3 = __webpack_require__(85);
@@ -10168,9 +10493,8 @@ class SpeechRecognizer extends Exports_js_3.Recognizer {
 exports.SpeechRecognizer = SpeechRecognizer;
 
 
-
 /***/ }),
-/* 116 */
+/* 117 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -10190,7 +10514,7 @@ var RecognitionMode;
     RecognitionMode["Dictation"] = "Dictation";
     RecognitionMode["Conversation"] = "Conversation";
     RecognitionMode["None"] = "None";
-})(RecognitionMode = exports.RecognitionMode || (exports.RecognitionMode = {}));
+})(RecognitionMode || (exports.RecognitionMode = RecognitionMode = {}));
 /**
  * The speech start event sensitivity.
  */
@@ -10199,12 +10523,11 @@ var SpeechStartEventSensitivity;
     SpeechStartEventSensitivity["Low"] = "low";
     SpeechStartEventSensitivity["Medium"] = "medium";
     SpeechStartEventSensitivity["High"] = "high";
-})(SpeechStartEventSensitivity = exports.SpeechStartEventSensitivity || (exports.SpeechStartEventSensitivity = {}));
-
+})(SpeechStartEventSensitivity || (exports.SpeechStartEventSensitivity = SpeechStartEventSensitivity = {}));
 
 
 /***/ }),
-/* 117 */
+/* 118 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -10214,9 +10537,9 @@ var SpeechStartEventSensitivity;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.TranslationRecognizer = void 0;
 const Exports_js_1 = __webpack_require__(2);
-const PhraseDetectionContext_js_1 = __webpack_require__(116);
+const PhraseDetectionContext_js_1 = __webpack_require__(117);
 const Exports_js_2 = __webpack_require__(4);
-const Connection_js_1 = __webpack_require__(118);
+const Connection_js_1 = __webpack_require__(119);
 const Contracts_js_1 = __webpack_require__(70);
 const Exports_js_3 = __webpack_require__(85);
 /**
@@ -10473,9 +10796,8 @@ class TranslationRecognizer extends Exports_js_3.Recognizer {
 exports.TranslationRecognizer = TranslationRecognizer;
 
 
-
 /***/ }),
-/* 118 */
+/* 119 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -10488,7 +10810,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.Connection = void 0;
 const Exports_js_1 = __webpack_require__(2);
 const Exports_js_2 = __webpack_require__(4);
-const ConnectionMessage_js_1 = __webpack_require__(119);
+const ConnectionMessage_js_1 = __webpack_require__(120);
 const Contracts_js_1 = __webpack_require__(70);
 const Exports_js_3 = __webpack_require__(85);
 /**
@@ -10639,9 +10961,8 @@ class Connection {
 exports.Connection = Connection;
 
 
-
 /***/ }),
-/* 119 */
+/* 120 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -10655,8 +10976,8 @@ exports.ConnectionMessageImpl = exports.ConnectionMessage = void 0;
 // eslint-disable-next-line max-classes-per-file
 const HeaderNames_js_1 = __webpack_require__(59);
 const Exports_js_1 = __webpack_require__(4);
-const PropertyCollection_js_1 = __webpack_require__(112);
-const PropertyId_js_1 = __webpack_require__(113);
+const PropertyCollection_js_1 = __webpack_require__(113);
+const PropertyId_js_1 = __webpack_require__(114);
 /**
  * ConnectionMessage represents implementation specific messages sent to and received from
  * the speech service. These messages are provided for debugging purposes and should not
@@ -10730,9 +11051,8 @@ class ConnectionMessageImpl {
 exports.ConnectionMessageImpl = ConnectionMessageImpl;
 
 
-
 /***/ }),
-/* 120 */
+/* 121 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -10790,9 +11110,8 @@ class Translations {
 exports.Translations = Translations;
 
 
-
 /***/ }),
-/* 121 */
+/* 122 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -10824,12 +11143,11 @@ var NoMatchReason;
      * @member NoMatchReason.InitialBabbleTimeout
      */
     NoMatchReason[NoMatchReason["InitialBabbleTimeout"] = 2] = "InitialBabbleTimeout";
-})(NoMatchReason = exports.NoMatchReason || (exports.NoMatchReason = {}));
-
+})(NoMatchReason || (exports.NoMatchReason = NoMatchReason = {}));
 
 
 /***/ }),
-/* 122 */
+/* 123 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -10892,9 +11210,8 @@ class NoMatchDetails {
 exports.NoMatchDetails = NoMatchDetails;
 
 
-
 /***/ }),
-/* 123 */
+/* 124 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -10975,9 +11292,8 @@ class TranslationRecognitionCanceledEventArgs {
 exports.TranslationRecognitionCanceledEventArgs = TranslationRecognitionCanceledEventArgs;
 
 
-
 /***/ }),
-/* 124 */
+/* 125 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -11034,9 +11350,8 @@ class CancellationDetailsBase {
 exports.CancellationDetailsBase = CancellationDetailsBase;
 
 
-
 /***/ }),
-/* 125 */
+/* 126 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -11046,7 +11361,7 @@ exports.CancellationDetailsBase = CancellationDetailsBase;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.CancellationDetails = void 0;
 const Exports_js_1 = __webpack_require__(2);
-const CancellationDetailsBase_js_1 = __webpack_require__(124);
+const CancellationDetailsBase_js_1 = __webpack_require__(125);
 const Exports_js_2 = __webpack_require__(85);
 /**
  * Contains detailed information about why a result was canceled.
@@ -11080,9 +11395,8 @@ class CancellationDetails extends CancellationDetailsBase_js_1.CancellationDetai
 exports.CancellationDetails = CancellationDetails;
 
 
-
 /***/ }),
-/* 126 */
+/* 127 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -11134,12 +11448,11 @@ var CancellationErrorCode;
      * Indicates an quota overrun on existing key.
      */
     CancellationErrorCode[CancellationErrorCode["Forbidden"] = 8] = "Forbidden";
-})(CancellationErrorCode = exports.CancellationErrorCode || (exports.CancellationErrorCode = {}));
-
+})(CancellationErrorCode || (exports.CancellationErrorCode = CancellationErrorCode = {}));
 
 
 /***/ }),
-/* 127 */
+/* 128 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -11160,9 +11473,8 @@ class ConnectionEventArgs extends Exports_js_1.SessionEventArgs {
 exports.ConnectionEventArgs = ConnectionEventArgs;
 
 
-
 /***/ }),
-/* 128 */
+/* 129 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -11199,9 +11511,8 @@ class ServiceEventArgs extends Exports_js_1.SessionEventArgs {
 exports.ServiceEventArgs = ServiceEventArgs;
 
 
-
 /***/ }),
-/* 129 */
+/* 130 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -11263,9 +11574,8 @@ class PhraseListGrammar {
 exports.PhraseListGrammar = PhraseListGrammar;
 
 
-
 /***/ }),
-/* 130 */
+/* 131 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -11414,9 +11724,8 @@ class DialogServiceConfigImpl extends DialogServiceConfig {
 exports.DialogServiceConfigImpl = DialogServiceConfigImpl;
 
 
-
 /***/ }),
-/* 131 */
+/* 132 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -11426,7 +11735,7 @@ exports.DialogServiceConfigImpl = DialogServiceConfigImpl;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.BotFrameworkConfig = void 0;
 const Contracts_js_1 = __webpack_require__(70);
-const DialogServiceConfig_js_1 = __webpack_require__(130);
+const DialogServiceConfig_js_1 = __webpack_require__(131);
 const Exports_js_1 = __webpack_require__(85);
 /**
  * Class that defines configurations for the dialog service connector object for using a Bot Framework backend.
@@ -11555,9 +11864,8 @@ class BotFrameworkConfig extends DialogServiceConfig_js_1.DialogServiceConfigImp
 exports.BotFrameworkConfig = BotFrameworkConfig;
 
 
-
 /***/ }),
-/* 132 */
+/* 133 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -11567,7 +11875,7 @@ exports.BotFrameworkConfig = BotFrameworkConfig;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.CustomCommandsConfig = void 0;
 const Contracts_js_1 = __webpack_require__(70);
-const DialogServiceConfig_js_1 = __webpack_require__(130);
+const DialogServiceConfig_js_1 = __webpack_require__(131);
 const Exports_js_1 = __webpack_require__(85);
 /**
  * Class that defines configurations for the dialog service connector object for using a CustomCommands backend.
@@ -11652,9 +11960,8 @@ class CustomCommandsConfig extends DialogServiceConfig_js_1.DialogServiceConfigI
 exports.CustomCommandsConfig = CustomCommandsConfig;
 
 
-
 /***/ }),
-/* 133 */
+/* 134 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -11663,13 +11970,13 @@ exports.CustomCommandsConfig = CustomCommandsConfig;
 // Licensed under the MIT license.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.DialogServiceConnector = void 0;
-const DialogConnectorFactory_js_1 = __webpack_require__(134);
+const DialogConnectorFactory_js_1 = __webpack_require__(135);
 const Exports_js_1 = __webpack_require__(2);
-const PhraseDetectionContext_js_1 = __webpack_require__(116);
+const PhraseDetectionContext_js_1 = __webpack_require__(117);
 const Exports_js_2 = __webpack_require__(4);
 const Contracts_js_1 = __webpack_require__(70);
 const Exports_js_3 = __webpack_require__(85);
-const PropertyId_js_1 = __webpack_require__(113);
+const PropertyId_js_1 = __webpack_require__(114);
 /**
  * Dialog Service Connector
  * @class DialogServiceConnector
@@ -11840,9 +12147,8 @@ class DialogServiceConnector extends Exports_js_3.Recognizer {
 exports.DialogServiceConnector = DialogServiceConnector;
 
 
-
 /***/ }),
-/* 134 */
+/* 135 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -11855,10 +12161,10 @@ exports.DialogConnectionFactory = void 0;
 const Exports_js_1 = __webpack_require__(66);
 const Exports_js_2 = __webpack_require__(2);
 const Exports_js_3 = __webpack_require__(85);
-const ConnectionFactoryBase_js_1 = __webpack_require__(135);
+const ConnectionFactoryBase_js_1 = __webpack_require__(136);
 const Exports_js_4 = __webpack_require__(2);
 const HeaderNames_js_1 = __webpack_require__(59);
-const QueryParameterNames_js_1 = __webpack_require__(136);
+const QueryParameterNames_js_1 = __webpack_require__(137);
 class DialogConnectionFactory extends ConnectionFactoryBase_js_1.ConnectionFactoryBase {
     create(config, authInfo, connectionId) {
         const applicationId = config.parameters.getProperty(Exports_js_3.PropertyId.Conversation_ApplicationId, "");
@@ -11907,9 +12213,8 @@ DialogConnectionFactory.ApiKey = "api";
 DialogConnectionFactory.BaseUrl = "convai.speech";
 
 
-
 /***/ }),
-/* 135 */
+/* 136 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -11921,7 +12226,7 @@ exports.ConnectionFactoryBase = void 0;
 const Exports_js_1 = __webpack_require__(2);
 const Exports_js_2 = __webpack_require__(4);
 const Exports_js_3 = __webpack_require__(85);
-const QueryParameterNames_js_1 = __webpack_require__(136);
+const QueryParameterNames_js_1 = __webpack_require__(137);
 class ConnectionFactoryBase {
     static getHostSuffix(region) {
         if (!!region) {
@@ -11998,9 +12303,8 @@ class ConnectionFactoryBase {
 exports.ConnectionFactoryBase = ConnectionFactoryBase;
 
 
-
 /***/ }),
-/* 136 */
+/* 137 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -12037,9 +12341,8 @@ QueryParameterNames.CtsIsParticipant = "isParticipant";
 QueryParameterNames.EnableAvatar = "enableTalkingAvatar";
 
 
-
 /***/ }),
-/* 137 */
+/* 138 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -12079,9 +12382,8 @@ class ActivityReceivedEventArgs {
 exports.ActivityReceivedEventArgs = ActivityReceivedEventArgs;
 
 
-
 /***/ }),
-/* 138 */
+/* 139 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -12090,7 +12392,7 @@ exports.ActivityReceivedEventArgs = ActivityReceivedEventArgs;
 // Licensed under the MIT license.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.TurnStatusReceivedEventArgs = void 0;
-const TurnStatusPayload_js_1 = __webpack_require__(139);
+const TurnStatusPayload_js_1 = __webpack_require__(140);
 /**
  * Defines contents of received message/events.
  * @class TurnStatusReceivedEventArgs
@@ -12138,9 +12440,8 @@ class TurnStatusReceivedEventArgs {
 exports.TurnStatusReceivedEventArgs = TurnStatusReceivedEventArgs;
 
 
-
 /***/ }),
-/* 139 */
+/* 140 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -12181,9 +12482,8 @@ class TurnStatusResponsePayload {
 exports.TurnStatusResponsePayload = TurnStatusResponsePayload;
 
 
-
 /***/ }),
-/* 140 */
+/* 141 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -12202,12 +12502,11 @@ var ServicePropertyChannel;
      * Uses URI query parameter to pass property settings to service.
      */
     ServicePropertyChannel[ServicePropertyChannel["UriQueryParameter"] = 0] = "UriQueryParameter";
-})(ServicePropertyChannel = exports.ServicePropertyChannel || (exports.ServicePropertyChannel = {}));
-
+})(ServicePropertyChannel || (exports.ServicePropertyChannel = ServicePropertyChannel = {}));
 
 
 /***/ }),
-/* 141 */
+/* 142 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -12225,12 +12524,11 @@ var ProfanityOption;
     ProfanityOption[ProfanityOption["Masked"] = 0] = "Masked";
     ProfanityOption[ProfanityOption["Removed"] = 1] = "Removed";
     ProfanityOption[ProfanityOption["Raw"] = 2] = "Raw";
-})(ProfanityOption = exports.ProfanityOption || (exports.ProfanityOption = {}));
-
+})(ProfanityOption || (exports.ProfanityOption = ProfanityOption = {}));
 
 
 /***/ }),
-/* 142 */
+/* 143 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -12390,9 +12688,8 @@ class BaseAudioPlayer {
 exports.BaseAudioPlayer = BaseAudioPlayer;
 
 
-
 /***/ }),
-/* 143 */
+/* 144 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -12423,9 +12720,8 @@ class ConnectionMessageEventArgs {
 exports.ConnectionMessageEventArgs = ConnectionMessageEventArgs;
 
 
-
 /***/ }),
-/* 144 */
+/* 145 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -12437,7 +12733,7 @@ exports.AutoDetectSourceLanguageConfig = void 0;
 const Exports_js_1 = __webpack_require__(2);
 const Contracts_js_1 = __webpack_require__(70);
 const Exports_js_2 = __webpack_require__(85);
-const LanguageIdMode_js_1 = __webpack_require__(145);
+const LanguageIdMode_js_1 = __webpack_require__(146);
 /**
  * Language auto detect configuration.
  * @class AutoDetectSourceLanguageConfig
@@ -12534,9 +12830,8 @@ class AutoDetectSourceLanguageConfig {
 exports.AutoDetectSourceLanguageConfig = AutoDetectSourceLanguageConfig;
 
 
-
 /***/ }),
-/* 145 */
+/* 146 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -12561,12 +12856,11 @@ var LanguageIdMode;
      * @member LanguageIdMode.Continuous
      */
     LanguageIdMode[LanguageIdMode["Continuous"] = 1] = "Continuous";
-})(LanguageIdMode = exports.LanguageIdMode || (exports.LanguageIdMode = {}));
-
+})(LanguageIdMode || (exports.LanguageIdMode = LanguageIdMode = {}));
 
 
 /***/ }),
-/* 146 */
+/* 147 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -12619,9 +12913,8 @@ class AutoDetectSourceLanguageResult {
 exports.AutoDetectSourceLanguageResult = AutoDetectSourceLanguageResult;
 
 
-
 /***/ }),
-/* 147 */
+/* 148 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -12664,34 +12957,6 @@ class SourceLanguageConfig {
 exports.SourceLanguageConfig = SourceLanguageConfig;
 
 
-
-/***/ }),
-/* 148 */
-/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
-
-"use strict";
-
-// Copyright (c) Microsoft Corporation. All rights reserved.
-// Licensed under the MIT license.
-Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.ConversationTranscriptionResult = exports.MeetingTranscriber = exports.MeetingTranscriptionCanceledEventArgs = exports.MeetingImpl = exports.Meeting = exports.User = exports.Participant = exports.ConversationTranscriber = void 0;
-var ConversationTranscriber_js_1 = __webpack_require__(149);
-Object.defineProperty(exports, "ConversationTranscriber", ({ enumerable: true, get: function () { return ConversationTranscriber_js_1.ConversationTranscriber; } }));
-var IParticipant_js_1 = __webpack_require__(150);
-Object.defineProperty(exports, "Participant", ({ enumerable: true, get: function () { return IParticipant_js_1.Participant; } }));
-Object.defineProperty(exports, "User", ({ enumerable: true, get: function () { return IParticipant_js_1.User; } }));
-var Meeting_js_1 = __webpack_require__(151);
-Object.defineProperty(exports, "Meeting", ({ enumerable: true, get: function () { return Meeting_js_1.Meeting; } }));
-Object.defineProperty(exports, "MeetingImpl", ({ enumerable: true, get: function () { return Meeting_js_1.MeetingImpl; } }));
-var MeetingTranscriptionCanceledEventArgs_js_1 = __webpack_require__(152);
-Object.defineProperty(exports, "MeetingTranscriptionCanceledEventArgs", ({ enumerable: true, get: function () { return MeetingTranscriptionCanceledEventArgs_js_1.MeetingTranscriptionCanceledEventArgs; } }));
-var MeetingTranscriber_js_1 = __webpack_require__(153);
-Object.defineProperty(exports, "MeetingTranscriber", ({ enumerable: true, get: function () { return MeetingTranscriber_js_1.MeetingTranscriber; } }));
-var ConversationTranscriptionResult_js_1 = __webpack_require__(154);
-Object.defineProperty(exports, "ConversationTranscriptionResult", ({ enumerable: true, get: function () { return ConversationTranscriptionResult_js_1.ConversationTranscriptionResult; } }));
-
-
-
 /***/ }),
 /* 149 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
@@ -12701,9 +12966,35 @@ Object.defineProperty(exports, "ConversationTranscriptionResult", ({ enumerable:
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT license.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.ConversationTranscriptionResult = exports.MeetingTranscriber = exports.MeetingTranscriptionCanceledEventArgs = exports.MeetingImpl = exports.Meeting = exports.User = exports.Participant = exports.ConversationTranscriber = void 0;
+var ConversationTranscriber_js_1 = __webpack_require__(150);
+Object.defineProperty(exports, "ConversationTranscriber", ({ enumerable: true, get: function () { return ConversationTranscriber_js_1.ConversationTranscriber; } }));
+var IParticipant_js_1 = __webpack_require__(151);
+Object.defineProperty(exports, "Participant", ({ enumerable: true, get: function () { return IParticipant_js_1.Participant; } }));
+Object.defineProperty(exports, "User", ({ enumerable: true, get: function () { return IParticipant_js_1.User; } }));
+var Meeting_js_1 = __webpack_require__(152);
+Object.defineProperty(exports, "Meeting", ({ enumerable: true, get: function () { return Meeting_js_1.Meeting; } }));
+Object.defineProperty(exports, "MeetingImpl", ({ enumerable: true, get: function () { return Meeting_js_1.MeetingImpl; } }));
+var MeetingTranscriptionCanceledEventArgs_js_1 = __webpack_require__(153);
+Object.defineProperty(exports, "MeetingTranscriptionCanceledEventArgs", ({ enumerable: true, get: function () { return MeetingTranscriptionCanceledEventArgs_js_1.MeetingTranscriptionCanceledEventArgs; } }));
+var MeetingTranscriber_js_1 = __webpack_require__(154);
+Object.defineProperty(exports, "MeetingTranscriber", ({ enumerable: true, get: function () { return MeetingTranscriber_js_1.MeetingTranscriber; } }));
+var ConversationTranscriptionResult_js_1 = __webpack_require__(155);
+Object.defineProperty(exports, "ConversationTranscriptionResult", ({ enumerable: true, get: function () { return ConversationTranscriptionResult_js_1.ConversationTranscriptionResult; } }));
+
+
+/***/ }),
+/* 150 */
+/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
+
+"use strict";
+
+// Copyright (c) Microsoft Corporation. All rights reserved.
+// Licensed under the MIT license.
+Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ConversationTranscriber = void 0;
 const Exports_js_1 = __webpack_require__(2);
-const PhraseDetectionContext_js_1 = __webpack_require__(116);
+const PhraseDetectionContext_js_1 = __webpack_require__(117);
 const Exports_js_2 = __webpack_require__(4);
 const Contracts_js_1 = __webpack_require__(70);
 const Exports_js_3 = __webpack_require__(85);
@@ -12870,9 +13161,8 @@ class ConversationTranscriber extends Exports_js_3.Recognizer {
 exports.ConversationTranscriber = ConversationTranscriber;
 
 
-
 /***/ }),
-/* 150 */
+/* 151 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -12918,9 +13208,8 @@ class Participant {
 exports.Participant = Participant;
 
 
-
 /***/ }),
-/* 151 */
+/* 152 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -13108,9 +13397,8 @@ class MeetingImpl extends Meeting {
 exports.MeetingImpl = MeetingImpl;
 
 
-
 /***/ }),
-/* 152 */
+/* 153 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -13120,15 +13408,14 @@ exports.MeetingImpl = MeetingImpl;
 // Multi-device Conversation is a Preview feature.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.MeetingTranscriptionCanceledEventArgs = void 0;
-const CancellationEventArgsBase_js_1 = __webpack_require__(104);
+const CancellationEventArgsBase_js_1 = __webpack_require__(105);
 class MeetingTranscriptionCanceledEventArgs extends CancellationEventArgsBase_js_1.CancellationEventArgsBase {
 }
 exports.MeetingTranscriptionCanceledEventArgs = MeetingTranscriptionCanceledEventArgs;
 
 
-
 /***/ }),
-/* 153 */
+/* 154 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -13141,7 +13428,7 @@ const Exports_js_1 = __webpack_require__(2);
 const Exports_js_2 = __webpack_require__(4);
 const Contracts_js_1 = __webpack_require__(70);
 const Exports_js_3 = __webpack_require__(85);
-const Exports_js_4 = __webpack_require__(148);
+const Exports_js_4 = __webpack_require__(149);
 class MeetingTranscriber {
     /**
      * MeetingTranscriber constructor.
@@ -13293,9 +13580,8 @@ class MeetingTranscriber {
 exports.MeetingTranscriber = MeetingTranscriber;
 
 
-
 /***/ }),
-/* 154 */
+/* 155 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -13325,9 +13611,10 @@ class ConversationTranscriptionResult extends Exports_js_1.RecognitionResult {
      * @param {string} errorDetails - Error details, if provided.
      * @param {string} json - Additional Json, if provided.
      * @param {PropertyCollection} properties - Additional properties, if provided.
+     * @param {number} channel - The audio channel the result was recognized on. Defaults to 0 in non-multichannel scenarios.
      */
-    constructor(resultId, reason, text, duration, offset, language, languageDetectionConfidence, speakerId, errorDetails, json, properties) {
-        super(resultId, reason, text, duration, offset, language, languageDetectionConfidence, errorDetails, json, properties);
+    constructor(resultId, reason, text, duration, offset, language, languageDetectionConfidence, speakerId, errorDetails, json, properties, channel) {
+        super(resultId, reason, text, duration, offset, language, languageDetectionConfidence, errorDetails, json, properties, channel);
         this.privSpeakerId = speakerId;
     }
     /**
@@ -13344,9 +13631,8 @@ class ConversationTranscriptionResult extends Exports_js_1.RecognitionResult {
 exports.ConversationTranscriptionResult = ConversationTranscriptionResult;
 
 
-
 /***/ }),
-/* 155 */
+/* 156 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -13360,20 +13646,6 @@ const Exports_js_2 = __webpack_require__(4);
 const Contracts_js_1 = __webpack_require__(70);
 const Exports_js_3 = __webpack_require__(85);
 class Synthesizer {
-    /**
-     * Creates and initializes an instance of a Recognizer
-     * @constructor
-     * @param {SpeechConfig} speechConfig - The speech config to initialize the synthesizer.
-     */
-    constructor(speechConfig) {
-        const speechConfigImpl = speechConfig;
-        Contracts_js_1.Contracts.throwIfNull(speechConfigImpl, "speechConfig");
-        this.privProperties = speechConfigImpl.properties.clone();
-        this.privDisposed = false;
-        this.privSynthesizing = false;
-        this.synthesisRequestQueue = new Exports_js_2.Queue();
-        this.tokenCredential = speechConfig.tokenCredential;
-    }
     /**
      * Gets the authorization token used to communicate with the service.
      * @member Synthesizer.prototype.authorizationToken
@@ -13414,6 +13686,20 @@ class Synthesizer {
      */
     get autoDetectSourceLanguage() {
         return this.properties.getProperty(Exports_js_3.PropertyId.SpeechServiceConnection_AutoDetectSourceLanguages) === Exports_js_1.AutoDetectSourceLanguagesOpenRangeOptionName;
+    }
+    /**
+     * Creates and initializes an instance of a Recognizer
+     * @constructor
+     * @param {SpeechConfig} speechConfig - The speech config to initialize the synthesizer.
+     */
+    constructor(speechConfig) {
+        const speechConfigImpl = speechConfig;
+        Contracts_js_1.Contracts.throwIfNull(speechConfigImpl, "speechConfig");
+        this.privProperties = speechConfigImpl.properties.clone();
+        this.privDisposed = false;
+        this.privSynthesizing = false;
+        this.synthesisRequestQueue = new Exports_js_2.Queue();
+        this.tokenCredential = speechConfig.tokenCredential;
     }
     buildSsml(text) {
         const languageToDefaultVoice = {
@@ -13674,9 +13960,8 @@ class StreamingSynthesisRequest {
 exports.StreamingSynthesisRequest = StreamingSynthesisRequest;
 
 
-
 /***/ }),
-/* 156 */
+/* 157 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -13692,7 +13977,7 @@ const AudioOutputFormat_js_1 = __webpack_require__(91);
 const AudioOutputStream_js_1 = __webpack_require__(90);
 const Contracts_js_1 = __webpack_require__(70);
 const Exports_js_3 = __webpack_require__(85);
-const Synthesizer_js_1 = __webpack_require__(155);
+const Synthesizer_js_1 = __webpack_require__(156);
 /**
  * Defines the class SpeechSynthesizer for text to speech.
  * Updated in version 1.16.0
@@ -13924,9 +14209,8 @@ class SpeechSynthesizer extends Exports_js_3.Synthesizer {
 exports.SpeechSynthesizer = SpeechSynthesizer;
 
 
-
 /***/ }),
-/* 157 */
+/* 158 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -13999,9 +14283,8 @@ class SynthesisResult {
 exports.SynthesisResult = SynthesisResult;
 
 
-
 /***/ }),
-/* 158 */
+/* 159 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -14056,9 +14339,8 @@ class SpeechSynthesisResult extends Exports_js_1.SynthesisResult {
 exports.SpeechSynthesisResult = SpeechSynthesisResult;
 
 
-
 /***/ }),
-/* 159 */
+/* 160 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -14095,9 +14377,8 @@ class SpeechSynthesisEventArgs {
 exports.SpeechSynthesisEventArgs = SpeechSynthesisEventArgs;
 
 
-
 /***/ }),
-/* 160 */
+/* 161 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -14194,9 +14475,8 @@ class SpeechSynthesisWordBoundaryEventArgs {
 exports.SpeechSynthesisWordBoundaryEventArgs = SpeechSynthesisWordBoundaryEventArgs;
 
 
-
 /***/ }),
-/* 161 */
+/* 162 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -14245,9 +14525,8 @@ class SpeechSynthesisBookmarkEventArgs {
 exports.SpeechSynthesisBookmarkEventArgs = SpeechSynthesisBookmarkEventArgs;
 
 
-
 /***/ }),
-/* 162 */
+/* 163 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -14308,9 +14587,8 @@ class SpeechSynthesisVisemeEventArgs {
 exports.SpeechSynthesisVisemeEventArgs = SpeechSynthesisVisemeEventArgs;
 
 
-
 /***/ }),
-/* 163 */
+/* 164 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -14341,12 +14619,11 @@ var SpeechSynthesisBoundaryType;
      * @member SpeechSynthesisBoundaryType.Sentence
      */
     SpeechSynthesisBoundaryType["Sentence"] = "SentenceBoundary";
-})(SpeechSynthesisBoundaryType = exports.SpeechSynthesisBoundaryType || (exports.SpeechSynthesisBoundaryType = {}));
-
+})(SpeechSynthesisBoundaryType || (exports.SpeechSynthesisBoundaryType = SpeechSynthesisBoundaryType = {}));
 
 
 /***/ }),
-/* 164 */
+/* 165 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -14356,9 +14633,9 @@ var SpeechSynthesisBoundaryType;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.SpeechSynthesisRequest = exports.SpeechSynthesisRequestInputStream = void 0;
 const Exports_js_1 = __webpack_require__(85);
-const SpeechSynthesisRequestInputType_js_1 = __webpack_require__(165);
-const SpeechSynthesisRequestInputStream_js_1 = __webpack_require__(166);
-var SpeechSynthesisRequestInputStream_js_2 = __webpack_require__(166);
+const SpeechSynthesisRequestInputType_js_1 = __webpack_require__(166);
+const SpeechSynthesisRequestInputStream_js_1 = __webpack_require__(167);
+var SpeechSynthesisRequestInputStream_js_2 = __webpack_require__(167);
 Object.defineProperty(exports, "SpeechSynthesisRequestInputStream", ({ enumerable: true, get: function () { return SpeechSynthesisRequestInputStream_js_2.SpeechSynthesisRequestInputStream; } }));
 /**
  * Represents a speech synthesis request with support for text streaming.
@@ -14496,9 +14773,8 @@ class SpeechSynthesisRequest {
 exports.SpeechSynthesisRequest = SpeechSynthesisRequest;
 
 
-
 /***/ }),
-/* 165 */
+/* 166 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -14525,12 +14801,11 @@ var SpeechSynthesisRequestInputType;
      * Text stream input, for streaming text to the synthesizer.
      */
     SpeechSynthesisRequestInputType[SpeechSynthesisRequestInputType["TextStream"] = 3] = "TextStream";
-})(SpeechSynthesisRequestInputType = exports.SpeechSynthesisRequestInputType || (exports.SpeechSynthesisRequestInputType = {}));
-
+})(SpeechSynthesisRequestInputType || (exports.SpeechSynthesisRequestInputType = SpeechSynthesisRequestInputType = {}));
 
 
 /***/ }),
-/* 166 */
+/* 167 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -14582,9 +14857,8 @@ class SpeechSynthesisRequestInputStream {
 exports.SpeechSynthesisRequestInputStream = SpeechSynthesisRequestInputStream;
 
 
-
 /***/ }),
-/* 167 */
+/* 168 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -14632,9 +14906,8 @@ class SynthesisVoicesResult extends Exports_js_1.SynthesisResult {
 exports.SynthesisVoicesResult = SynthesisVoicesResult;
 
 
-
 /***/ }),
-/* 168 */
+/* 169 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -14657,7 +14930,7 @@ var SynthesisVoiceGender;
     SynthesisVoiceGender[SynthesisVoiceGender["Male"] = 2] = "Male";
     /** Neutral voice */
     SynthesisVoiceGender[SynthesisVoiceGender["Neutral"] = 3] = "Neutral";
-})(SynthesisVoiceGender = exports.SynthesisVoiceGender || (exports.SynthesisVoiceGender = {}));
+})(SynthesisVoiceGender || (exports.SynthesisVoiceGender = SynthesisVoiceGender = {}));
 var SynthesisVoiceType;
 (function (SynthesisVoiceType) {
     /**
@@ -14684,7 +14957,7 @@ var SynthesisVoiceType;
      * High definition (HD) voices. Refer to https://learn.microsoft.com/azure/ai-services/speech-service/high-definition-voices
      */
     SynthesisVoiceType[SynthesisVoiceType["OnlineNeuralHD"] = 5] = "OnlineNeuralHD";
-})(SynthesisVoiceType = exports.SynthesisVoiceType || (exports.SynthesisVoiceType = {}));
+})(SynthesisVoiceType || (exports.SynthesisVoiceType = SynthesisVoiceType = {}));
 const GENDER_LOOKUP = {
     [SynthesisVoiceGender[SynthesisVoiceGender.Neutral]]: SynthesisVoiceGender.Neutral,
     [SynthesisVoiceGender[SynthesisVoiceGender.Male]]: SynthesisVoiceGender.Male,
@@ -14787,9 +15060,8 @@ class VoiceInfo {
 exports.VoiceInfo = VoiceInfo;
 
 
-
 /***/ }),
-/* 169 */
+/* 170 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -15050,28 +15322,6 @@ class SpeakerAudioDestination {
 exports.SpeakerAudioDestination = SpeakerAudioDestination;
 
 
-
-/***/ }),
-/* 170 */
-/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
-
-"use strict";
-
-// Copyright (c) Microsoft Corporation. All rights reserved.
-// Licensed under the MIT license.
-Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.ConversationTranscriptionCanceledEventArgs = void 0;
-const CancellationEventArgsBase_js_1 = __webpack_require__(104);
-/**
- * Defines content of a RecognitionErrorEvent.
- * @class ConversationTranscriptionCanceledEventArgs
- */
-class ConversationTranscriptionCanceledEventArgs extends CancellationEventArgsBase_js_1.CancellationEventArgsBase {
-}
-exports.ConversationTranscriptionCanceledEventArgs = ConversationTranscriptionCanceledEventArgs;
-
-
-
 /***/ }),
 /* 171 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
@@ -15081,8 +15331,28 @@ exports.ConversationTranscriptionCanceledEventArgs = ConversationTranscriptionCa
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT license.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.ConversationTranscriptionCanceledEventArgs = void 0;
+const CancellationEventArgsBase_js_1 = __webpack_require__(105);
+/**
+ * Defines content of a RecognitionErrorEvent.
+ * @class ConversationTranscriptionCanceledEventArgs
+ */
+class ConversationTranscriptionCanceledEventArgs extends CancellationEventArgsBase_js_1.CancellationEventArgsBase {
+}
+exports.ConversationTranscriptionCanceledEventArgs = ConversationTranscriptionCanceledEventArgs;
+
+
+/***/ }),
+/* 172 */
+/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
+
+"use strict";
+
+// Copyright (c) Microsoft Corporation. All rights reserved.
+// Licensed under the MIT license.
+Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.MeetingTranscriptionCanceledEventArgs = void 0;
-const CancellationEventArgsBase_js_1 = __webpack_require__(104);
+const CancellationEventArgsBase_js_1 = __webpack_require__(105);
 /**
  * Defines content of a MeetingTranscriptionCanceledEvent.
  * @class MeetingTranscriptionCanceledEventArgs
@@ -15092,9 +15362,8 @@ class MeetingTranscriptionCanceledEventArgs extends CancellationEventArgsBase_js
 exports.MeetingTranscriptionCanceledEventArgs = MeetingTranscriptionCanceledEventArgs;
 
 
-
 /***/ }),
-/* 172 */
+/* 173 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -15120,12 +15389,11 @@ var PronunciationAssessmentGradingSystem;
      * @member PronunciationAssessmentGradingSystem.HundredMark
      */
     PronunciationAssessmentGradingSystem[PronunciationAssessmentGradingSystem["HundredMark"] = 2] = "HundredMark";
-})(PronunciationAssessmentGradingSystem = exports.PronunciationAssessmentGradingSystem || (exports.PronunciationAssessmentGradingSystem = {}));
-
+})(PronunciationAssessmentGradingSystem || (exports.PronunciationAssessmentGradingSystem = PronunciationAssessmentGradingSystem = {}));
 
 
 /***/ }),
-/* 173 */
+/* 174 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -15156,12 +15424,11 @@ var PronunciationAssessmentGranularity;
      * @member PronunciationAssessmentGranularity.FullText
      */
     PronunciationAssessmentGranularity[PronunciationAssessmentGranularity["FullText"] = 3] = "FullText";
-})(PronunciationAssessmentGranularity = exports.PronunciationAssessmentGranularity || (exports.PronunciationAssessmentGranularity = {}));
-
+})(PronunciationAssessmentGranularity || (exports.PronunciationAssessmentGranularity = PronunciationAssessmentGranularity = {}));
 
 
 /***/ }),
-/* 174 */
+/* 175 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -15344,9 +15611,8 @@ class PronunciationAssessmentConfig {
 exports.PronunciationAssessmentConfig = PronunciationAssessmentConfig;
 
 
-
 /***/ }),
-/* 175 */
+/* 176 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -15449,9 +15715,8 @@ class PronunciationAssessmentResult {
 exports.PronunciationAssessmentResult = PronunciationAssessmentResult;
 
 
-
 /***/ }),
-/* 176 */
+/* 177 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -15470,24 +15735,6 @@ const Exports_js_1 = __webpack_require__(85);
  * @experimental This feature is experimental and might change or have limited support.
  */
 class AvatarConfig {
-    /**
-     * Creates and initializes an instance of this class.
-     * @constructor
-     * @param {string} character - The avatar character.
-     * @param {string} style - The avatar style.
-     * @param {AvatarVideoFormat} videoFormat - The talking avatar output video format.
-     */
-    constructor(character, style, videoFormat) {
-        this.privCustomized = false;
-        this.privUseBuiltInVoice = false;
-        Contracts_js_1.Contracts.throwIfNullOrWhitespace(character, "character");
-        this.character = character;
-        this.style = style;
-        if (videoFormat === undefined) {
-            videoFormat = new Exports_js_1.AvatarVideoFormat();
-        }
-        this.videoFormat = videoFormat;
-    }
     /**
      * Indicates if the talking avatar is customized.
      */
@@ -15581,13 +15828,30 @@ class AvatarConfig {
     set scene(value) {
         this.privScene = value;
     }
+    /**
+     * Creates and initializes an instance of this class.
+     * @constructor
+     * @param {string} character - The avatar character.
+     * @param {string} style - The avatar style.
+     * @param {AvatarVideoFormat} videoFormat - The talking avatar output video format.
+     */
+    constructor(character, style, videoFormat) {
+        this.privCustomized = false;
+        this.privUseBuiltInVoice = false;
+        Contracts_js_1.Contracts.throwIfNullOrWhitespace(character, "character");
+        this.character = character;
+        this.style = style;
+        if (videoFormat === undefined) {
+            videoFormat = new Exports_js_1.AvatarVideoFormat();
+        }
+        this.videoFormat = videoFormat;
+    }
 }
 exports.AvatarConfig = AvatarConfig;
 
 
-
 /***/ }),
-/* 177 */
+/* 178 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -15601,7 +15865,7 @@ var AvatarEventTypes;
     AvatarEventTypes["SwitchedToSpeaking"] = "SwitchedToSpeaking";
     AvatarEventTypes["SwitchedToIdle"] = "SwitchedToIdle";
     AvatarEventTypes["SessionClosed"] = "SessionClosed";
-})(AvatarEventTypes = exports.AvatarEventTypes || (exports.AvatarEventTypes = {}));
+})(AvatarEventTypes || (exports.AvatarEventTypes = AvatarEventTypes = {}));
 /**
  * Defines content for talking avatar events.
  * @class AvatarEventArgs
@@ -15648,9 +15912,8 @@ class AvatarEventArgs {
 exports.AvatarEventArgs = AvatarEventArgs;
 
 
-
 /***/ }),
-/* 178 */
+/* 179 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -15691,9 +15954,8 @@ class AvatarSceneConfig {
 exports.AvatarSceneConfig = AvatarSceneConfig;
 
 
-
 /***/ }),
-/* 179 */
+/* 180 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -15702,13 +15964,13 @@ exports.AvatarSceneConfig = AvatarSceneConfig;
 // Licensed under the MIT license.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.AvatarSynthesizer = void 0;
-const SpeechSynthesisConnectionFactory_js_1 = __webpack_require__(180);
+const SpeechSynthesisConnectionFactory_js_1 = __webpack_require__(181);
 const Exports_js_1 = __webpack_require__(2);
 const Exports_js_2 = __webpack_require__(4);
 const AudioOutputFormat_js_1 = __webpack_require__(91);
 const Exports_js_3 = __webpack_require__(85);
 const Contracts_js_1 = __webpack_require__(70);
-const Synthesizer_js_1 = __webpack_require__(155);
+const Synthesizer_js_1 = __webpack_require__(156);
 /**
  * Defines the avatar synthesizer.
  * @class AvatarSynthesizer
@@ -15910,9 +16172,8 @@ class AvatarSynthesizer extends Exports_js_3.Synthesizer {
 exports.AvatarSynthesizer = AvatarSynthesizer;
 
 
-
 /***/ }),
-/* 180 */
+/* 181 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -15923,10 +16184,10 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.SpeechSynthesisConnectionFactory = void 0;
 const Exports_js_1 = __webpack_require__(66);
 const Exports_js_2 = __webpack_require__(85);
-const ConnectionFactoryBase_js_1 = __webpack_require__(135);
+const ConnectionFactoryBase_js_1 = __webpack_require__(136);
 const Exports_js_3 = __webpack_require__(2);
 const HeaderNames_js_1 = __webpack_require__(59);
-const QueryParameterNames_js_1 = __webpack_require__(136);
+const QueryParameterNames_js_1 = __webpack_require__(137);
 class SpeechSynthesisConnectionFactory {
     constructor() {
         this.synthesisUri = "/tts/cognitiveservices/websocket/v1";
@@ -15974,9 +16235,8 @@ class SpeechSynthesisConnectionFactory {
 exports.SpeechSynthesisConnectionFactory = SpeechSynthesisConnectionFactory;
 
 
-
 /***/ }),
-/* 181 */
+/* 182 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -16007,6 +16267,15 @@ exports.Coordinate = Coordinate;
  */
 class AvatarVideoFormat {
     /**
+     * Sets the video crop range.
+     */
+    setCropRange(topLeft, bottomRight) {
+        this.cropRange = {
+            bottomRight,
+            topLeft,
+        };
+    }
+    /**
      * Creates and initializes an instance of this class.
      * @constructor
      * @param {string} codec - The video codec.
@@ -16020,22 +16289,12 @@ class AvatarVideoFormat {
         this.width = width;
         this.height = height;
     }
-    /**
-     * Sets the video crop range.
-     */
-    setCropRange(topLeft, bottomRight) {
-        this.cropRange = {
-            bottomRight,
-            topLeft,
-        };
-    }
 }
 exports.AvatarVideoFormat = AvatarVideoFormat;
 
 
-
 /***/ }),
-/* 182 */
+/* 183 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -16080,9 +16339,8 @@ class AvatarWebRTCConnectionResult extends Exports_js_1.SynthesisResult {
 exports.AvatarWebRTCConnectionResult = AvatarWebRTCConnectionResult;
 
 
-
 /***/ }),
-/* 183 */
+/* 184 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -16134,9 +16392,8 @@ exports.Diagnostics = Diagnostics;
 Diagnostics.privListener = undefined;
 
 
-
 /***/ }),
-/* 184 */
+/* 185 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 "use strict";
@@ -16148,7 +16405,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.RestMessageAdapter = exports.RestRequestType = void 0;
-const bent_1 = __importDefault(__webpack_require__(185));
+const bent_1 = __importDefault(__webpack_require__(186));
 const Exports_js_1 = __webpack_require__(4);
 var RestRequestType;
 (function (RestRequestType) {
@@ -16156,7 +16413,7 @@ var RestRequestType;
     RestRequestType["Post"] = "POST";
     RestRequestType["Delete"] = "DELETE";
     RestRequestType["File"] = "file";
-})(RestRequestType = exports.RestRequestType || (exports.RestRequestType = {}));
+})(RestRequestType || (exports.RestRequestType = RestRequestType = {}));
 // accept rest operations via request method and return abstracted objects from server response
 class RestMessageAdapter {
     constructor(configParams) {
@@ -16245,15 +16502,14 @@ class RestMessageAdapter {
 exports.RestMessageAdapter = RestMessageAdapter;
 
 
-
 /***/ }),
-/* 185 */
+/* 186 */
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
 "use strict";
 
 /* global fetch, btoa, Headers */
-const core = __webpack_require__(186)
+const core = __webpack_require__(187)
 
 class StatusError extends Error {
   constructor (res, ...params) {
@@ -16330,7 +16586,7 @@ module.exports = core(mkrequest)
 
 
 /***/ }),
-/* 186 */
+/* 187 */
 /***/ ((module) => {
 
 "use strict";
@@ -16388,7 +16644,7 @@ module.exports = mkrequest => (...args) => {
 
 
 /***/ }),
-/* 187 */
+/* 188 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -16446,9 +16702,276 @@ RestConfigBase.privDefaultParams = {
 };
 
 
+/***/ }),
+/* 189 */
+/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
+
+"use strict";
+
+// Copyright (c) Microsoft Corporation. All rights reserved.
+// Licensed under the MIT license.
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.InlineCommitSender = void 0;
+const Exports_js_1 = __webpack_require__(4);
+const CommitToken_js_1 = __webpack_require__(101);
+const InlineCommitTracker_js_1 = __webpack_require__(190);
+const SpeechConnectionMessage_Internal_js_1 = __webpack_require__(191);
+/**
+ * Inline commit: the outbound side of inline commit for one recognizer. Sends audio.commit
+ * messages, holds a commit until the turn has sent its first audio message, and keeps the
+ * bookkeeping of unacknowledged commits (InlineCommitTracker) in step with the audio sent.
+ *
+ * The recognizer decides whether a commit read from the stream is handled at all (session
+ * state, recognizer type); everything after that is here.
+ */
+class InlineCommitSender {
+    constructor(getRequestId) {
+        this.privTracker = new InlineCommitTracker_js_1.InlineCommitTracker();
+        // Whether the current turn has sent its first audio message (the wave header). A commit
+        // sent before that would precede the turn it belongs to.
+        this.privTurnAudioStarted = false;
+        // At most one commit is held: a later one supersedes it.
+        this.privHeldCommit = undefined;
+        this.privGetRequestId = getRequestId;
+    }
+    /**
+     * The commit token of a final result message, or 0. The token is in the phrase object:
+     * at the top level of speech.phrase and translation.phrase, and in the nested
+     * SpeechPhrase of translation.response.
+     */
+    static tokenFromMessage(message) {
+        const path = message.path.toLowerCase();
+        if ((path !== "speech.phrase" && path !== "translation.phrase" && path !== "translation.response") ||
+            message.messageType !== Exports_js_1.MessageType.Text || !message.textBody || message.textBody.indexOf("clientAudioMetadata") < 0) {
+            return 0;
+        }
+        try {
+            const body = JSON.parse(message.textBody);
+            return (0, CommitToken_js_1.commitTokenFromPhrase)(path === "translation.response" ? body.SpeechPhrase : body);
+        }
+        catch {
+            return 0;
+        }
+    }
+    /**
+     * Discards all commit state, at the start and end of a recognition.
+     */
+    reset(reason) {
+        this.privTracker.reset(reason);
+        this.dropHeldCommit(reason);
+        this.privTurnAudioStarted = false;
+    }
+    /**
+     * A new turn begins on the same connection; it opens with its wave header.
+     */
+    onNewTurn() {
+        this.privTurnAudioStarted = false;
+    }
+    /**
+     * The turn ended or the connection was replaced. A held commit is dropped; if it is still
+     * pending it is re-sent with the replayed audio.
+     */
+    onTurnClosed(reason) {
+        this.dropHeldCommit(reason);
+        this.privTurnAudioStarted = false;
+    }
+    /**
+     * The turn has sent its first audio message. A held commit is released and queued on the
+     * connection after that message.
+     */
+    onTurnAudioStarted(connection) {
+        this.privTurnAudioStarted = true;
+        if (this.privHeldCommit !== undefined) {
+            const held = this.privHeldCommit;
+            this.privHeldCommit = undefined;
+            InlineCommitTracker_js_1.InlineCommitTracker.log(`sending held audio.commit token=${held.token} now that the turn has begun`, Exports_js_1.EventType.Debug);
+            this.send(connection, held.token, held.channelId);
+        }
+    }
+    /**
+     * A commit read from the audio stream, at the given position, that the recognizer has
+     * accepted. Sent unless the bookkeeping refuses it.
+     */
+    onCommitRead(connection, token, channelId, offsetBytes) {
+        if (this.privTracker.onCommitRead(token, channelId, offsetBytes)) {
+            this.send(connection, token, channelId);
+        }
+    }
+    /**
+     * Audio up to the given position has been sent. Pending commits it has reached after a
+     * replay are re-sent.
+     */
+    onAudioSent(connection, endBytes) {
+        this.privTracker.onAudioSent(endBytes);
+        this.sendResendable(connection);
+    }
+    /**
+     * Audio is being replayed from the given position (new connection or new turn). Pending
+     * commits are re-placed relative to the replayed audio; those at its start go first.
+     */
+    onReplay(connection, replayStartBytes) {
+        if (this.privTracker.pendingCount > 0) {
+            this.privTracker.onReplay(replayStartBytes);
+            this.sendResendable(connection);
+        }
+        else {
+            this.privTracker.onAudioSent(replayStartBytes);
+        }
+    }
+    /**
+     * A final result acknowledged the commit with the given token.
+     */
+    onAcknowledged(token) {
+        this.privTracker.onAcknowledged(token);
+    }
+    sendResendable(connection) {
+        for (const commit of this.privTracker.takeResendable()) {
+            InlineCommitTracker_js_1.InlineCommitTracker.log(`re-sending commit token=${commit.token}`, Exports_js_1.EventType.Debug);
+            this.send(connection, commit.token, commit.channelId);
+        }
+    }
+    // Sends an audio.commit (headers only) for the current turn, or holds it if the turn has
+    // not sent its first audio message yet.
+    send(connection, token, channelId) {
+        if (!this.privTurnAudioStarted) {
+            if (this.privHeldCommit !== undefined) {
+                InlineCommitTracker_js_1.InlineCommitTracker.log(`dropping held audio.commit token=${this.privHeldCommit.token}: superseded by token ${token} before any audio was sent in the turn`, Exports_js_1.EventType.Warning);
+            }
+            InlineCommitTracker_js_1.InlineCommitTracker.log(`holding audio.commit token=${token} until the turn has sent audio`, Exports_js_1.EventType.Debug);
+            this.privHeldCommit = { channelId, token };
+            return;
+        }
+        const headers = {};
+        headers[CommitToken_js_1.CommitTokenHeaderName] = token.toString();
+        if (channelId !== undefined) {
+            headers[CommitToken_js_1.CommitChannelIndexHeaderName] = channelId.toString();
+        }
+        InlineCommitTracker_js_1.InlineCommitTracker.log(`sending audio.commit token=${token}`, Exports_js_1.EventType.Debug);
+        connection.send(new SpeechConnectionMessage_Internal_js_1.SpeechConnectionMessage(Exports_js_1.MessageType.Text, "audio.commit", this.privGetRequestId(), null, "", undefined, headers)).catch((error) => {
+            // The commit stays pending and is re-sent after a reconnect if still applicable.
+            InlineCommitTracker_js_1.InlineCommitTracker.log(`failed to send audio.commit token=${token}: ${error}`, Exports_js_1.EventType.Warning);
+        });
+    }
+    dropHeldCommit(reason) {
+        if (this.privHeldCommit !== undefined) {
+            InlineCommitTracker_js_1.InlineCommitTracker.log(`dropping held audio.commit token=${this.privHeldCommit.token}: ${reason}`, Exports_js_1.EventType.Warning);
+            this.privHeldCommit = undefined;
+        }
+    }
+}
+exports.InlineCommitSender = InlineCommitSender;
+
 
 /***/ }),
-/* 188 */
+/* 190 */
+/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
+
+"use strict";
+
+// Copyright (c) Microsoft Corporation. All rights reserved.
+// Licensed under the MIT license.
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.InlineCommitTracker = void 0;
+const Exports_js_1 = __webpack_require__(4);
+/**
+ * Inline commit: bookkeeping of commits sent but not yet acknowledged, for one
+ * recognition session. Decides which commits are re-sent after a reconnect, and where.
+ */
+class InlineCommitTracker {
+    constructor() {
+        this.privPending = [];
+        // Position of the end of the audio sent on the current connection or turn.
+        this.privSentBytes = 0;
+    }
+    static log(message, eventType) {
+        Exports_js_1.Events.instance.onEvent(new Exports_js_1.PlatformEvent(`InlineCommit: ${message}`, eventType));
+    }
+    get pendingCount() {
+        return this.privPending.length;
+    }
+    /**
+     * Discards all pending commits, e.g. at session teardown.
+     */
+    reset(reason) {
+        for (const entry of this.privPending) {
+            InlineCommitTracker.log(`commit token=${entry.token} unacknowledged at ${reason}: discarded`, Exports_js_1.EventType.Warning);
+        }
+        this.privPending = [];
+        this.privSentBytes = 0;
+    }
+    /**
+     * Records a commit read from the audio stream. Returns false if it must not be sent.
+     */
+    onCommitRead(token, channelId, offsetBytes) {
+        if (this.privPending.length >= InlineCommitTracker.MaxPendingCommits) {
+            InlineCommitTracker.log(`unacknowledged commits at cap (${InlineCommitTracker.MaxPendingCommits}); discarding commit token=${token}`, Exports_js_1.EventType.Error);
+            return false;
+        }
+        if (offsetBytes > this.privSentBytes) {
+            InlineCommitTracker.log(`commit token=${token} anchored at ${offsetBytes} bytes is ahead of the ${this.privSentBytes} bytes sent`, Exports_js_1.EventType.Warning);
+        }
+        this.privPending.push({ channelId, needsResend: false, offsetBytes, token });
+        return true;
+    }
+    /**
+     * Audio is about to be replayed from startBytes, on a new connection or in a new turn.
+     * Commits before that point are obsolete: the service has processed audio past them.
+     * The others are re-sent when the replayed audio reaches their position.
+     */
+    onReplay(startBytes) {
+        this.privSentBytes = startBytes;
+        this.privPending = this.privPending.filter((entry) => {
+            if (entry.offsetBytes < startBytes) {
+                InlineCommitTracker.log(`discarding commit token=${entry.token} at ${entry.offsetBytes} bytes: audio past it was already acknowledged (resume at ${startBytes} bytes)`, Exports_js_1.EventType.Warning);
+                return false;
+            }
+            entry.needsResend = true;
+            return true;
+        });
+    }
+    /**
+     * Audio has been sent up to endBytes.
+     */
+    onAudioSent(endBytes) {
+        this.privSentBytes = endBytes;
+    }
+    /**
+     * Returns the commits to re-send now that the audio before them has been sent, in order.
+     */
+    takeResendable() {
+        const ready = [];
+        for (const entry of this.privPending) {
+            if (entry.needsResend && entry.offsetBytes <= this.privSentBytes) {
+                entry.needsResend = false;
+                ready.push({ channelId: entry.channelId, token: entry.token });
+            }
+        }
+        return ready;
+    }
+    /**
+     * A result carrying the token was received. Earlier tokens will not be acknowledged,
+     * since the service processes commits in order on a connection.
+     */
+    onAcknowledged(token) {
+        while (this.privPending.length > 0 && this.privPending[0].token < token) {
+            InlineCommitTracker.log(`discarding older unacknowledged commit token=${this.privPending[0].token} (acknowledgment arrived for token ${token})`, Exports_js_1.EventType.Warning);
+            this.privPending.shift();
+        }
+        if (this.privPending.length === 0 || this.privPending[0].token !== token) {
+            // Expected for the second and later acknowledgments of a multichannel commit.
+            InlineCommitTracker.log(`no unacknowledged commit matches token=${token}`, Exports_js_1.EventType.Debug);
+            return;
+        }
+        this.privPending.shift();
+        InlineCommitTracker.log(`acknowledged token=${token}`, Exports_js_1.EventType.Debug);
+    }
+}
+exports.InlineCommitTracker = InlineCommitTracker;
+InlineCommitTracker.MaxPendingCommits = 64;
+
+
+/***/ }),
+/* 191 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -16547,9 +17070,8 @@ class SpeechConnectionMessage extends Exports_js_1.ConnectionMessage {
 exports.SpeechConnectionMessage = SpeechConnectionMessage;
 
 
-
 /***/ }),
-/* 189 */
+/* 192 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -16569,12 +17091,11 @@ var SegmentationMode;
     SegmentationMode["Disabled"] = "Disabled";
     SegmentationMode["Custom"] = "Custom";
     SegmentationMode["Semantic"] = "Semantic";
-})(SegmentationMode = exports.SegmentationMode || (exports.SegmentationMode = {}));
-
+})(SegmentationMode || (exports.SegmentationMode = SegmentationMode = {}));
 
 
 /***/ }),
-/* 190 */
+/* 193 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -16592,12 +17113,11 @@ var NextAction;
 (function (NextAction) {
     NextAction["None"] = "None";
     NextAction["Synthesize"] = "Synthesize";
-})(NextAction = exports.NextAction || (exports.NextAction = {}));
-
+})(NextAction || (exports.NextAction = NextAction = {}));
 
 
 /***/ }),
-/* 191 */
+/* 194 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -16615,12 +17135,11 @@ var Mode;
 (function (Mode) {
     Mode["None"] = "None";
     Mode["Always"] = "Always";
-})(Mode = exports.Mode || (exports.Mode = {}));
-
+})(Mode || (exports.Mode = Mode = {}));
 
 
 /***/ }),
-/* 192 */
+/* 195 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -16641,7 +17160,7 @@ var LanguageIdDetectionMode;
     LanguageIdDetectionMode["DetectAtAudioStart"] = "DetectAtAudioStart";
     LanguageIdDetectionMode["DetectContinuous"] = "DetectContinuous";
     LanguageIdDetectionMode["DetectSegments"] = "DetectSegments";
-})(LanguageIdDetectionMode = exports.LanguageIdDetectionMode || (exports.LanguageIdDetectionMode = {}));
+})(LanguageIdDetectionMode || (exports.LanguageIdDetectionMode = LanguageIdDetectionMode = {}));
 /**
  * The language id detection mode, setting this will load the detection setting of MaxAudioDuration and MaxSpeechDuration
  * If the maxAudioDuration and maxSpeechDuration is set in the speech.context, then this detection mode will be ignored
@@ -16660,12 +17179,11 @@ var LanguageIdDetectionPriority;
      * Offers higher accuracy via a trade-off of latency.
      */
     LanguageIdDetectionPriority["PrioritizeAccuracy"] = "PrioritizeAccuracy";
-})(LanguageIdDetectionPriority = exports.LanguageIdDetectionPriority || (exports.LanguageIdDetectionPriority = {}));
-
+})(LanguageIdDetectionPriority || (exports.LanguageIdDetectionPriority = LanguageIdDetectionPriority = {}));
 
 
 /***/ }),
-/* 193 */
+/* 196 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -16683,12 +17201,11 @@ var NextAction;
 (function (NextAction) {
     NextAction["Recognize"] = "Recognize";
     NextAction["None"] = "None";
-})(NextAction = exports.NextAction || (exports.NextAction = {}));
-
+})(NextAction || (exports.NextAction = NextAction = {}));
 
 
 /***/ }),
-/* 194 */
+/* 197 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -16706,12 +17223,11 @@ var OnUnknownAction;
 (function (OnUnknownAction) {
     OnUnknownAction["RecognizeWithDefaultLanguage"] = "RecognizeWithDefaultLanguage";
     OnUnknownAction["None"] = "None";
-})(OnUnknownAction = exports.OnUnknownAction || (exports.OnUnknownAction = {}));
-
+})(OnUnknownAction || (exports.OnUnknownAction = OnUnknownAction = {}));
 
 
 /***/ }),
-/* 195 */
+/* 198 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -16731,12 +17247,11 @@ var ResultType;
     ResultType["StableFragment"] = "StableFragment";
     ResultType["Hypothesis"] = "Hypothesis";
     ResultType["None"] = "None";
-})(ResultType = exports.ResultType || (exports.ResultType = {}));
-
+})(ResultType || (exports.ResultType = ResultType = {}));
 
 
 /***/ }),
-/* 196 */
+/* 199 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -16754,12 +17269,11 @@ var PhraseResultOutputType;
 (function (PhraseResultOutputType) {
     PhraseResultOutputType["Always"] = "Always";
     PhraseResultOutputType["None"] = "None";
-})(PhraseResultOutputType = exports.PhraseResultOutputType || (exports.PhraseResultOutputType = {}));
-
+})(PhraseResultOutputType || (exports.PhraseResultOutputType = PhraseResultOutputType = {}));
 
 
 /***/ }),
-/* 197 */
+/* 200 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -16777,12 +17291,11 @@ var NextAction;
 (function (NextAction) {
     NextAction["None"] = "None";
     NextAction["Translate"] = "Translate";
-})(NextAction = exports.NextAction || (exports.NextAction = {}));
-
+})(NextAction || (exports.NextAction = NextAction = {}));
 
 
 /***/ }),
-/* 198 */
+/* 201 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -16802,12 +17315,11 @@ var InteractivePunctuationMode;
     InteractivePunctuationMode["Implicit"] = "Implicit";
     InteractivePunctuationMode["Explicit"] = "Explicit";
     InteractivePunctuationMode["Intelligent"] = "Intelligent";
-})(InteractivePunctuationMode = exports.InteractivePunctuationMode || (exports.InteractivePunctuationMode = {}));
-
+})(InteractivePunctuationMode || (exports.InteractivePunctuationMode = InteractivePunctuationMode = {}));
 
 
 /***/ }),
-/* 199 */
+/* 202 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -16827,12 +17339,11 @@ var ConversationPunctuationMode;
     ConversationPunctuationMode["Intelligent"] = "Intelligent";
     ConversationPunctuationMode["Implicit"] = "Implicit";
     ConversationPunctuationMode["Explicit"] = "Explicit";
-})(ConversationPunctuationMode = exports.ConversationPunctuationMode || (exports.ConversationPunctuationMode = {}));
-
+})(ConversationPunctuationMode || (exports.ConversationPunctuationMode = ConversationPunctuationMode = {}));
 
 
 /***/ }),
-/* 200 */
+/* 203 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -16852,12 +17363,11 @@ var DictationPunctuationMode;
     DictationPunctuationMode["Intelligent"] = "Intelligent";
     DictationPunctuationMode["Implicit"] = "Implicit";
     DictationPunctuationMode["Explicit"] = "Explicit";
-})(DictationPunctuationMode = exports.DictationPunctuationMode || (exports.DictationPunctuationMode = {}));
-
+})(DictationPunctuationMode || (exports.DictationPunctuationMode = DictationPunctuationMode = {}));
 
 
 /***/ }),
-/* 201 */
+/* 204 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -16885,12 +17395,11 @@ var DisfluencyMode;
      * The Microsoft Speech Service tags disfluencies in the phrase result.
      */
     DisfluencyMode["Labeled"] = "Labeled";
-})(DisfluencyMode = exports.DisfluencyMode || (exports.DisfluencyMode = {}));
-
+})(DisfluencyMode || (exports.DisfluencyMode = DisfluencyMode = {}));
 
 
 /***/ }),
-/* 202 */
+/* 205 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -16987,9 +17496,8 @@ class ConversationServiceRecognizer extends Exports_js_2.ServiceRecognizerBase {
 exports.ConversationServiceRecognizer = ConversationServiceRecognizer;
 
 
-
 /***/ }),
-/* 203 */
+/* 206 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -17001,12 +17509,12 @@ exports.RecognizerConfig = exports.SpeechResultFormat = void 0;
 /* eslint-disable max-classes-per-file */
 const Exports_js_1 = __webpack_require__(85);
 const Exports_js_2 = __webpack_require__(2);
-const PhraseDetectionContext_js_1 = __webpack_require__(116);
+const PhraseDetectionContext_js_1 = __webpack_require__(117);
 var SpeechResultFormat;
 (function (SpeechResultFormat) {
     SpeechResultFormat[SpeechResultFormat["Simple"] = 0] = "Simple";
     SpeechResultFormat[SpeechResultFormat["Detailed"] = 1] = "Detailed";
-})(SpeechResultFormat = exports.SpeechResultFormat || (exports.SpeechResultFormat = {}));
+})(SpeechResultFormat || (exports.SpeechResultFormat = SpeechResultFormat = {}));
 class RecognizerConfig {
     constructor(speechServiceConfig, parameters) {
         this.privSpeechServiceConfig = speechServiceConfig ? speechServiceConfig : new Exports_js_2.SpeechServiceConfig(new Exports_js_2.Context(null));
@@ -17078,9 +17586,8 @@ class RecognizerConfig {
 exports.RecognizerConfig = RecognizerConfig;
 
 
-
 /***/ }),
-/* 204 */
+/* 207 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -17090,9 +17597,8 @@ exports.RecognizerConfig = RecognizerConfig;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 
 
-
 /***/ }),
-/* 205 */
+/* 208 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -17222,9 +17728,8 @@ class WebsocketMessageFormatter {
 exports.WebsocketMessageFormatter = WebsocketMessageFormatter;
 
 
-
 /***/ }),
-/* 206 */
+/* 209 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -17236,11 +17741,11 @@ exports.SpeechConnectionFactory = void 0;
 const Exports_js_1 = __webpack_require__(66);
 const Exports_js_2 = __webpack_require__(2);
 const Exports_js_3 = __webpack_require__(85);
-const ConnectionFactoryBase_js_1 = __webpack_require__(135);
+const ConnectionFactoryBase_js_1 = __webpack_require__(136);
 const Exports_js_4 = __webpack_require__(2);
 const HeaderNames_js_1 = __webpack_require__(59);
-const QueryParameterNames_js_1 = __webpack_require__(136);
-const PhraseDetectionContext_js_1 = __webpack_require__(116);
+const QueryParameterNames_js_1 = __webpack_require__(137);
+const PhraseDetectionContext_js_1 = __webpack_require__(117);
 class SpeechConnectionFactory extends ConnectionFactoryBase_js_1.ConnectionFactoryBase {
     constructor() {
         super(...arguments);
@@ -17333,9 +17838,8 @@ class SpeechConnectionFactory extends ConnectionFactoryBase_js_1.ConnectionFacto
 exports.SpeechConnectionFactory = SpeechConnectionFactory;
 
 
-
 /***/ }),
-/* 207 */
+/* 210 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -17347,10 +17851,10 @@ exports.ConversationTranscriberConnectionFactory = void 0;
 const Exports_js_1 = __webpack_require__(66);
 const Exports_js_2 = __webpack_require__(85);
 const Exports_js_3 = __webpack_require__(2);
-const ConnectionFactoryBase_js_1 = __webpack_require__(135);
+const ConnectionFactoryBase_js_1 = __webpack_require__(136);
 const Exports_js_4 = __webpack_require__(2);
 const HeaderNames_js_1 = __webpack_require__(59);
-const QueryParameterNames_js_1 = __webpack_require__(136);
+const QueryParameterNames_js_1 = __webpack_require__(137);
 class ConversationTranscriberConnectionFactory extends ConnectionFactoryBase_js_1.ConnectionFactoryBase {
     constructor() {
         super(...arguments);
@@ -17431,9 +17935,8 @@ class ConversationTranscriberConnectionFactory extends ConnectionFactoryBase_js_
 exports.ConversationTranscriberConnectionFactory = ConversationTranscriberConnectionFactory;
 
 
-
 /***/ }),
-/* 208 */
+/* 211 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -17444,10 +17947,10 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.TranscriberConnectionFactory = void 0;
 const Exports_js_1 = __webpack_require__(66);
 const Exports_js_2 = __webpack_require__(85);
-const ConnectionFactoryBase_js_1 = __webpack_require__(135);
+const ConnectionFactoryBase_js_1 = __webpack_require__(136);
 const Exports_js_3 = __webpack_require__(2);
 const HeaderNames_js_1 = __webpack_require__(59);
-const QueryParameterNames_js_1 = __webpack_require__(136);
+const QueryParameterNames_js_1 = __webpack_require__(137);
 class TranscriberConnectionFactory extends ConnectionFactoryBase_js_1.ConnectionFactoryBase {
     constructor() {
         super(...arguments);
@@ -17493,9 +17996,8 @@ class TranscriberConnectionFactory extends ConnectionFactoryBase_js_1.Connection
 exports.TranscriberConnectionFactory = TranscriberConnectionFactory;
 
 
-
 /***/ }),
-/* 209 */
+/* 212 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -17505,13 +18007,13 @@ exports.TranscriberConnectionFactory = TranscriberConnectionFactory;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.TranslationConnectionFactory = void 0;
 const Exports_js_1 = __webpack_require__(66);
-const StringUtils_js_1 = __webpack_require__(210);
+const StringUtils_js_1 = __webpack_require__(213);
 const Exports_js_2 = __webpack_require__(85);
-const ConnectionFactoryBase_js_1 = __webpack_require__(135);
+const ConnectionFactoryBase_js_1 = __webpack_require__(136);
 const Exports_js_3 = __webpack_require__(2);
 const HeaderNames_js_1 = __webpack_require__(59);
-const QueryParameterNames_js_1 = __webpack_require__(136);
-const PhraseDetectionContext_js_1 = __webpack_require__(116);
+const QueryParameterNames_js_1 = __webpack_require__(137);
+const PhraseDetectionContext_js_1 = __webpack_require__(117);
 class TranslationConnectionFactory extends ConnectionFactoryBase_js_1.ConnectionFactoryBase {
     constructor() {
         super(...arguments);
@@ -17591,9 +18093,8 @@ class TranslationConnectionFactory extends ConnectionFactoryBase_js_1.Connection
 exports.TranslationConnectionFactory = TranslationConnectionFactory;
 
 
-
 /***/ }),
-/* 210 */
+/* 213 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -17666,9 +18167,8 @@ class StringUtils {
 exports.StringUtils = StringUtils;
 
 
-
 /***/ }),
-/* 211 */
+/* 214 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -17766,9 +18266,8 @@ class EnumTranslation {
 exports.EnumTranslation = EnumTranslation;
 
 
-
 /***/ }),
-/* 212 */
+/* 215 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -17798,7 +18297,7 @@ var SynthesisStatus;
      * @member SynthesisStatus.Error
      */
     SynthesisStatus[SynthesisStatus["Error"] = 2] = "Error";
-})(SynthesisStatus = exports.SynthesisStatus || (exports.SynthesisStatus = {}));
+})(SynthesisStatus || (exports.SynthesisStatus = SynthesisStatus = {}));
 var RecognitionStatus;
 (function (RecognitionStatus) {
     RecognitionStatus[RecognitionStatus["Success"] = 0] = "Success";
@@ -17810,12 +18309,11 @@ var RecognitionStatus;
     RecognitionStatus[RecognitionStatus["TooManyRequests"] = 6] = "TooManyRequests";
     RecognitionStatus[RecognitionStatus["BadRequest"] = 7] = "BadRequest";
     RecognitionStatus[RecognitionStatus["Forbidden"] = 8] = "Forbidden";
-})(RecognitionStatus = exports.RecognitionStatus || (exports.RecognitionStatus = {}));
-
+})(RecognitionStatus || (exports.RecognitionStatus = RecognitionStatus = {}));
 
 
 /***/ }),
-/* 213 */
+/* 216 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -17848,9 +18346,8 @@ class TranslationSynthesisEnd {
 exports.TranslationSynthesisEnd = TranslationSynthesisEnd;
 
 
-
 /***/ }),
-/* 214 */
+/* 217 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -17912,9 +18409,8 @@ class TranslationHypothesis {
 exports.TranslationHypothesis = TranslationHypothesis;
 
 
-
 /***/ }),
-/* 215 */
+/* 218 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -18003,9 +18499,8 @@ class TranslationPhrase {
 exports.TranslationPhrase = TranslationPhrase;
 
 
-
 /***/ }),
-/* 216 */
+/* 219 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -18019,6 +18514,10 @@ const Exports_js_2 = __webpack_require__(85);
 const Exports_js_3 = __webpack_require__(2);
 // eslint-disable-next-line max-classes-per-file
 class TranslationServiceRecognizer extends Exports_js_3.ConversationServiceRecognizer {
+    // Inline commit is supported by this recognizer type.
+    get supportsInlineCommit() {
+        return true;
+    }
     constructor(authentication, connectionFactory, audioSource, recognizerConfig, translationRecognizer) {
         super(authentication, connectionFactory, audioSource, recognizerConfig, translationRecognizer);
         this.privTranslationRecognizer = translationRecognizer;
@@ -18297,9 +18796,8 @@ class TranslationServiceRecognizer extends Exports_js_3.ConversationServiceRecog
 exports.TranslationServiceRecognizer = TranslationServiceRecognizer;
 
 
-
 /***/ }),
-/* 217 */
+/* 220 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -18323,9 +18821,8 @@ class SpeechDetected {
 exports.SpeechDetected = SpeechDetected;
 
 
-
 /***/ }),
-/* 218 */
+/* 221 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -18366,13 +18863,15 @@ class SpeechHypothesis {
     get SpeakerId() {
         return this.privSpeechHypothesis.SpeakerId;
     }
+    get Channel() {
+        return this.privSpeechHypothesis.Channel === undefined ? 0 : this.privSpeechHypothesis.Channel;
+    }
 }
 exports.SpeechHypothesis = SpeechHypothesis;
 
 
-
 /***/ }),
-/* 219 */
+/* 222 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -18408,9 +18907,8 @@ class SpeechKeyword {
 exports.SpeechKeyword = SpeechKeyword;
 
 
-
 /***/ }),
-/* 220 */
+/* 223 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -18423,6 +18921,10 @@ const Exports_js_1 = __webpack_require__(85);
 const Exports_js_2 = __webpack_require__(2);
 // eslint-disable-next-line max-classes-per-file
 class SpeechServiceRecognizer extends Exports_js_2.ServiceRecognizerBase {
+    // Inline commit is supported by this recognizer type.
+    get supportsInlineCommit() {
+        return true;
+    }
     constructor(authentication, connectionFactory, audioSource, recognizerConfig, speechRecognizer) {
         super(authentication, connectionFactory, audioSource, recognizerConfig, speechRecognizer);
         this.privSpeechRecognizer = speechRecognizer;
@@ -18434,14 +18936,14 @@ class SpeechServiceRecognizer extends Exports_js_2.ServiceRecognizerBase {
         switch (connectionMessage.path.toLowerCase()) {
             case "speech.hypothesis":
             case "speech.fragment":
-                const hypothesis = Exports_js_2.SpeechHypothesis.fromJSON(connectionMessage.textBody, this.privRequestSession.currentTurnAudioOffset);
+                const hypothesis = Exports_js_2.SpeechHypothesis.fromJSON(connectionMessage.textBody, this.serviceOffsetBase);
                 resultProps.setProperty(Exports_js_1.PropertyId.SpeechServiceResponse_JsonResult, hypothesis.asJson());
                 const hypothesisLatencyMs = this.privRequestSession.onHypothesis(hypothesis.Offset);
                 if (hypothesisLatencyMs > 0) {
                     resultProps.setProperty(Exports_js_1.PropertyId.SpeechServiceResponse_RecognitionLatencyMs, hypothesisLatencyMs.toString());
                 }
                 result = new Exports_js_1.SpeechRecognitionResult(this.privRequestSession.requestId, Exports_js_1.ResultReason.RecognizingSpeech, hypothesis.Text, hypothesis.Duration, hypothesis.Offset, hypothesis.Language, hypothesis.LanguageDetectionConfidence, undefined, // Speaker Id
-                undefined, hypothesis.asJson(), resultProps);
+                undefined, hypothesis.asJson(), resultProps, hypothesis.Channel);
                 const ev = new Exports_js_1.SpeechRecognitionEventArgs(result, hypothesis.Offset, this.privRequestSession.sessionId);
                 if (!!this.privSpeechRecognizer.recognizing) {
                     try {
@@ -18456,7 +18958,7 @@ class SpeechServiceRecognizer extends Exports_js_2.ServiceRecognizerBase {
                 processed = true;
                 break;
             case "speech.phrase":
-                const simple = Exports_js_2.SimpleSpeechPhrase.fromJSON(connectionMessage.textBody, this.privRequestSession.currentTurnAudioOffset);
+                const simple = Exports_js_2.SimpleSpeechPhrase.fromJSON(connectionMessage.textBody, this.serviceOffsetBase);
                 resultProps.setProperty(Exports_js_1.PropertyId.SpeechServiceResponse_JsonResult, simple.asJson());
                 const resultReason = Exports_js_2.EnumTranslation.implTranslateRecognitionResult(simple.RecognitionStatus, this.privExpectContentAssessmentResponse);
                 const phraseLatencyMs = this.privRequestSession.onPhraseRecognized(simple.Offset + simple.Duration);
@@ -18478,7 +18980,7 @@ class SpeechServiceRecognizer extends Exports_js_2.ServiceRecognizerBase {
                         undefined, simple.asJson(), resultProps, simple.Channel);
                     }
                     else {
-                        const detailed = Exports_js_2.DetailedSpeechPhrase.fromJSON(connectionMessage.textBody, this.privRequestSession.currentTurnAudioOffset);
+                        const detailed = Exports_js_2.DetailedSpeechPhrase.fromJSON(connectionMessage.textBody, this.serviceOffsetBase);
                         resultProps.setProperty(Exports_js_1.PropertyId.SpeechServiceResponse_JsonResult, detailed.asJson());
                         result = new Exports_js_1.SpeechRecognitionResult(this.privRequestSession.requestId, resultReason, detailed.RecognitionStatus === Exports_js_2.RecognitionStatus.Success ? detailed.NBest[0].Display : "", detailed.Duration, detailed.Offset, detailed.Language, detailed.LanguageDetectionConfidence, undefined, // Speaker Id
                         undefined, detailed.asJson(), resultProps, detailed.Channel);
@@ -18550,9 +19052,8 @@ class SpeechServiceRecognizer extends Exports_js_2.ServiceRecognizerBase {
 exports.SpeechServiceRecognizer = SpeechServiceRecognizer;
 
 
-
 /***/ }),
-/* 221 */
+/* 224 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -18563,10 +19064,14 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ConversationTranscriptionServiceRecognizer = void 0;
 const Exports_js_1 = __webpack_require__(85);
 const Exports_js_2 = __webpack_require__(2);
-const SpeakerDiarization_js_1 = __webpack_require__(222);
-const PhraseDetectionContext_js_1 = __webpack_require__(116);
+const SpeakerDiarization_js_1 = __webpack_require__(225);
+const PhraseDetectionContext_js_1 = __webpack_require__(117);
 // eslint-disable-next-line max-classes-per-file
 class ConversationTranscriptionServiceRecognizer extends Exports_js_2.ServiceRecognizerBase {
+    // Inline commit is supported by this recognizer type.
+    get supportsInlineCommit() {
+        return true;
+    }
     constructor(authentication, connectionFactory, audioSource, recognizerConfig, conversationTranscriber) {
         super(authentication, connectionFactory, audioSource, recognizerConfig, conversationTranscriber);
         this.privConversationTranscriber = conversationTranscriber;
@@ -18598,7 +19103,7 @@ class ConversationTranscriptionServiceRecognizer extends Exports_js_2.ServiceRec
                 if (hypothesisLatencyMs > 0) {
                     resultProps.setProperty(Exports_js_1.PropertyId.SpeechServiceResponse_RecognitionLatencyMs, hypothesisLatencyMs.toString());
                 }
-                result = new Exports_js_1.ConversationTranscriptionResult(this.privRequestSession.requestId, Exports_js_1.ResultReason.RecognizingSpeech, hypothesis.Text, hypothesis.Duration, hypothesis.Offset, hypothesis.Language, hypothesis.LanguageDetectionConfidence, hypothesis.SpeakerId, undefined, hypothesis.asJson(), resultProps);
+                result = new Exports_js_1.ConversationTranscriptionResult(this.privRequestSession.requestId, Exports_js_1.ResultReason.RecognizingSpeech, hypothesis.Text, hypothesis.Duration, hypothesis.Offset, hypothesis.Language, hypothesis.LanguageDetectionConfidence, hypothesis.SpeakerId, undefined, hypothesis.asJson(), resultProps, hypothesis.Channel);
                 const ev = new Exports_js_1.ConversationTranscriptionEventArgs(result, hypothesis.Duration, this.privRequestSession.sessionId);
                 if (!!this.privConversationTranscriber.transcribing) {
                     try {
@@ -18627,11 +19132,11 @@ class ConversationTranscriptionServiceRecognizer extends Exports_js_2.ServiceRec
                 else {
                     if (!(this.privRequestSession.isSpeechEnded && resultReason === Exports_js_1.ResultReason.NoMatch && simple.RecognitionStatus !== Exports_js_2.RecognitionStatus.InitialSilenceTimeout)) {
                         if (this.privRecognizerConfig.parameters.getProperty(Exports_js_2.OutputFormatPropertyName) === Exports_js_1.OutputFormat[Exports_js_1.OutputFormat.Simple]) {
-                            result = new Exports_js_1.ConversationTranscriptionResult(this.privRequestSession.requestId, resultReason, simple.DisplayText, simple.Duration, simple.Offset, simple.Language, simple.LanguageDetectionConfidence, simple.SpeakerId, undefined, simple.asJson(), resultProps);
+                            result = new Exports_js_1.ConversationTranscriptionResult(this.privRequestSession.requestId, resultReason, simple.DisplayText, simple.Duration, simple.Offset, simple.Language, simple.LanguageDetectionConfidence, simple.SpeakerId, undefined, simple.asJson(), resultProps, simple.Channel);
                         }
                         else {
                             const detailed = Exports_js_2.DetailedSpeechPhrase.fromJSON(connectionMessage.textBody, this.privRequestSession.currentTurnAudioOffset);
-                            result = new Exports_js_1.ConversationTranscriptionResult(this.privRequestSession.requestId, resultReason, detailed.RecognitionStatus === Exports_js_2.RecognitionStatus.Success ? detailed.NBest[0].Display : undefined, detailed.Duration, detailed.Offset, detailed.Language, detailed.LanguageDetectionConfidence, simple.SpeakerId, undefined, detailed.asJson(), resultProps);
+                            result = new Exports_js_1.ConversationTranscriptionResult(this.privRequestSession.requestId, resultReason, detailed.RecognitionStatus === Exports_js_2.RecognitionStatus.Success ? detailed.NBest[0].Display : undefined, detailed.Duration, detailed.Offset, detailed.Language, detailed.LanguageDetectionConfidence, simple.SpeakerId, undefined, detailed.asJson(), resultProps, detailed.Channel);
                         }
                         const event = new Exports_js_1.ConversationTranscriptionEventArgs(result, result.offset, this.privRequestSession.sessionId);
                         if (!!this.privConversationTranscriber.transcribed) {
@@ -18670,9 +19175,8 @@ class ConversationTranscriptionServiceRecognizer extends Exports_js_2.ServiceRec
 exports.ConversationTranscriptionServiceRecognizer = ConversationTranscriptionServiceRecognizer;
 
 
-
 /***/ }),
-/* 222 */
+/* 225 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -18691,19 +19195,18 @@ var SpeakerDiarizationMode;
     SpeakerDiarizationMode["None"] = "None";
     SpeakerDiarizationMode["Identity"] = "Identity";
     SpeakerDiarizationMode["Anonymous"] = "Anonymous";
-})(SpeakerDiarizationMode = exports.SpeakerDiarizationMode || (exports.SpeakerDiarizationMode = {}));
+})(SpeakerDiarizationMode || (exports.SpeakerDiarizationMode = SpeakerDiarizationMode = {}));
 /**
  * The identity provider
  */
 var IdentityProvider;
 (function (IdentityProvider) {
     IdentityProvider["CallCenter"] = "CallCenter";
-})(IdentityProvider = exports.IdentityProvider || (exports.IdentityProvider = {}));
-
+})(IdentityProvider || (exports.IdentityProvider = IdentityProvider = {}));
 
 
 /***/ }),
-/* 223 */
+/* 226 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -18715,7 +19218,7 @@ exports.TranscriptionServiceRecognizer = void 0;
 const Exports_js_1 = __webpack_require__(4);
 const Exports_js_2 = __webpack_require__(85);
 const Exports_js_3 = __webpack_require__(2);
-const SpeechConnectionMessage_Internal_js_1 = __webpack_require__(188);
+const SpeechConnectionMessage_Internal_js_1 = __webpack_require__(191);
 // eslint-disable-next-line max-classes-per-file
 class TranscriptionServiceRecognizer extends Exports_js_3.ConversationServiceRecognizer {
     constructor(authentication, connectionFactory, audioSource, recognizerConfig, transcriber) {
@@ -18827,9 +19330,8 @@ class TranscriptionServiceRecognizer extends Exports_js_3.ConversationServiceRec
 exports.TranscriptionServiceRecognizer = TranscriptionServiceRecognizer;
 
 
-
 /***/ }),
-/* 224 */
+/* 227 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -18915,9 +19417,8 @@ class DetailedSpeechPhrase {
 exports.DetailedSpeechPhrase = DetailedSpeechPhrase;
 
 
-
 /***/ }),
-/* 225 */
+/* 228 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -18983,9 +19484,8 @@ class SimpleSpeechPhrase {
 exports.SimpleSpeechPhrase = SimpleSpeechPhrase;
 
 
-
 /***/ }),
-/* 226 */
+/* 229 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -18996,7 +19496,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.RequestSession = void 0;
 const Exports_js_1 = __webpack_require__(4);
 const RecognitionEvents_js_1 = __webpack_require__(64);
-const ServiceTelemetryListener_Internal_js_1 = __webpack_require__(227);
+const ServiceTelemetryListener_Internal_js_1 = __webpack_require__(230);
 class RequestSession {
     constructor(audioSourceId) {
         this.privIsDisposed = false;
@@ -19221,9 +19721,8 @@ class RequestSession {
 exports.RequestSession = RequestSession;
 
 
-
 /***/ }),
-/* 227 */
+/* 230 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -19427,9 +19926,8 @@ class ServiceTelemetryListener {
 exports.ServiceTelemetryListener = ServiceTelemetryListener;
 
 
-
 /***/ }),
-/* 228 */
+/* 231 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -19438,8 +19936,8 @@ exports.ServiceTelemetryListener = ServiceTelemetryListener;
 // Licensed under the MIT license.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.SpeechContext = void 0;
-const PhraseDetectionContext_js_1 = __webpack_require__(116);
-const PhraseOutput_js_1 = __webpack_require__(229);
+const PhraseDetectionContext_js_1 = __webpack_require__(117);
+const PhraseOutput_js_1 = __webpack_require__(232);
 /**
  * Represents the JSON used in the speech.context message sent to the speech service.
  * The dynamic grammar is always refreshed from the encapsulated dynamic grammar object.
@@ -19516,6 +20014,23 @@ class SpeechContext {
     setSpeakerDiarizationAudioOffsetMs(audioOffsetMs) {
         this.privContext.phraseDetection.speakerDiarization.audioOffsetMs = audioOffsetMs;
     }
+    /**
+     * Sets the model block in speech.context. Mirrors the C++ AddModelJsonToContext semantics:
+     * the whole model block is omitted when no name is provided, and "options" is emitted only
+     * when the (JSON string) options blob is present.
+     * @param name The custom model name. An empty/undefined value clears the model block.
+     * @param options Optional JSON string of arbitrary model options.
+     */
+    setModel(name, options) {
+        if (!name) {
+            return;
+        }
+        const model = { name };
+        if (options) {
+            model.options = JSON.parse(options);
+        }
+        this.privContext.model = model;
+    }
     toJSON() {
         const dgi = this.privDynamicGrammar.generateGrammarObject();
         this.privContext.dgi = dgi;
@@ -19526,9 +20041,8 @@ class SpeechContext {
 exports.SpeechContext = SpeechContext;
 
 
-
 /***/ }),
-/* 229 */
+/* 232 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -19562,7 +20076,7 @@ var PhraseOption;
     PhraseOption["DecoderDiagnostics"] = "DecoderDiagnostics";
     PhraseOption["DisplayWordTimings"] = "DisplayWordTimings";
     PhraseOption["DisplayWords"] = "DisplayWords";
-})(PhraseOption = exports.PhraseOption || (exports.PhraseOption = {}));
+})(PhraseOption || (exports.PhraseOption = PhraseOption = {}));
 /**
  * The detailed output extensions.
  */
@@ -19571,7 +20085,7 @@ var PhraseExtension;
     PhraseExtension["Graph"] = "Graph";
     PhraseExtension["Corrections"] = "Corrections";
     PhraseExtension["Sentiment"] = "Sentiment";
-})(PhraseExtension = exports.PhraseExtension || (exports.PhraseExtension = {}));
+})(PhraseExtension || (exports.PhraseExtension = PhraseExtension = {}));
 /**
  * The Recognition modes
  */
@@ -19579,7 +20093,7 @@ var OutputFormat;
 (function (OutputFormat) {
     OutputFormat["Simple"] = "Simple";
     OutputFormat["Detailed"] = "Detailed";
-})(OutputFormat = exports.OutputFormat || (exports.OutputFormat = {}));
+})(OutputFormat || (exports.OutputFormat = OutputFormat = {}));
 /**
  * The Tentative Phrase Results option
  */
@@ -19587,12 +20101,11 @@ var TentativePhraseResultsOption;
 (function (TentativePhraseResultsOption) {
     TentativePhraseResultsOption["None"] = "None";
     TentativePhraseResultsOption["Always"] = "Always";
-})(TentativePhraseResultsOption = exports.TentativePhraseResultsOption || (exports.TentativePhraseResultsOption = {}));
-
+})(TentativePhraseResultsOption || (exports.TentativePhraseResultsOption = TentativePhraseResultsOption = {}));
 
 
 /***/ }),
-/* 230 */
+/* 233 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -19732,9 +20245,8 @@ class ReconnectContinuationState {
 exports.ReconnectContinuationState = ReconnectContinuationState;
 
 
-
 /***/ }),
-/* 231 */
+/* 234 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -19743,7 +20255,7 @@ exports.ReconnectContinuationState = ReconnectContinuationState;
 // Licensed under the MIT license.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.DynamicGrammarBuilder = void 0;
-const Group_js_1 = __webpack_require__(232);
+const Group_js_1 = __webpack_require__(235);
 /**
  * Responsible for building the object to be sent to the speech service to support dynamic grammars.
  * @class DynamicGrammarBuilder
@@ -19814,9 +20326,8 @@ class DynamicGrammarBuilder {
 exports.DynamicGrammarBuilder = DynamicGrammarBuilder;
 
 
-
 /***/ }),
-/* 232 */
+/* 235 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -19838,7 +20349,7 @@ var GroupType;
     GroupType["People"] = "People";
     GroupType["Place"] = "Place";
     GroupType["DynamicEntity"] = "DynamicEntity";
-})(GroupType = exports.GroupType || (exports.GroupType = {}));
+})(GroupType || (exports.GroupType = GroupType = {}));
 /**
  * Represents the type of the substring match.
  */
@@ -19848,12 +20359,11 @@ var SubstringMatchType;
     SubstringMatchType["LeftRooted"] = "LeftRooted";
     SubstringMatchType["PartialName"] = "PartialName";
     SubstringMatchType["MiddleOfSentence"] = "MiddleOfSentence";
-})(SubstringMatchType = exports.SubstringMatchType || (exports.SubstringMatchType = {}));
-
+})(SubstringMatchType || (exports.SubstringMatchType = SubstringMatchType = {}));
 
 
 /***/ }),
-/* 233 */
+/* 236 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -19867,12 +20377,12 @@ const DialogEvents_js_1 = __webpack_require__(34);
 const Exports_js_2 = __webpack_require__(4);
 const AudioOutputFormat_js_1 = __webpack_require__(91);
 const Exports_js_3 = __webpack_require__(85);
-const DialogServiceTurnStateManager_js_1 = __webpack_require__(234);
+const DialogServiceTurnStateManager_js_1 = __webpack_require__(237);
 const Exports_js_4 = __webpack_require__(2);
-const ActivityResponsePayload_js_1 = __webpack_require__(236);
-const InvocationSource_js_1 = __webpack_require__(237);
-const KeywordDetection_js_1 = __webpack_require__(238);
-const SpeechConnectionMessage_Internal_js_1 = __webpack_require__(188);
+const ActivityResponsePayload_js_1 = __webpack_require__(239);
+const InvocationSource_js_1 = __webpack_require__(240);
+const KeywordDetection_js_1 = __webpack_require__(241);
+const SpeechConnectionMessage_Internal_js_1 = __webpack_require__(191);
 class DialogServiceAdapter extends Exports_js_4.ServiceRecognizerBase {
     constructor(authentication, connectionFactory, audioSource, recognizerConfig, dialogServiceConnector) {
         super(authentication, connectionFactory, audioSource, recognizerConfig, dialogServiceConnector);
@@ -20351,9 +20861,8 @@ class DialogServiceAdapter extends Exports_js_4.ServiceRecognizerBase {
 exports.DialogServiceAdapter = DialogServiceAdapter;
 
 
-
 /***/ }),
-/* 234 */
+/* 237 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -20363,7 +20872,7 @@ exports.DialogServiceAdapter = DialogServiceAdapter;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.DialogServiceTurnStateManager = void 0;
 const Error_js_1 = __webpack_require__(31);
-const DialogServiceTurnState_js_1 = __webpack_require__(235);
+const DialogServiceTurnState_js_1 = __webpack_require__(238);
 class DialogServiceTurnStateManager {
     constructor() {
         this.privTurnMap = new Map();
@@ -20393,9 +20902,8 @@ class DialogServiceTurnStateManager {
 exports.DialogServiceTurnStateManager = DialogServiceTurnStateManager;
 
 
-
 /***/ }),
-/* 235 */
+/* 238 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -20406,7 +20914,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.DialogServiceTurnState = void 0;
 const AudioOutputFormat_js_1 = __webpack_require__(91);
 const AudioOutputStream_js_1 = __webpack_require__(90);
-const ActivityResponsePayload_js_1 = __webpack_require__(236);
+const ActivityResponsePayload_js_1 = __webpack_require__(239);
 class DialogServiceTurnState {
     constructor(manager, requestId) {
         this.privRequestId = requestId;
@@ -20453,9 +20961,8 @@ class DialogServiceTurnState {
 exports.DialogServiceTurnState = DialogServiceTurnState;
 
 
-
 /***/ }),
-/* 236 */
+/* 239 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -20490,12 +20997,11 @@ var MessageDataStreamType;
 (function (MessageDataStreamType) {
     MessageDataStreamType[MessageDataStreamType["None"] = 0] = "None";
     MessageDataStreamType[MessageDataStreamType["TextToSpeechAudio"] = 1] = "TextToSpeechAudio";
-})(MessageDataStreamType = exports.MessageDataStreamType || (exports.MessageDataStreamType = {}));
-
+})(MessageDataStreamType || (exports.MessageDataStreamType = MessageDataStreamType = {}));
 
 
 /***/ }),
-/* 237 */
+/* 240 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -20515,12 +21021,11 @@ var InvocationSource;
      * Voice activation with a keyword.
      */
     InvocationSource["VoiceActivationWithKeyword"] = "VoiceActivationWithKeyword";
-})(InvocationSource = exports.InvocationSource || (exports.InvocationSource = {}));
-
+})(InvocationSource || (exports.InvocationSource = InvocationSource = {}));
 
 
 /***/ }),
-/* 238 */
+/* 241 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -20536,7 +21041,7 @@ var KeywordDetectionType;
      * Triggered at the start of input.
      */
     KeywordDetectionType["StartTrigger"] = "StartTrigger";
-})(KeywordDetectionType = exports.KeywordDetectionType || (exports.KeywordDetectionType = {}));
+})(KeywordDetectionType || (exports.KeywordDetectionType = KeywordDetectionType = {}));
 /**
  * The action to take when a keyword is rejected.
  */
@@ -20550,12 +21055,11 @@ var OnRejectAction;
      * Continue processing.
      */
     OnRejectAction["Continue"] = "Continue";
-})(OnRejectAction = exports.OnRejectAction || (exports.OnRejectAction = {}));
-
+})(OnRejectAction || (exports.OnRejectAction = OnRejectAction = {}));
 
 
 /***/ }),
-/* 239 */
+/* 242 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -20585,9 +21089,8 @@ class AgentConfig {
 exports.AgentConfig = AgentConfig;
 
 
-
 /***/ }),
-/* 240 */
+/* 243 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -20596,17 +21099,16 @@ exports.AgentConfig = AgentConfig;
 // Licensed under the MIT license.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.InternalParticipants = exports.TranscriberRecognizer = exports.ConversationConnectionConfig = void 0;
-var ConversationConnectionConfig_js_1 = __webpack_require__(241);
+var ConversationConnectionConfig_js_1 = __webpack_require__(244);
 Object.defineProperty(exports, "ConversationConnectionConfig", ({ enumerable: true, get: function () { return ConversationConnectionConfig_js_1.ConversationConnectionConfig; } }));
-var TranscriberRecognizer_js_1 = __webpack_require__(242);
+var TranscriberRecognizer_js_1 = __webpack_require__(245);
 Object.defineProperty(exports, "TranscriberRecognizer", ({ enumerable: true, get: function () { return TranscriberRecognizer_js_1.TranscriberRecognizer; } }));
-var InternalParticipants_js_1 = __webpack_require__(243);
+var InternalParticipants_js_1 = __webpack_require__(246);
 Object.defineProperty(exports, "InternalParticipants", ({ enumerable: true, get: function () { return InternalParticipants_js_1.InternalParticipants; } }));
 
 
-
 /***/ }),
-/* 241 */
+/* 244 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -20615,7 +21117,7 @@ Object.defineProperty(exports, "InternalParticipants", ({ enumerable: true, get:
 // Licensed under the MIT license.
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ConversationConnectionConfig = void 0;
-const RestConfigBase_js_1 = __webpack_require__(187);
+const RestConfigBase_js_1 = __webpack_require__(188);
 class ConversationConnectionConfig extends RestConfigBase_js_1.RestConfigBase {
     static get defaultLanguageCode() {
         return ConversationConnectionConfig.privDefaultLanguageCode;
@@ -20629,9 +21131,8 @@ ConversationConnectionConfig.privDefaultLanguageCode = "en-US";
 ConversationConnectionConfig.privTranscriptionEventKeys = ["iCalUid", "callId", "organizer", "FLAC", "MTUri", "DifferentiateGuestSpeakers", "audiorecording", "Threadid", "OrganizerMri", "OrganizerTenantId", "UserToken"];
 
 
-
 /***/ }),
-/* 242 */
+/* 245 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -20644,7 +21145,7 @@ const Exports_js_1 = __webpack_require__(4);
 const Contracts_js_1 = __webpack_require__(70);
 const Exports_js_2 = __webpack_require__(85);
 const Exports_js_3 = __webpack_require__(2);
-const PhraseDetectionContext_js_1 = __webpack_require__(116);
+const PhraseDetectionContext_js_1 = __webpack_require__(117);
 class TranscriberRecognizer extends Exports_js_2.Recognizer {
     /**
      * TranscriberRecognizer constructor.
@@ -20776,9 +21277,8 @@ class TranscriberRecognizer extends Exports_js_2.Recognizer {
 exports.TranscriberRecognizer = TranscriberRecognizer;
 
 
-
 /***/ }),
-/* 243 */
+/* 246 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -20834,9 +21334,8 @@ class InternalParticipants {
 exports.InternalParticipants = InternalParticipants;
 
 
-
 /***/ }),
-/* 244 */
+/* 247 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -20853,7 +21352,7 @@ var MetadataType;
     MetadataType["SentenceBoundary"] = "SentenceBoundary";
     MetadataType["SessionEnd"] = "SessionEnd";
     MetadataType["AvatarSignal"] = "TalkingAvatarSignal";
-})(MetadataType = exports.MetadataType || (exports.MetadataType = {}));
+})(MetadataType || (exports.MetadataType = MetadataType = {}));
 class SynthesisAudioMetadata {
     constructor(json) {
         this.privSynthesisAudioMetadata = JSON.parse(json);
@@ -20868,9 +21367,8 @@ class SynthesisAudioMetadata {
 exports.SynthesisAudioMetadata = SynthesisAudioMetadata;
 
 
-
 /***/ }),
-/* 245 */
+/* 248 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -20882,30 +21380,9 @@ exports.SynthesisTurn = void 0;
 const Exports_js_1 = __webpack_require__(4);
 const AudioOutputStream_js_1 = __webpack_require__(90);
 const Exports_js_2 = __webpack_require__(85);
-const SynthesisAudioMetadata_js_1 = __webpack_require__(244);
-const SynthesisEvents_js_1 = __webpack_require__(246);
+const SynthesisAudioMetadata_js_1 = __webpack_require__(247);
+const SynthesisEvents_js_1 = __webpack_require__(249);
 class SynthesisTurn {
-    constructor() {
-        this.privIsDisposed = false;
-        this.privIsSynthesizing = false;
-        this.privIsSynthesisEnded = false;
-        this.privBytesReceived = 0;
-        this.privInTurn = false;
-        this.privTextOffset = 0;
-        this.privNextSearchTextIndex = 0;
-        this.privSentenceOffset = 0;
-        this.privNextSearchSentenceIndex = 0;
-        // Latency tracking
-        this.privSynthesisStartTime = 0;
-        this.privConnectionLatency = -1;
-        this.privNetworkLatency = -1;
-        this.privFirstByteLatency = -1;
-        this.privServiceLatency = -1;
-        this.privRequestId = (0, Exports_js_1.createNoDashGuid)();
-        this.privTurnDeferral = new Exports_js_1.Deferred();
-        // We're not in a turn, so resolve.
-        this.privTurnDeferral.resolve();
-    }
     get requestId() {
         return this.privRequestId;
     }
@@ -20950,6 +21427,27 @@ class SynthesisTurn {
             return properties;
         }
         return undefined;
+    }
+    constructor() {
+        this.privIsDisposed = false;
+        this.privIsSynthesizing = false;
+        this.privIsSynthesisEnded = false;
+        this.privBytesReceived = 0;
+        this.privInTurn = false;
+        this.privTextOffset = 0;
+        this.privNextSearchTextIndex = 0;
+        this.privSentenceOffset = 0;
+        this.privNextSearchSentenceIndex = 0;
+        // Latency tracking
+        this.privSynthesisStartTime = 0;
+        this.privConnectionLatency = -1;
+        this.privNetworkLatency = -1;
+        this.privFirstByteLatency = -1;
+        this.privServiceLatency = -1;
+        this.privRequestId = (0, Exports_js_1.createNoDashGuid)();
+        this.privTurnDeferral = new Exports_js_1.Deferred();
+        // We're not in a turn, so resolve.
+        this.privTurnDeferral.resolve();
     }
     async getAllReceivedAudio() {
         if (!!this.privReceivedAudio) {
@@ -21183,9 +21681,8 @@ class SynthesisTurn {
 exports.SynthesisTurn = SynthesisTurn;
 
 
-
 /***/ }),
-/* 246 */
+/* 249 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -21242,9 +21739,8 @@ class SynthesisStartedEvent extends SpeechSynthesisEvent {
 exports.SynthesisStartedEvent = SynthesisStartedEvent;
 
 
-
 /***/ }),
-/* 247 */
+/* 250 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -21256,8 +21752,39 @@ exports.SynthesisAdapterBase = void 0;
 const Exports_js_1 = __webpack_require__(4);
 const Exports_js_2 = __webpack_require__(85);
 const Exports_js_3 = __webpack_require__(2);
-const SpeechConnectionMessage_Internal_js_1 = __webpack_require__(188);
+const SpeechConnectionMessage_Internal_js_1 = __webpack_require__(191);
 class SynthesisAdapterBase {
+    get synthesizerConfig() {
+        return this.privSynthesizerConfig;
+    }
+    get synthesisContext() {
+        return this.privSynthesisContext;
+    }
+    get agentConfig() {
+        return this.privAgentConfig;
+    }
+    get connectionEvents() {
+        return this.privConnectionEvents;
+    }
+    get serviceEvents() {
+        return this.privServiceEvents;
+    }
+    set activityTemplate(messagePayload) {
+        this.privActivityTemplate = messagePayload;
+    }
+    get activityTemplate() {
+        return this.privActivityTemplate;
+    }
+    set audioOutputFormat(format) {
+        this.privAudioOutputFormat = format;
+        this.privSynthesisTurn.audioOutputFormat = format;
+        if (this.privSessionAudioDestination !== undefined) {
+            this.privSessionAudioDestination.format = format;
+        }
+        if (this.synthesisContext !== undefined) {
+            this.synthesisContext.audioOutputFormat = format;
+        }
+    }
     constructor(authentication, connectionFactory, synthesizerConfig, audioDestination) {
         this.speakOverride = undefined;
         this.receiveMessageOverride = undefined;
@@ -21293,37 +21820,6 @@ class SynthesisAdapterBase {
                 }
             }
         });
-    }
-    get synthesizerConfig() {
-        return this.privSynthesizerConfig;
-    }
-    get synthesisContext() {
-        return this.privSynthesisContext;
-    }
-    get agentConfig() {
-        return this.privAgentConfig;
-    }
-    get connectionEvents() {
-        return this.privConnectionEvents;
-    }
-    get serviceEvents() {
-        return this.privServiceEvents;
-    }
-    set activityTemplate(messagePayload) {
-        this.privActivityTemplate = messagePayload;
-    }
-    get activityTemplate() {
-        return this.privActivityTemplate;
-    }
-    set audioOutputFormat(format) {
-        this.privAudioOutputFormat = format;
-        this.privSynthesisTurn.audioOutputFormat = format;
-        if (this.privSessionAudioDestination !== undefined) {
-            this.privSessionAudioDestination.format = format;
-        }
-        if (this.synthesisContext !== undefined) {
-            this.synthesisContext.audioOutputFormat = format;
-        }
     }
     isDisposed() {
         return this.privIsDisposed;
@@ -21741,9 +22237,8 @@ exports.SynthesisAdapterBase = SynthesisAdapterBase;
 SynthesisAdapterBase.telemetryDataEnabled = true;
 
 
-
 /***/ }),
-/* 248 */
+/* 251 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -21835,9 +22330,8 @@ class AvatarSynthesisAdapter extends Exports_js_2.SynthesisAdapterBase {
 exports.AvatarSynthesisAdapter = AvatarSynthesisAdapter;
 
 
-
 /***/ }),
-/* 249 */
+/* 252 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -21934,9 +22428,8 @@ class SpeechSynthesisAdapter extends Exports_js_2.SynthesisAdapterBase {
 exports.SpeechSynthesisAdapter = SpeechSynthesisAdapter;
 
 
-
 /***/ }),
-/* 250 */
+/* 253 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -21945,7 +22438,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.SynthesisRestAdapter = void 0;
 const Exports_js_1 = __webpack_require__(66);
 const Exports_js_2 = __webpack_require__(85);
-const ConnectionFactoryBase_js_1 = __webpack_require__(135);
+const ConnectionFactoryBase_js_1 = __webpack_require__(136);
 const HeaderNames_js_1 = __webpack_require__(59);
 /**
  * Implements methods for speech synthesis classes, sending requests to endpoint
@@ -22021,9 +22514,8 @@ class SynthesisRestAdapter {
 exports.SynthesisRestAdapter = SynthesisRestAdapter;
 
 
-
 /***/ }),
-/* 251 */
+/* 254 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -22037,7 +22529,7 @@ var SynthesisServiceType;
 (function (SynthesisServiceType) {
     SynthesisServiceType[SynthesisServiceType["Standard"] = 0] = "Standard";
     SynthesisServiceType[SynthesisServiceType["Custom"] = 1] = "Custom";
-})(SynthesisServiceType = exports.SynthesisServiceType || (exports.SynthesisServiceType = {}));
+})(SynthesisServiceType || (exports.SynthesisServiceType = SynthesisServiceType = {}));
 class SynthesizerConfig {
     constructor(speechServiceConfig, parameters) {
         this.privSynthesisServiceType = SynthesisServiceType.Standard;
@@ -22081,9 +22573,8 @@ class SynthesizerConfig {
 exports.SynthesizerConfig = SynthesizerConfig;
 
 
-
 /***/ }),
-/* 252 */
+/* 255 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -22152,9 +22643,8 @@ class SynthesisContext {
 exports.SynthesisContext = SynthesisContext;
 
 
-
 /***/ }),
-/* 253 */
+/* 256 */
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -22208,7 +22698,7 @@ exports.Context = Context;
 class System {
     constructor() {
         // Note: below will be patched for official builds.
-        const SPEECHSDK_CLIENTSDK_VERSION = "1.51.0";
+        const SPEECHSDK_CLIENTSDK_VERSION = "1.53.0";
         this.name = "SpeechSDK";
         this.version = SPEECHSDK_CLIENTSDK_VERSION;
         this.build = "JavaScript";
@@ -22240,7 +22730,7 @@ var connectivity;
     connectivity["Cellular"] = "Cellular";
     connectivity["InBuilt"] = "InBuilt";
     connectivity["Unknown"] = "Unknown";
-})(connectivity = exports.connectivity || (exports.connectivity = {}));
+})(connectivity || (exports.connectivity = connectivity = {}));
 var type;
 (function (type) {
     type["Phone"] = "Phone";
@@ -22254,8 +22744,7 @@ var type;
     type["Unknown"] = "Unknown";
     type["File"] = "File";
     type["Stream"] = "Stream";
-})(type = exports.type || (exports.type = {}));
-
+})(type || (exports.type = type = {}));
 
 
 /***/ })
