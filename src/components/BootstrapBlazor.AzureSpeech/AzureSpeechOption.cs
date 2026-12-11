@@ -1,34 +1,41 @@
-﻿// Copyright (c) Argo Zhang (argo@163.com). All rights reserved.
+// Copyright (c) BootstrapBlazor & Argo Zhang (argo@live.ca). All rights reserved.
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
-// Website: https://www.blazor.zone or https://argozhang.github.io/
+// Website: https://www.blazor.zone
 
 namespace BootstrapBlazor.Components;
 
 /// <summary>
-/// AzureSpeechOption 配置类
+/// <para lang="zh">Azure Speech 服务配置。</para>
+/// <para lang="en">Configuration for the Azure Speech service.</para>
+/// <para><version>11.0.1</version></para>
 /// </summary>
 public class AzureSpeechOption
 {
     /// <summary>
-    /// 获得/设置 订阅 Key 由 Azure 提供
+    /// <para lang="zh">获取或设置 Azure Speech 资源的订阅密钥。</para>
+    /// <para lang="en">Gets or sets the subscription key for the Azure Speech resource.</para>
+    /// <para><version>11.0.1</version></para>
     /// </summary>
     [NotNull]
-    public string? SubscriptionKey { get; set; }
+    public string? Key { get; set; }
 
     /// <summary>
-    /// 获得/设置 Location/Region 描述 由 Azure 提供
+    /// <para lang="zh">获取或设置 Azure Speech 资源的 HTTPS 终结点 URL。</para>
+    /// <para lang="en">Gets or sets the HTTPS endpoint URL for the Azure Speech resource.</para>
+    /// <para><version>11.0.1</version></para>
     /// </summary>
     [NotNull]
-    public string? Region { get; set; }
+    public string? EndPoint { get; set; }
 
     /// <summary>
-    /// 获得/设置 AuthorizationToken 网址 由 Azure 提供
+    /// 
     /// </summary>
-    [NotNull]
-    public string? AuthorizationTokenUrl { get; set; }
+    public string? SpeechSynthesisVoiceName { get; set; }
 
     /// <summary>
-    /// 获得/设置 超时时长 默认 0 未设置
+    /// <para lang="zh">获取或设置请求超时时长（毫秒）；小于或等于 0 时使用默认值。</para>
+    /// <para lang="en">Gets or sets the request timeout in milliseconds; values less than or equal to 0 use the default.</para>
+    /// <para><version>11.0.1</version></para>
     /// </summary>
     public int Timeout { get; set; }
 }
