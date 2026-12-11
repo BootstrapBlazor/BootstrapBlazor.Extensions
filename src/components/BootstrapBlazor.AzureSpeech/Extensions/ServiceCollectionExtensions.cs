@@ -1,9 +1,8 @@
-﻿// Copyright (c) Argo Zhang (argo@163.com). All rights reserved.
+// Copyright (c) BootstrapBlazor & Argo Zhang (argo@live.ca). All rights reserved.
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
-// Website: https://www.blazor.zone or https://argozhang.github.io/
+// Website: https://www.blazor.zone
 
 using BootstrapBlazor.Components;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Microsoft.Extensions.DependencyInjection;
 
@@ -24,11 +23,8 @@ public static class ServiceCollectionExtensions
         services.AddHttpClient();
         services.AddMemoryCache();
 
-        services.TryAddScoped<RecognizerService>();
-        services.AddScoped<IRecognizerProvider, AzureRecognizerProvider>();
-
-        services.TryAddScoped<SynthesizerService>();
-        services.AddScoped<ISynthesizerProvider, AzureSynthesizerProvider>();
+        services.AddScoped<IRecognizerProvider, RecognizerProvider>();
+        services.AddScoped<ISynthesizerProvider, SynthesizerProvider>();
 
         services.AddOptionsMonitor<AzureSpeechOption>();
 
