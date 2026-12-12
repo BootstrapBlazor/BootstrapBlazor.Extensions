@@ -60,16 +60,15 @@ sealed class RecognizerService(IOptions<AzureSpeechOption> options,
 
             // 调用 JS 方法进行语音识别
             cancellationToken.ThrowIfCancellationRequested();
-            if (_sessionId != id) return;
+            if (Volatile.Read(ref _sessionId) != id) return;
             await _module!.InvokeVoidAsync("bb_azure_speech_recognizeOnce", cancellationToken, id, _interop, nameof(Callback), token, azureSpeechOption.EndPoint, speechRecognitionLanguage, targetLanguage);
-            if (_sessionId == id) RegisterCancellation(id, cancellationToken);
+            if (Volatile.Read(ref _sessionId) == id) RegisterCancellation(id, cancellationToken);
         }
         catch
         {
-            if (_sessionId != id) throw;
+            if (Interlocked.CompareExchange(ref _sessionId, null, id) != id) throw;
             _callback = null;
             ClearCancellationRegistration();
-            _sessionId = null;
             if (cancellationToken.IsCancellationRequested && _module is not null)
             {
                 try
@@ -115,10 +114,10 @@ sealed class RecognizerService(IOptions<AzureSpeechOption> options,
 
         var registration = cancellationToken.Register(() =>
         {
-            if (_sessionId == id) _ = CancelRecognitionAsync();
+            if (Volatile.Read(ref _sessionId) == id) _ = CancelRecognitionAsync();
         });
-        if (_sessionId == id) _cancellationRegistration = registration;
-        else registration.Unregister();
+        _cancellationRegistration = registration;
+        if (Volatile.Read(ref _sessionId) != id) ClearCancellationRegistration();
     }
 
     private async Task CancelRecognitionAsync()
@@ -206,13 +205,11 @@ sealed class RecognizerService(IOptions<AzureSpeechOption> options,
 
     public async Task CloseAsync()
     {
-        var id = _sessionId;
+        var id = Interlocked.Exchange(ref _sessionId, null);
         if (id is null) return;
-        var callback = _callback;
+        var callback = Interlocked.Exchange(ref _callback, null);
         var stream = _stream;
-        _callback = null;
         ClearCancellationRegistration();
-        _sessionId = null;
         try
         {
             if (_module is not null)
@@ -237,15 +234,19 @@ sealed class RecognizerService(IOptions<AzureSpeechOption> options,
     [JSInvokable]
     public async Task Callback(string id, RecognizerStatus status, string? result)
     {
-        if (_sessionId != id) return;
-        logger.LogInformation("RecognizerStatus: {Status}", status);
-        var callback = _callback;
+        if (Volatile.Read(ref _sessionId) != id) return;
+        Func<RecognizerStatus, string?, Task>? callback;
         if (status is RecognizerStatus.Finished or RecognizerStatus.Error or RecognizerStatus.Close)
         {
-            _callback = null;
+            if (Interlocked.CompareExchange(ref _sessionId, null, id) != id) return;
+            callback = Interlocked.Exchange(ref _callback, null);
             ClearCancellationRegistration();
-            _sessionId = null;
         }
+        else
+        {
+            callback = _callback;
+        }
+        logger.LogInformation("RecognizerStatus: {Status}", status);
         if (callback is not null) await callback(status, result);
     }
 
