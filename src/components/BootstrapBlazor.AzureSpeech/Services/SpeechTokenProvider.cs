@@ -45,18 +45,23 @@ internal sealed class SpeechTokenProvider
         _cacheKey = $"{nameof(SpeechTokenProvider)}:{Convert.ToHexString(SHA256.HashData(cacheIdentity))}";
     }
 
-    public Task<string> GetTokenAsync() => _cache.GetOrCreateAsync(_cacheKey, async entry =>
+    public Task<string> GetTokenAsync(CancellationToken cancellationToken = default)
     {
-        var token = await GetFreshTokenAsync();
-        entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(9);
-        return token;
-    })!;
+        cancellationToken.ThrowIfCancellationRequested();
+        return _cache.GetOrCreateAsync(_cacheKey, async entry =>
+        {
+            var token = await GetFreshTokenAsync(cancellationToken);
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(9);
+            return token;
+        })!;
+    }
 
     public async Task<string> GetFreshTokenAsync(CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         using var request = new HttpRequestMessage(HttpMethod.Post, _tokenEndpoint)
         {
-            Content = new FormUrlEncodedContent(Array.Empty<KeyValuePair<string, string>>())
+            Content = new FormUrlEncodedContent([])
         };
         request.Headers.Add("Ocp-Apim-Subscription-Key", _subscriptionKey);
 
