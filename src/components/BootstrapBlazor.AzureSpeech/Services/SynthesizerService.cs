@@ -48,23 +48,34 @@ sealed class SynthesizerService(IOptions<AzureSpeechOption> options,
 
     public async Task CloseAsync()
     {
+        var isSynthesizing = _isSynthesizing;
+        var callback = _callback;
         _isSynthesizing = false;
+        _callback = null;
+        if (!isSynthesizing)
+        {
+            return;
+        }
+
         try
         {
-            if (_module != null)
+            if (_module is not null)
             {
                 await _module.InvokeVoidAsync("bb_azure_close_synthesizer");
             }
-            if (_callback != null)
+            if (callback is not null)
             {
-                await _callback(SynthesizerStatus.Cancel, null);
+                await callback(SynthesizerStatus.Cancel, null);
             }
+        }
+        catch (JSDisconnectedException ex)
+        {
+            logger.LogDebug(ex, "The browser disconnected while closing the synthesizer.");
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error occurred while closing the synthesizer.");
         }
-        _callback = null;
     }
 
     [JSInvokable]
