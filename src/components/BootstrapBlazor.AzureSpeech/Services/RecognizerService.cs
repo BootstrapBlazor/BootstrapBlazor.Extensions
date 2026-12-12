@@ -11,7 +11,7 @@ using System.Threading.Channels;
 
 namespace BootstrapBlazor.Components;
 
-sealed class RecognizerService(IOptionsMonitor<AzureSpeechOption> options,
+sealed class RecognizerService(IOptions<AzureSpeechOption> options,
     IJSRuntime runtime,
     IHttpClientFactory factory,
     IMemoryCache cache,
@@ -35,7 +35,7 @@ sealed class RecognizerService(IOptionsMonitor<AzureSpeechOption> options,
         _callback = callback;
         try
         {
-            var azureSpeechOption = options.CurrentValue;
+            var azureSpeechOption = options.Value;
             _provider ??= new SpeechTokenProvider(azureSpeechOption, factory, cache);
             var token = await _provider.GetTokenAsync();
             _module ??= await runtime.InvokeAsync<IJSObjectReference>("import", "./_content/BootstrapBlazor.AzureSpeech/js/speech.js");
@@ -60,7 +60,7 @@ sealed class RecognizerService(IOptionsMonitor<AzureSpeechOption> options,
         var refreshTask = Task.CompletedTask;
         try
         {
-            var azureSpeechOption = options.CurrentValue;
+            var azureSpeechOption = options.Value;
             _provider ??= new SpeechTokenProvider(azureSpeechOption, factory, cache);
             var token = await _provider.GetFreshTokenAsync(cancellationToken);
             if (!_isRecognizing) yield break;

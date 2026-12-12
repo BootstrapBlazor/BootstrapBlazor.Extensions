@@ -9,7 +9,7 @@ using Microsoft.JSInterop;
 
 namespace BootstrapBlazor.Components;
 
-sealed class SynthesizerProvider(IOptionsMonitor<AzureSpeechOption> options,
+sealed class SynthesizerProvider(IOptions<AzureSpeechOption> options,
     IJSRuntime runtime,
     IHttpClientFactory factory,
     IMemoryCache cache,

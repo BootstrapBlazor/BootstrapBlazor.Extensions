@@ -9,7 +9,7 @@ using Microsoft.JSInterop;
 
 namespace BootstrapBlazor.Components;
 
-sealed class SynthesizerService(IOptionsMonitor<AzureSpeechOption> options,
+sealed class SynthesizerService(IOptions<AzureSpeechOption> options,
     IJSRuntime runtime,
     IHttpClientFactory factory,
     IMemoryCache cache,
@@ -31,7 +31,7 @@ sealed class SynthesizerService(IOptionsMonitor<AzureSpeechOption> options,
         _callback = callback;
         try
         {
-            var azureSpeechOption = options.CurrentValue;
+            var azureSpeechOption = options.Value;
             _provider ??= new SpeechTokenProvider(azureSpeechOption, factory, cache);
             _module ??= await runtime.InvokeAsync<IJSObjectReference>("import", "./_content/BootstrapBlazor.AzureSpeech/js/speech.js");
             var token = await _provider.GetTokenAsync();
