@@ -34,6 +34,8 @@ builder.Services.AddBootstrapBlazorAzureSpeech();
 
 在组件或服务中注入 `IRecognizerProvider` 或 `ISynthesizerProvider`，通过 `CreateRecognizer()` / `CreateSynthesizer()` 创建对应服务实例。每次调用均返回新实例，并实现 `IAsyncDisposable`，使用完毕或组件销毁时应调用 `DisposeAsync()` 释放资源。
 
+每个网页同一时间只能运行一次语音识别，单次识别和连续识别不能并行。创建多个识别实例不会解除此限制。停止连续识别时，调用 `CloseAsync()` 并等待 `await foreach` 退出后再开始下一次识别。不同浏览器标签页可以独立识别。
+
 注册扩展类不是可注入的服务。以文档中的公开方法签名为准；外部服务接口（`IRecognizerProvider`、`IRecognizerService`、`ISynthesizerProvider`、`ISynthesizerService`）的完整成员请查阅项目实际引用版本的 BootstrapBlazor 文档或源码。不要将其他包中名称相似的组件或服务混用。
 
 优先读取当前项目实际还原版本的文档，不要选择全局缓存中的最高版本，也不要凭记忆编造 API。

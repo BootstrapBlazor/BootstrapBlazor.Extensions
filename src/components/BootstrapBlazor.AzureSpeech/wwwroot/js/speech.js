@@ -1,7 +1,6 @@
 import "./microsoft.cognitiveservices.speech.sdk.bundle-min.js";
 
-let recognizer;
-let continuousRecognition;
+let recognitionSession;
 let synthesisSession;
 
 const createSpeechConfig = (token, endpoint, isTranslation = false) => {
@@ -11,8 +10,8 @@ const createSpeechConfig = (token, endpoint, isTranslation = false) => {
     return config;
 };
 
-const invokeCallback = (obj, method, status, payload, label) =>
-    obj.invokeMethodAsync(method, status, payload)
+const invokeCallback = (obj, method, label, ...args) =>
+    obj.invokeMethodAsync(method, ...args)
         .catch(error => console.error(`${label} callback failed.`, error));
 
 const redactToken = (message, token) => {
@@ -24,13 +23,19 @@ const redactToken = (message, token) => {
 
 const toPromise = fn => new Promise((resolve, reject) => fn(resolve, reject));
 
-const takeRecognizer = () => {
-    const current = recognizer;
-    recognizer = undefined;
+const ensureRecognitionIdle = () => {
+    if (recognitionSession) throw new Error("Speech recognition is already in progress on this page.");
+};
+
+const takeRecognizer = id => {
+    if (recognitionSession?.id !== id) return;
+    const current = recognitionSession.recognizer;
+    recognitionSession = undefined;
     return current;
 };
 
-export function bb_azure_speech_recognizeOnce(obj, method, token, endpoint, recognitionLanguage, targetLanguage) {
+export function bb_azure_speech_recognizeOnce(id, obj, method, token, endpoint, recognitionLanguage, targetLanguage) {
+    ensureRecognitionIdle();
     const isTranslation = targetLanguage !== null;
     const speechConfig = createSpeechConfig(token, endpoint, isTranslation);
     speechConfig.speechRecognitionLanguage = recognitionLanguage;
@@ -39,15 +44,16 @@ export function bb_azure_speech_recognizeOnce(obj, method, token, endpoint, reco
     }
 
     const audioConfig = SpeechSDK.AudioConfig.fromDefaultMicrophoneInput();
-    const notify = (status, payload) => invokeCallback(obj, method, status, payload, "Speech recognition");
-    recognizer = isTranslation
+    const notify = (status, payload) => invokeCallback(obj, method, "Speech recognition", id, status, payload);
+    const recognizer = isTranslation
         ? new SpeechSDK.TranslationRecognizer(speechConfig, audioConfig)
         : new SpeechSDK.SpeechRecognizer(speechConfig, audioConfig);
+    recognitionSession = { id, recognizer };
 
     try {
         recognizer.recognizeOnceAsync(
             result => {
-                const current = takeRecognizer();
+                const current = takeRecognizer(id);
                 if (!current) return;
                 current.close();
 
@@ -61,42 +67,46 @@ export function bb_azure_speech_recognizeOnce(obj, method, token, endpoint, reco
                 }
             },
             err => {
-                const current = takeRecognizer();
+                const current = takeRecognizer(id);
                 if (!current) return;
                 current.close();
                 notify("Error", String(err));
             });
     } catch (error) {
-        takeRecognizer()?.close();
+        takeRecognizer(id)?.close();
         throw error;
     }
 }
 
-export function bb_azure_close_recognizer() {
-    takeRecognizer()?.close();
+export function bb_azure_close_recognizer(id) {
+    takeRecognizer(id)?.close();
 }
 
-export async function bb_azure_start_continuous_recognition(obj, method, token, endpoint, recognitionLanguage) {
+export async function bb_azure_start_continuous_recognition(id, obj, method, token, endpoint, recognitionLanguage) {
+    ensureRecognitionIdle();
     const speechConfig = createSpeechConfig(token, endpoint);
     speechConfig.speechRecognitionLanguage = recognitionLanguage;
 
     const current = new SpeechSDK.SpeechRecognizer(speechConfig, SpeechSDK.AudioConfig.fromDefaultMicrophoneInput());
-    recognizer = current;
-
-    const session = { notifications: Promise.resolve(), closing: undefined, stopping: false };
-    continuousRecognition = session;
+    const session = { id, recognizer: current, notifications: Promise.resolve(), closing: undefined, stopping: false };
+    recognitionSession = session;
 
     const notify = (status, text) => {
         session.notifications = session.notifications.then(() =>
-            invokeCallback(obj, method, status, text, "Speech recognition"));
+            invokeCallback(obj, method, "Speech recognition", status, text));
     };
 
     session.finish = () => {
-        if (!recognizer) return session.closing;
-        recognizer = undefined;
+        if (session.closing) return session.closing;
         session.closing = toPromise((resolve, reject) => current.close(resolve, reject))
             .catch(error => notify("Error", String(error)))
-            .then(() => notify("Closed", null));
+            .then(() => {
+                if (!session.stopping) notify("Closed", null);
+                return session.notifications;
+            })
+            .finally(() => {
+                if (recognitionSession === session) recognitionSession = undefined;
+            });
         return session.closing;
     };
 
@@ -126,25 +136,21 @@ export async function bb_azure_start_continuous_recognition(obj, method, token, 
     }
 }
 
-export async function bb_azure_stop_continuous_recognition() {
-    const current = recognizer;
-    const session = continuousRecognition;
-    if (!session) return;
+export async function bb_azure_stop_continuous_recognition(id) {
+    const session = recognitionSession;
+    if (session?.id !== id) return;
+    if (session.closing) return session.closing;
 
     session.stopping = true;
     try {
-        if (current) {
-            await toPromise((resolve, reject) => current.stopContinuousRecognitionAsync(resolve, reject));
-        }
+        await toPromise((resolve, reject) => session.recognizer.stopContinuousRecognitionAsync(resolve, reject));
     } finally {
         await session.finish();
-        await session.notifications;
-        continuousRecognition = undefined;
     }
 }
 
-export function bb_azure_update_recognizer_token(token) {
-    if (recognizer) recognizer.authorizationToken = token;
+export function bb_azure_update_recognizer_token(id, token) {
+    if (recognitionSession?.id === id && !recognitionSession.closing) recognitionSession.recognizer.authorizationToken = token;
 }
 
 export function bb_azure_speech_synthesizerOnce(obj, method, token, endpoint, synthesizerLanguage, voiceName, inputText) {
@@ -154,7 +160,7 @@ export function bb_azure_speech_synthesizerOnce(obj, method, token, endpoint, sy
 
     const player = new SpeechSDK.SpeakerAudioDestination();
     const session = { player, synthesizer: undefined, synthesisCompleted: false, audioEnded: false };
-    const notify = (status, error) => invokeCallback(obj, method, status, error, "Speech synthesis");
+    const notify = (status, error) => invokeCallback(obj, method, "Speech synthesis", status, error);
     const abort = error => {
         synthesisSession = undefined;
         session.synthesizer?.close();

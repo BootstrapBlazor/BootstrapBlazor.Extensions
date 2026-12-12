@@ -23,7 +23,7 @@ sealed class RecognizerService(IOptions<AzureSpeechOption> options,
 
     private SpeechTokenProvider? _provider;
 
-    private bool _isRecognizing;
+    private string? _sessionId;
 
     private Func<RecognizerStatus, string?, Task>? _callback;
 
@@ -31,38 +31,50 @@ sealed class RecognizerService(IOptions<AzureSpeechOption> options,
 
     private CancellationTokenRegistration _cancellationRegistration;
 
+    private string BeginRecognition()
+    {
+        var id = Guid.NewGuid().ToString("N");
+        if (_stream is not null || Interlocked.CompareExchange(ref _sessionId, id, null) is not null)
+        {
+            throw new InvalidOperationException("Speech recognition is already in progress.");
+        }
+        return id;
+    }
+
     public async Task RecognizeOnceAsync(string speechRecognitionLanguage, string? targetLanguage, Func<RecognizerStatus, string?, Task> callback, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        _isRecognizing = true;
+        var id = BeginRecognition();
         _callback = callback;
         try
         {
             // 初始化 JS 模块和 DotNetObjectReference
-            _module ??= await runtime.InvokeAsync<IJSObjectReference>("import", cancellationToken, "./_content/BootstrapBlazor.AzureSpeech/js/speech.js");
-            _interop ??= DotNetObjectReference.Create(this);
+            if (!await InitializeAsync(id, cancellationToken)) return;
 
             // 获得 Token
             var azureSpeechOption = options.Value;
             _provider ??= new SpeechTokenProvider(azureSpeechOption, factory, cache);
             var token = await _provider.GetTokenAsync(cancellationToken);
+            if (_sessionId != id) return;
             if (callback is not null) await callback(RecognizerStatus.Start, null);
 
             // 调用 JS 方法进行语音识别
             cancellationToken.ThrowIfCancellationRequested();
-            await _module.InvokeVoidAsync("bb_azure_speech_recognizeOnce", cancellationToken, _interop, nameof(Callback), token, azureSpeechOption.EndPoint, speechRecognitionLanguage, targetLanguage);
-            RegisterCancellation(cancellationToken);
+            if (_sessionId != id) return;
+            await _module!.InvokeVoidAsync("bb_azure_speech_recognizeOnce", cancellationToken, id, _interop, nameof(Callback), token, azureSpeechOption.EndPoint, speechRecognitionLanguage, targetLanguage);
+            if (_sessionId == id) RegisterCancellation(id, cancellationToken);
         }
         catch
         {
-            _isRecognizing = false;
+            if (_sessionId != id) throw;
             _callback = null;
             ClearCancellationRegistration();
+            _sessionId = null;
             if (cancellationToken.IsCancellationRequested && _module is not null)
             {
                 try
                 {
-                    await _module.InvokeVoidAsync("bb_azure_close_recognizer");
+                    await _module.InvokeVoidAsync("bb_azure_close_recognizer", id);
                 }
                 catch (JSDisconnectedException ex)
                 {
@@ -73,17 +85,40 @@ sealed class RecognizerService(IOptions<AzureSpeechOption> options,
         }
     }
 
-    private void RegisterCancellation(CancellationToken cancellationToken)
+    private async Task<bool> InitializeAsync(string id, CancellationToken cancellationToken)
+    {
+        if (_module is null)
+        {
+            try
+            {
+                var module = await runtime.InvokeAsync<IJSObjectReference>("import", cancellationToken, "./_content/BootstrapBlazor.AzureSpeech/js/speech.js");
+                if (_sessionId != id)
+                {
+                    await module.DisposeAsync();
+                    return false;
+                }
+                _module = module;
+            }
+            catch (JSDisconnectedException ex)
+            {
+                logger.LogDebug(ex, "The browser disconnected while importing the speech module.");
+                throw;
+            }
+        }
+        _interop ??= DotNetObjectReference.Create(this);
+        return true;
+    }
+
+    private void RegisterCancellation(string id, CancellationToken cancellationToken)
     {
         if (!cancellationToken.CanBeCanceled) return;
 
-        _cancellationRegistration = cancellationToken.Register(static state =>
+        var registration = cancellationToken.Register(() =>
         {
-            if (state is RecognizerService service)
-            {
-                _ = service.CancelRecognitionAsync();
-            }
-        }, this);
+            if (_sessionId == id) _ = CancelRecognitionAsync();
+        });
+        if (_sessionId == id) _cancellationRegistration = registration;
+        else registration.Unregister();
     }
 
     private async Task CancelRecognitionAsync()
@@ -106,29 +141,28 @@ sealed class RecognizerService(IOptions<AzureSpeechOption> options,
 
     public async IAsyncEnumerable<(string Text, bool IsFinal)> RecognizeContinuousAsync(string speechRecognitionLanguage, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var refreshCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var id = BeginRecognition();
         var stream = Channel.CreateUnbounded<(string Text, bool IsFinal)>();
         _stream = stream;
-        _isRecognizing = true;
         var refreshTask = Task.CompletedTask;
         try
         {
             var azureSpeechOption = options.Value;
             _provider ??= new SpeechTokenProvider(azureSpeechOption, factory, cache);
             var token = await _provider.GetFreshTokenAsync(cancellationToken);
-            if (!_isRecognizing) yield break;
-            if (_module is null)
+            if (_sessionId != id || !await InitializeAsync(id, cancellationToken)) yield break;
+            try
             {
-                var module = await runtime.InvokeAsync<IJSObjectReference>("import", cancellationToken, "./_content/BootstrapBlazor.AzureSpeech/js/speech.js");
-                if (!_isRecognizing)
-                {
-                    await module.DisposeAsync();
-                    yield break;
-                }
-                _module = module;
+                await _module!.InvokeVoidAsync("bb_azure_start_continuous_recognition", cancellationToken, id, _interop, nameof(StreamCallback), token, azureSpeechOption.EndPoint, speechRecognitionLanguage);
             }
-            _interop ??= DotNetObjectReference.Create(this);
-            await _module.InvokeVoidAsync("bb_azure_start_continuous_recognition", _interop, nameof(StreamCallback), token, azureSpeechOption.EndPoint, speechRecognitionLanguage);
-            refreshTask = RefreshTokenAsync(stream, cancellationToken);
+            catch (JSDisconnectedException ex)
+            {
+                logger.LogDebug(ex, "The browser disconnected while starting speech recognition.");
+                throw;
+            }
+            refreshTask = RefreshTokenAsync(id, stream, refreshCancellation.Token);
 
             await foreach (var result in stream.Reader.ReadAllAsync(cancellationToken))
             {
@@ -137,6 +171,7 @@ sealed class RecognizerService(IOptions<AzureSpeechOption> options,
         }
         finally
         {
+            refreshCancellation.Cancel();
             try
             {
                 await CloseAsync();
@@ -149,7 +184,7 @@ sealed class RecognizerService(IOptions<AzureSpeechOption> options,
         }
     }
 
-    private async Task RefreshTokenAsync(Channel<(string Text, bool IsFinal)> stream, CancellationToken cancellationToken)
+    private async Task RefreshTokenAsync(string id, Channel<(string Text, bool IsFinal)> stream, CancellationToken cancellationToken)
     {
         try
         {
@@ -157,7 +192,7 @@ sealed class RecognizerService(IOptions<AzureSpeechOption> options,
             {
                 await Task.Delay(TimeSpan.FromMinutes(8), cancellationToken);
                 var token = await _provider!.GetFreshTokenAsync(cancellationToken);
-                await _module!.InvokeVoidAsync("bb_azure_update_recognizer_token", cancellationToken, token);
+                await _module!.InvokeVoidAsync("bb_azure_update_recognizer_token", cancellationToken, id, token);
             }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -171,40 +206,45 @@ sealed class RecognizerService(IOptions<AzureSpeechOption> options,
 
     public async Task CloseAsync()
     {
-        var isRecognizing = _isRecognizing;
+        var id = _sessionId;
+        if (id is null) return;
         var callback = _callback;
         var stream = _stream;
-        _isRecognizing = false;
         _callback = null;
         ClearCancellationRegistration();
+        _sessionId = null;
         try
         {
-            if (isRecognizing && _module is not null)
+            if (_module is not null)
             {
-                await _module.InvokeVoidAsync(stream is null ? "bb_azure_close_recognizer" : "bb_azure_stop_continuous_recognition");
+                await _module.InvokeVoidAsync(stream is null ? "bb_azure_close_recognizer" : "bb_azure_stop_continuous_recognition", id);
             }
+        }
+        catch (JSDisconnectedException ex)
+        {
+            logger.LogDebug(ex, "The browser disconnected while closing the recognizer.");
         }
         finally
         {
             stream?.Writer.TryComplete();
         }
-        if (isRecognizing && callback is not null)
+        if (callback is not null)
         {
             await callback(RecognizerStatus.Close, null);
         }
     }
 
     [JSInvokable]
-    public async Task Callback(RecognizerStatus status, string? result)
+    public async Task Callback(string id, RecognizerStatus status, string? result)
     {
-        if (!_isRecognizing) return;
+        if (_sessionId != id) return;
         logger.LogInformation("RecognizerStatus: {Status}", status);
         var callback = _callback;
         if (status is RecognizerStatus.Finished or RecognizerStatus.Error or RecognizerStatus.Close)
         {
-            _isRecognizing = false;
             _callback = null;
             ClearCancellationRegistration();
+            _sessionId = null;
         }
         if (callback is not null) await callback(status, result);
     }
