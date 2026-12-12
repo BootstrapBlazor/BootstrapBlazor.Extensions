@@ -21,38 +21,64 @@ sealed class SynthesizerService(IOptions<AzureSpeechOption> options,
 
     private SpeechTokenProvider? _provider;
 
-    private bool _isSynthesizing;
+    private SynthesisSession? _session;
 
-    private Func<SynthesizerStatus, string?, Task>? _callback;
+    private sealed class SynthesisSession(Func<SynthesizerStatus, string?, Task>? callback)
+    {
+        private int _ended;
+
+        public string Id { get; } = Guid.NewGuid().ToString("N");
+
+        public Func<SynthesizerStatus, string?, Task>? Callback { get; } = callback;
+
+        public bool IsEnded => Volatile.Read(ref _ended) != 0;
+
+        public bool TryEnd() => Interlocked.Exchange(ref _ended, 1) == 0;
+    }
 
     public async Task SynthesizerOnceAsync(string inputText, string speechSynthesisLanguage, Func<SynthesizerStatus, string?, Task>? callback)
     {
-        _isSynthesizing = true;
-        _callback = callback;
+        var session = new SynthesisSession(callback);
+        if (Interlocked.CompareExchange(ref _session, session, null) is not null)
+        {
+            throw new InvalidOperationException("Speech synthesis is already in progress.");
+        }
+
         try
         {
             var azureSpeechOption = options.Value;
             _provider ??= new SpeechTokenProvider(azureSpeechOption, factory, cache);
-            _module ??= await runtime.InvokeAsync<IJSObjectReference>("import", "./_content/BootstrapBlazor.AzureSpeech/js/speech.js");
             var token = await _provider.GetTokenAsync();
+            if (session.IsEnded) return;
+            if (_module is null)
+            {
+                var module = await runtime.InvokeAsync<IJSObjectReference>("import", "./_content/BootstrapBlazor.AzureSpeech/js/speech.js");
+                if (session.IsEnded)
+                {
+                    await module.DisposeAsync();
+                    return;
+                }
+                _module = module;
+            }
             _interop ??= DotNetObjectReference.Create(this);
-            await _module.InvokeVoidAsync("bb_azure_speech_synthesizerOnce", _interop, nameof(Callback), token, azureSpeechOption.EndPoint, speechSynthesisLanguage, azureSpeechOption.SpeechSynthesisVoiceName, inputText);
+            await _module.InvokeVoidAsync("bb_azure_speech_synthesizerOnce", session.Id, _interop, nameof(Callback), token, azureSpeechOption.EndPoint, speechSynthesisLanguage, azureSpeechOption.SpeechSynthesisVoiceName, inputText);
         }
-        catch
+        catch (Exception ex)
         {
-            _isSynthesizing = false;
-            _callback = null;
+            if (!session.TryEnd())
+            {
+                logger.LogDebug(ex, "Speech synthesis startup failed after the session ended.");
+                return;
+            }
+            _session = null;
             throw;
         }
     }
 
     public async Task CloseAsync()
     {
-        var isSynthesizing = _isSynthesizing;
-        var callback = _callback;
-        _isSynthesizing = false;
-        _callback = null;
-        if (!isSynthesizing)
+        var session = _session;
+        if (session is null || !session.TryEnd())
         {
             return;
         }
@@ -61,50 +87,53 @@ sealed class SynthesizerService(IOptions<AzureSpeechOption> options,
         {
             if (_module is not null)
             {
-                await _module.InvokeVoidAsync("bb_azure_close_synthesizer");
-            }
-            if (callback is not null)
-            {
-                await callback(SynthesizerStatus.Cancel, null);
+                await _module.InvokeVoidAsync("bb_azure_close_synthesizer", session.Id);
             }
         }
         catch (JSDisconnectedException ex)
         {
             logger.LogDebug(ex, "The browser disconnected while closing the synthesizer.");
         }
-        catch (Exception ex)
+        finally
         {
-            logger.LogError(ex, "Error occurred while closing the synthesizer.");
+            _session = null;
+        }
+        if (session.Callback is not null)
+        {
+            await session.Callback(SynthesizerStatus.Cancel, null);
         }
     }
 
     [JSInvokable]
-    public async Task Callback(SynthesizerStatus status, string? error)
+    public async Task Callback(string id, SynthesizerStatus status, string? error)
     {
-        if (!_isSynthesizing) return;
+        var session = _session;
+        if (session is null || session.Id != id || session.IsEnded) return;
+        if (status is SynthesizerStatus.Finished or SynthesizerStatus.Cancel or SynthesizerStatus.Error)
+        {
+            if (!session.TryEnd()) return;
+            _session = null;
+        }
         logger.LogInformation("SynthesizerStatus: {Status}", status);
         if (status == SynthesizerStatus.Error)
         {
             logger.LogError("Speech synthesis failed: {Error}", error);
         }
-        var callback = _callback;
-        if (status is SynthesizerStatus.Finished or SynthesizerStatus.Cancel or SynthesizerStatus.Error)
-        {
-            _isSynthesizing = false;
-            _callback = null;
-        }
-        if (callback is not null) await callback(status, error);
+        if (session.Callback is not null) await session.Callback(status, error);
     }
 
     public async ValueTask DisposeAsync()
     {
-        await CloseAsync();
-        _interop?.Dispose();
-        if (_module is not null)
+        try
         {
+            await CloseAsync();
+        }
+        finally
+        {
+            _interop?.Dispose();
             try
             {
-                await _module.DisposeAsync();
+                if (_module is not null) await _module.DisposeAsync();
             }
             catch (JSDisconnectedException ex)
             {

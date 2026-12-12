@@ -153,47 +153,55 @@ export function bb_azure_update_recognizer_token(id, token) {
     if (recognitionSession?.id === id && !recognitionSession.closing) recognitionSession.recognizer.authorizationToken = token;
 }
 
-export function bb_azure_speech_synthesizerOnce(obj, method, token, endpoint, synthesizerLanguage, voiceName, inputText) {
+export async function bb_azure_speech_synthesizerOnce(id, obj, method, token, endpoint, synthesizerLanguage, voiceName, inputText) {
+    if (synthesisSession) throw new Error("Speech synthesis is already in progress on this page.");
+
     const speechConfig = createSpeechConfig(token, endpoint);
     speechConfig.speechSynthesisLanguage = synthesizerLanguage;
     speechConfig.speechSynthesisVoiceName = voiceName;
 
     const player = new SpeechSDK.SpeakerAudioDestination();
-    const session = { player, synthesizer: undefined, synthesisCompleted: false, audioEnded: false };
-    const notify = (status, error) => invokeCallback(obj, method, "Speech synthesis", status, error);
-    const abort = error => {
-        synthesisSession = undefined;
-        session.synthesizer?.close();
-        session.synthesizer = undefined;
-        player.pause();
-        if (error !== undefined) {
-            notify("Error", redactToken(error, token));
+    const synthesizer = new SpeechSDK.SpeechSynthesizer(speechConfig, SpeechSDK.AudioConfig.fromSpeakerOutput(player));
+    const session = { id, player, stopping: false, synthesisCompleted: false, audioEnded: false };
+    synthesisSession = session;
+    const isActive = () => synthesisSession === session && !session.stopping;
+    const notify = (status, error) => invokeCallback(obj, method, "Speech synthesis", id, status, error);
+    session.close = () => session.closing ??= toPromise((resolve, reject) => synthesizer.close(resolve, reject));
+    const abort = async error => {
+        if (!isActive()) return;
+        try {
+            await bb_azure_close_synthesizer(id);
+        } catch (closeError) {
+            if (error !== closeError) error = `${error}: ${closeError}`;
         }
+        notify("Error", redactToken(error, token));
     };
     const finish = () => {
-        if (session.synthesisCompleted && session.audioEnded && synthesisSession) {
+        if (isActive() && session.synthesisCompleted && session.audioEnded) {
             synthesisSession = undefined;
             notify("Finished", null);
         }
     };
 
     player.onAudioEnd = () => {
-        if (!synthesisSession) return;
+        if (!isActive()) return;
         session.audioEnded = true;
         finish();
     };
 
     try {
-        session.synthesizer = new SpeechSDK.SpeechSynthesizer(speechConfig, SpeechSDK.AudioConfig.fromSpeakerOutput(player));
-        synthesisSession = session;
-        session.synthesizer.speakTextAsync(
+        synthesizer.speakTextAsync(
             inputText,
-            result => {
-                if (!synthesisSession) return;
-                session.synthesizer.close();
-                session.synthesizer = undefined;
-
+            async result => {
+                if (!isActive()) return;
                 if (result.reason === SpeechSDK.ResultReason.SynthesizingAudioCompleted) {
+                    try {
+                        await session.close();
+                    } catch (error) {
+                        await abort(error);
+                        return;
+                    }
+                    if (!isActive()) return;
                     session.synthesisCompleted = true;
                     notify("Synthesizer", null);
                     finish();
@@ -204,21 +212,22 @@ export function bb_azure_speech_synthesizerOnce(obj, method, token, endpoint, sy
                     abort(message || String(details.reason));
                 }
             },
-            err => {
-                if (!synthesisSession) return;
-                abort(err);
-            });
+            abort);
     } catch (error) {
-        abort();
+        await bb_azure_close_synthesizer(id);
         throw error;
     }
 }
 
-export function bb_azure_close_synthesizer() {
+export async function bb_azure_close_synthesizer(id) {
     const session = synthesisSession;
-    if (!session) return;
+    if (session?.id !== id) return;
 
-    synthesisSession = undefined;
-    session.synthesizer?.close();
-    session.player.pause();
+    session.stopping = true;
+    try {
+        session.player.pause();
+        await session.close();
+    } finally {
+        if (synthesisSession === session) synthesisSession = undefined;
+    }
 }

@@ -36,6 +36,8 @@ builder.Services.AddBootstrapBlazorAzureSpeech();
 
 每个网页同一时间只能运行一次语音识别，单次识别和连续识别不能并行。创建多个识别实例不会解除此限制。停止连续识别时，调用 `CloseAsync()` 并等待 `await foreach` 退出后再开始下一次识别。不同浏览器标签页可以独立识别。
 
+每个网页同一时间只能运行一次语音合成和播放。`SynthesizerStatus.Synthesizer` 表示合成完成，播放可能仍在进行。请等待 `Finished`、`Cancel` 或 `Error`，或等待 `CloseAsync()` 完成后再开始下一次合成。语音合成与语音识别互不占用对方的名额，不同标签页可独立播放。
+
 注册扩展类不是可注入的服务。以文档中的公开方法签名为准；外部服务接口（`IRecognizerProvider`、`IRecognizerService`、`ISynthesizerProvider`、`ISynthesizerService`）的完整成员请查阅项目实际引用版本的 BootstrapBlazor 文档或源码。不要将其他包中名称相似的组件或服务混用。
 
 优先读取当前项目实际还原版本的文档，不要选择全局缓存中的最高版本，也不要凭记忆编造 API。
