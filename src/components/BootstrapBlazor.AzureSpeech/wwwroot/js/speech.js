@@ -98,7 +98,7 @@ export async function bb_azure_start_continuous_recognition(id, obj, method, tok
 
     const notify = (status, text) => {
         session.notifications = session.notifications.then(() =>
-            invokeCallback(obj, method, "Speech recognition", status, text));
+            invokeCallback(obj, method, "Speech recognition", id, status, text));
     };
 
     session.finish = () => {

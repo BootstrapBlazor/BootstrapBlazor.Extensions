@@ -251,8 +251,9 @@ sealed class RecognizerService(IOptions<AzureSpeechOption> options,
     }
 
     [JSInvokable]
-    public void StreamCallback(string status, string? text)
+    public void StreamCallback(string id, string status, string? text)
     {
+        if (Volatile.Read(ref _sessionId) != id) return;
         var writer = _stream?.Writer;
         switch (status)
         {
