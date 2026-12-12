@@ -109,7 +109,6 @@ sealed class RecognizerService(IOptions<AzureSpeechOption> options,
         var stream = Channel.CreateUnbounded<(string Text, bool IsFinal)>();
         _stream = stream;
         _isRecognizing = true;
-        using var refreshCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var refreshTask = Task.CompletedTask;
         try
         {
@@ -119,7 +118,7 @@ sealed class RecognizerService(IOptions<AzureSpeechOption> options,
             if (!_isRecognizing) yield break;
             if (_module is null)
             {
-                var module = await runtime.InvokeAsync<IJSObjectReference>("import", "./_content/BootstrapBlazor.AzureSpeech/js/speech.js");
+                var module = await runtime.InvokeAsync<IJSObjectReference>("import", cancellationToken, "./_content/BootstrapBlazor.AzureSpeech/js/speech.js");
                 if (!_isRecognizing)
                 {
                     await module.DisposeAsync();
@@ -129,7 +128,7 @@ sealed class RecognizerService(IOptions<AzureSpeechOption> options,
             }
             _interop ??= DotNetObjectReference.Create(this);
             await _module.InvokeVoidAsync("bb_azure_start_continuous_recognition", _interop, nameof(StreamCallback), token, azureSpeechOption.EndPoint, speechRecognitionLanguage);
-            refreshTask = RefreshTokenAsync(stream, refreshCancellation.Token);
+            refreshTask = RefreshTokenAsync(stream, cancellationToken);
 
             await foreach (var result in stream.Reader.ReadAllAsync(cancellationToken))
             {
@@ -138,7 +137,6 @@ sealed class RecognizerService(IOptions<AzureSpeechOption> options,
         }
         finally
         {
-            refreshCancellation.Cancel();
             try
             {
                 await CloseAsync();
