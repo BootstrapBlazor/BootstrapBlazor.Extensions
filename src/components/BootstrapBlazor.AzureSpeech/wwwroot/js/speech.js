@@ -36,11 +36,12 @@ const takeRecognizer = id => {
 
 export function bb_azure_speech_recognizeOnce(id, obj, method, token, endpoint, recognitionLanguage, targetLanguage) {
     ensureRecognitionIdle();
-    const isTranslation = targetLanguage !== null;
+    const normalizedTargetLanguage = targetLanguage?.trim() || "";
+    const isTranslation = normalizedTargetLanguage.length > 0;
     const speechConfig = createSpeechConfig(token, endpoint, isTranslation);
     speechConfig.speechRecognitionLanguage = recognitionLanguage;
     if (isTranslation) {
-        speechConfig.addTargetLanguage(targetLanguage);
+        speechConfig.addTargetLanguage(normalizedTargetLanguage);
     }
 
     const audioConfig = SpeechSDK.AudioConfig.fromDefaultMicrophoneInput();
@@ -57,7 +58,11 @@ export function bb_azure_speech_recognizeOnce(id, obj, method, token, endpoint, 
                 if (!current) return;
                 current.close();
 
-                if (result.reason === SpeechSDK.ResultReason.TranslatedSpeech || result.reason === SpeechSDK.ResultReason.RecognizedSpeech) {
+                if (result.reason === SpeechSDK.ResultReason.TranslatedSpeech) {
+                    const translatedText = result.translations?.get(normalizedTargetLanguage)
+                        ?? (result.translations?.languages?.length ? result.translations.get(result.translations.languages[0]) : undefined);
+                    notify("Finished", translatedText ?? result.text);
+                } else if (result.reason === SpeechSDK.ResultReason.RecognizedSpeech) {
                     notify("Finished", result.text);
                 } else if (result.reason === SpeechSDK.ResultReason.Canceled) {
                     const details = SpeechSDK.CancellationDetails.fromResult(result);
@@ -158,7 +163,7 @@ export async function bb_azure_speech_synthesizerOnce(id, obj, method, token, en
 
     const speechConfig = createSpeechConfig(token, endpoint);
     speechConfig.speechSynthesisLanguage = synthesizerLanguage;
-    speechConfig.speechSynthesisVoiceName = voiceName;
+    if (voiceName) speechConfig.speechSynthesisVoiceName = voiceName;
 
     const player = new SpeechSDK.SpeakerAudioDestination();
     const synthesizer = new SpeechSDK.SpeechSynthesizer(speechConfig, SpeechSDK.AudioConfig.fromSpeakerOutput(player));
