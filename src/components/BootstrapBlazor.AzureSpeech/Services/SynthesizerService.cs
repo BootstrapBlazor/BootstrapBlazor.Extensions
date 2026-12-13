@@ -60,8 +60,20 @@ sealed class SynthesizerService(IOptions<AzureSpeechOption> options,
                 }
                 _module = module;
             }
+            if (session.IsEnded) return;
             _interop ??= DotNetObjectReference.Create(this);
             await _module.InvokeVoidAsync("bb_azure_speech_synthesizerOnce", session.Id, _interop, nameof(Callback), token, azureSpeechOption.EndPoint, speechSynthesisLanguage, azureSpeechOption.SpeechSynthesisVoiceName, inputText);
+            if (session.IsEnded)
+            {
+                try
+                {
+                    await _module.InvokeVoidAsync("bb_azure_close_synthesizer", session.Id);
+                }
+                catch (Exception ex) when (ex is JSDisconnectedException or ObjectDisposedException)
+                {
+                    logger.LogDebug(ex, "The synthesizer could not be closed after the session ended.");
+                }
+            }
         }
         catch (Exception ex)
         {
