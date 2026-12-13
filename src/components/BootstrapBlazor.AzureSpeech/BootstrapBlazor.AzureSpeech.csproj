@@ -13,9 +13,7 @@
 
   <ItemGroup>
     <Content Remove="wwwroot\js\microsoft.cognitiveservices.speech.sdk.bundle.js" />
-    <Content Remove="wwwroot\js\microsoft.cognitiveservices.speech.sdk.bundle.js.map" />
     <None Include="wwwroot\js\microsoft.cognitiveservices.speech.sdk.bundle.js" />
-    <None Include="wwwroot\js\microsoft.cognitiveservices.speech.sdk.bundle.js.map" />
   </ItemGroup>
 
   <ItemGroup>
