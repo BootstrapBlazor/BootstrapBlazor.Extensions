@@ -1,34 +1,32 @@
-﻿// Copyright (c) Argo Zhang (argo@163.com). All rights reserved.
+// Copyright (c) BootstrapBlazor & Argo Zhang (argo@live.ca). All rights reserved.
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
-// Website: https://www.blazor.zone or https://argozhang.github.io/
+// Website: https://www.blazor.zone
 
 using BootstrapBlazor.Components;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Microsoft.Extensions.DependencyInjection;
 
 /// <summary>
-/// BootstrapBlazor 服务扩展类
+/// <para lang="zh">BootstrapBlazor Azure Speech 服务扩展类。</para>
+/// <para lang="en">Service extensions for BootstrapBlazor Azure Speech.</para>
 /// </summary>
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// 增加 语音识别服务
+    /// <para lang="zh">注册 Azure 语音识别和合成服务。</para>
+    /// <para lang="en">Registers Azure speech recognition and synthesis services.</para>
+    /// <para><version>11.1.0</version></para>
     /// </summary>
-    /// <param name="services"></param>
-    /// <param name="configOptions"></param>
-    /// <returns></returns>
-    public static IServiceCollection AddBootstrapBlazorAzureSpeech(this IServiceCollection services, Action<
-        AzureSpeechOption>? configOptions = null)
+    /// <param name="services"><para lang="zh">服务集合。</para><para lang="en">The service collection.</para></param>
+    /// <param name="configOptions"><para lang="zh">可选的 Azure Speech 配置委托。</para><para lang="en">The optional Azure Speech configuration delegate.</para></param>
+    /// <returns><para lang="zh">服务集合。</para><para lang="en">The service collection.</para></returns>
+    public static IServiceCollection AddBootstrapBlazorAzureSpeech(this IServiceCollection services, Action<AzureSpeechOption>? configOptions = null)
     {
         services.AddHttpClient();
         services.AddMemoryCache();
 
-        services.TryAddScoped<RecognizerService>();
-        services.AddScoped<IRecognizerProvider, AzureRecognizerProvider>();
-
-        services.TryAddScoped<SynthesizerService>();
-        services.AddScoped<ISynthesizerProvider, AzureSynthesizerProvider>();
+        services.AddScoped<IRecognizerProvider, RecognizerProvider>();
+        services.AddScoped<ISynthesizerProvider, SynthesizerProvider>();
 
         services.AddOptionsMonitor<AzureSpeechOption>();
 
