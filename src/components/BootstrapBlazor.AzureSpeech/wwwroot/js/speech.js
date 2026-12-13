@@ -66,7 +66,7 @@ export function bb_azure_speech_recognizeOnce(id, obj, method, token, endpoint, 
                     notify("Finished", result.text);
                 } else if (result.reason === SpeechSDK.ResultReason.Canceled) {
                     const details = SpeechSDK.CancellationDetails.fromResult(result);
-                    notify("Error", details.errorDetails || String(details.reason));
+                    notify("Error", redactToken(details.errorDetails || String(details.reason), token));
                 } else {
                     notify("Error", "NoMatch");
                 }
@@ -75,7 +75,7 @@ export function bb_azure_speech_recognizeOnce(id, obj, method, token, endpoint, 
                 const current = takeRecognizer(id);
                 if (!current) return;
                 current.close();
-                notify("Error", String(err));
+                notify("Error", redactToken(err, token));
             });
     } catch (error) {
         takeRecognizer(id)?.close();
