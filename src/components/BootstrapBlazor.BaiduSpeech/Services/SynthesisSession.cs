@@ -4,7 +4,7 @@
 
 namespace BootstrapBlazor.Components;
 
-sealed class BaiduSynthesisSession(Func<SynthesizerStatus, string?, Task>? callback)
+sealed class SynthesisSession(Func<SynthesizerStatus, string?, Task>? callback)
 {
     public CancellationTokenSource Cancellation { get; } = new();
     public Task Playing { get; set; } = Task.CompletedTask;

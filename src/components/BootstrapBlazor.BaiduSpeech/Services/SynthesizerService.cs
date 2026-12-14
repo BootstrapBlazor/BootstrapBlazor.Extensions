@@ -7,26 +7,26 @@ using Microsoft.JSInterop;
 
 namespace BootstrapBlazor.Components;
 
-sealed class BaiduSynthesizerService(BaiduSynthesisClient client, IJSRuntime runtime, ILogger logger) : ISynthesizerService
+sealed class SynthesizerService(SynthesisClient client, IJSRuntime runtime, ILogger logger) : ISynthesizerService
 {
 #if NET9_0_OR_GREATER
     private readonly Lock _sync = new();
 #else
     private readonly object _sync = new();
 #endif
-    private BaiduSynthesisSession? _current;
+    private SynthesisSession? _current;
     private bool _disposed;
 
     public async Task SynthesizerOnceAsync(string inputText, string speechSynthesisLanguage, Func<SynthesizerStatus, string?, Task>? callback)
     {
         if (string.IsNullOrWhiteSpace(inputText)) throw new ArgumentException("Text is required.", nameof(inputText));
         BaiduSpeechOption.NormalizeLanguage(speechSynthesisLanguage);
-        BaiduSynthesisSession playback;
+        SynthesisSession playback;
         lock (_sync)
         {
-            if (_disposed) throw new ObjectDisposedException(nameof(BaiduSynthesizerService));
+            if (_disposed) throw new ObjectDisposedException(nameof(SynthesizerService));
             if (_current is not null) throw new InvalidOperationException("Speech synthesis is already in progress.");
-            _current = playback = new BaiduSynthesisSession(callback);
+            _current = playback = new SynthesisSession(callback);
         }
 
         var token = playback.Cancellation.Token;
@@ -52,12 +52,12 @@ sealed class BaiduSynthesizerService(BaiduSynthesisClient client, IJSRuntime run
         }
     }
 
-    private async Task PlayAsync(BaiduSynthesisSession playback, byte[] audio, CancellationToken token)
+    private async Task PlayAsync(SynthesisSession playback, byte[] audio, CancellationToken token)
     {
         string? error = null;
         try
         {
-            await using var player = await BaiduSpeechDevice.CreateAsync(runtime, "createPlayer", logger, token);
+            await using var player = await SpeechDevice.CreateAsync(runtime, "createPlayer", logger, token);
             await player.Instance.InvokeVoidAsync("play", token, audio);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
@@ -81,7 +81,7 @@ sealed class BaiduSynthesizerService(BaiduSynthesisClient client, IJSRuntime run
         }
     }
 
-    private bool End(BaiduSynthesisSession playback)
+    private bool End(SynthesisSession playback)
     {
         lock (_sync)
         {
@@ -94,7 +94,7 @@ sealed class BaiduSynthesizerService(BaiduSynthesisClient client, IJSRuntime run
 
     public async Task CloseAsync()
     {
-        BaiduSynthesisSession? playback;
+        SynthesisSession? playback;
         lock (_sync)
         {
             playback = _current;

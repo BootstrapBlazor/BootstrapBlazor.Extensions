@@ -4,4 +4,4 @@
 
 namespace BootstrapBlazor.Components;
 
-sealed record BaiduSpeechAccessToken(string Key, string Secret, string Value, DateTimeOffset Expires);
+sealed record SpeechAccessToken(string Key, string Secret, string Value, DateTimeOffset Expires);

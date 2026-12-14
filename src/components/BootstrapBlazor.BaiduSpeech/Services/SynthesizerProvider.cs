@@ -7,7 +7,7 @@ using Microsoft.JSInterop;
 
 namespace BootstrapBlazor.Components;
 
-sealed class BaiduSynthesizerProvider(BaiduSynthesisClient client, IJSRuntime runtime, ILogger<BaiduSynthesizerService> logger) : ISynthesizerProvider
+sealed class SynthesizerProvider(SynthesisClient client, IJSRuntime runtime, ILogger<SynthesizerService> logger) : ISynthesizerProvider
 {
-    public ISynthesizerService CreateSynthesizer() => new BaiduSynthesizerService(client, runtime, logger);
+    public ISynthesizerService CreateSynthesizer() => new SynthesizerService(client, runtime, logger);
 }

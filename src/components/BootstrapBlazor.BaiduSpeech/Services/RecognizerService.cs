@@ -11,10 +11,10 @@ using System.Text.Json;
 
 namespace BootstrapBlazor.Components;
 
-sealed class BaiduRecognizerService(IOptionsMonitor<BaiduSpeechOption> options, IJSRuntime runtime, ILogger logger) : IRecognizerService
+sealed class RecognizerService(IOptionsMonitor<BaiduSpeechOption> options, IJSRuntime runtime, ILogger logger) : IRecognizerService
 {
     private readonly object _sync = new();
-    private BaiduRecognitionSession? _session;
+    private RecognitionSession? _session;
     private bool _disposed;
 
     public async Task RecognizeOnceAsync(string speechRecognitionLanguage, string targetLanguage,
@@ -63,12 +63,12 @@ sealed class BaiduRecognizerService(IOptionsMonitor<BaiduSpeechOption> options, 
         option.ValidateApiKey();
         if (option.AppId <= 0) throw new InvalidOperationException("Baidu speech recognition requires a positive AppId.");
         var model = BaiduSpeechOption.NormalizeLanguage(language) == "zh" ? 15372 : 17372;
-        BaiduRecognitionSession session;
+        RecognitionSession session;
         lock (_sync)
         {
-            if (_disposed) throw new ObjectDisposedException(nameof(BaiduRecognizerService));
+            if (_disposed) throw new ObjectDisposedException(nameof(RecognizerService));
             if (_session is not null) throw new InvalidOperationException("Speech recognition is already in progress.");
-            _session = session = new BaiduRecognitionSession(runtime, logger, option, model, cancellationToken);
+            _session = session = new RecognitionSession(runtime, logger, option, model, cancellationToken);
         }
 
         try

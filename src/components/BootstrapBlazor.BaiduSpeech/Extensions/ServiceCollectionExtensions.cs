@@ -29,9 +29,9 @@ public static class ServiceCollectionExtensions
         }
 
         services.AddHttpClient();
-        services.AddSingleton<BaiduSynthesisClient>();
-        services.AddScoped<IRecognizerProvider, BaiduRecognizerProvider>();
-        services.AddScoped<ISynthesizerProvider, BaiduSynthesizerProvider>();
+        services.AddSingleton<SynthesisClient>();
+        services.AddScoped<IRecognizerProvider, RecognizerProvider>();
+        services.AddScoped<ISynthesizerProvider, SynthesizerProvider>();
         services.AddOptionsMonitor<BaiduSpeechOption>();
         if (configOptions is not null)
         {

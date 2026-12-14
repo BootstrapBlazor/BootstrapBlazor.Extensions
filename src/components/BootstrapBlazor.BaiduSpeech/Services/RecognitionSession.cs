@@ -10,7 +10,7 @@ using System.Threading.Channels;
 
 namespace BootstrapBlazor.Components;
 
-sealed class BaiduRecognitionSession : IDisposable
+sealed class RecognitionSession : IDisposable
 {
     private readonly Channel<(string Text, bool IsFinal)> _results = Channel.CreateBounded<(string, bool)>(64);
     private readonly CancellationTokenSource _drainTimeout = new();
@@ -20,7 +20,7 @@ sealed class BaiduRecognitionSession : IDisposable
 
     public ChannelReader<(string Text, bool IsFinal)> Results => _results.Reader;
 
-    public BaiduRecognitionSession(IJSRuntime runtime, ILogger logger, BaiduSpeechOption option, int model, CancellationToken cancellationToken)
+    public RecognitionSession(IJSRuntime runtime, ILogger logger, BaiduSpeechOption option, int model, CancellationToken cancellationToken)
     {
         _abort = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _drainTimeout.Token);
         _stop = CancellationTokenSource.CreateLinkedTokenSource(_abort.Token);
@@ -46,7 +46,7 @@ sealed class BaiduRecognitionSession : IDisposable
     {
         try
         {
-            await using var microphone = await BaiduSpeechDevice.CreateAsync(runtime, "createRecorder", logger, _stop.Token);
+            await using var microphone = await SpeechDevice.CreateAsync(runtime, "createRecorder", logger, _stop.Token);
             await microphone.Instance.InvokeVoidAsync("start", _stop.Token);
             using var socket = new ClientWebSocket();
             await ConnectAsync(socket, option, model, _stop.Token);

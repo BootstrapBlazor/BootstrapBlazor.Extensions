@@ -8,7 +8,7 @@ using Microsoft.JSInterop;
 
 namespace BootstrapBlazor.Components;
 
-sealed class BaiduRecognizerProvider(IOptionsMonitor<BaiduSpeechOption> options, IJSRuntime runtime, ILogger<BaiduRecognizerService> logger) : IRecognizerProvider
+sealed class RecognizerProvider(IOptionsMonitor<BaiduSpeechOption> options, IJSRuntime runtime, ILogger<RecognizerService> logger) : IRecognizerProvider
 {
-    public IRecognizerService CreateRecognizer() => new BaiduRecognizerService(options, runtime, logger);
+    public IRecognizerService CreateRecognizer() => new RecognizerService(options, runtime, logger);
 }

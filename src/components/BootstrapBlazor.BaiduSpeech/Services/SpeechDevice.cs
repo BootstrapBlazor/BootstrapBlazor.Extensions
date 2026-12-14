@@ -7,11 +7,11 @@ using Microsoft.JSInterop;
 
 namespace BootstrapBlazor.Components;
 
-sealed class BaiduSpeechDevice(IJSObjectReference device, ILogger logger) : IAsyncDisposable
+sealed class SpeechDevice(IJSObjectReference device, ILogger logger) : IAsyncDisposable
 {
     public IJSObjectReference Instance => device;
 
-    public static async Task<BaiduSpeechDevice> CreateAsync(IJSRuntime runtime, string factory, ILogger logger, CancellationToken cancellationToken)
+    public static async Task<SpeechDevice> CreateAsync(IJSRuntime runtime, string factory, ILogger logger, CancellationToken cancellationToken)
     {
         try
         {

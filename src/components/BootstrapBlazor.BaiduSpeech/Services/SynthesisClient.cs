@@ -8,10 +8,10 @@ using System.Text.Json;
 
 namespace BootstrapBlazor.Components;
 
-sealed class BaiduSynthesisClient(IOptionsMonitor<BaiduSpeechOption> options, IHttpClientFactory factory) : IDisposable
+sealed class SynthesisClient(IOptionsMonitor<BaiduSpeechOption> options, IHttpClientFactory factory) : IDisposable
 {
     private readonly SemaphoreSlim _refresh = new(1, 1);
-    private BaiduSpeechAccessToken? _token;
+    private SpeechAccessToken? _token;
 
     public async Task<byte[]> SynthesizeAsync(string text, CancellationToken cancellationToken)
     {
@@ -66,7 +66,7 @@ sealed class BaiduSynthesisClient(IOptionsMonitor<BaiduSpeechOption> options, IH
         }
     }
 
-    private async Task<BaiduSpeechAccessToken> GetTokenAsync(HttpClient client, string key, string secret, CancellationToken cancellationToken)
+    private async Task<SpeechAccessToken> GetTokenAsync(HttpClient client, string key, string secret, CancellationToken cancellationToken)
     {
         await _refresh.WaitAsync(cancellationToken);
         try
@@ -93,7 +93,7 @@ sealed class BaiduSynthesisClient(IOptionsMonitor<BaiduSpeechOption> options, IH
             {
                 throw new InvalidDataException("Baidu speech authentication returned no valid access token.");
             }
-            return _token = new BaiduSpeechAccessToken(key, secret, value.GetString()!, now.AddSeconds(seconds));
+            return _token = new SpeechAccessToken(key, secret, value.GetString()!, now.AddSeconds(seconds));
         }
         finally
         {
