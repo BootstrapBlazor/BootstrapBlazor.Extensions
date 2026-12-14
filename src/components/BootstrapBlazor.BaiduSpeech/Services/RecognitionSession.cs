@@ -137,8 +137,7 @@ sealed class RecognitionSession : IDisposable
                 }
                 while (!frame.EndOfMessage);
 
-                var result = ParseResult(buffer.AsMemory(0, length), logger);
-                if (!_results.Writer.TryWrite(result))
+                if (ParseResult(buffer.AsMemory(0, length), logger) is { } result && !_results.Writer.TryWrite(result))
                 {
                     throw new InvalidOperationException("Speech recognition results are not being read fast enough.");
                 }
@@ -150,11 +149,11 @@ sealed class RecognitionSession : IDisposable
         }
     }
 
-    private static (string Text, bool IsFinal) ParseResult(ReadOnlyMemory<byte> data, ILogger logger)
+    private static (string Text, bool IsFinal)? ParseResult(ReadOnlyMemory<byte> data, ILogger logger)
     {
         using var message = JsonDocument.Parse(data);
         var root = message.RootElement;
-        var code = root.TryGetProperty("err_no", out var error) ? error.GetInt32() : 0;
+        var code = root.TryGetProperty("err_no", out var error) && error.ValueKind == JsonValueKind.Number && error.TryGetInt32(out var errNo) ? errNo : 0;
         if (code == -3005)
         {
             // A noisy utterance invalidates the current preview, not the session.
@@ -163,10 +162,17 @@ sealed class RecognitionSession : IDisposable
         }
         if (code != 0)
         {
-            throw new InvalidDataException($"Baidu speech recognition failed (code {code}).");
+            var reason = root.TryGetProperty("err_msg", out var msg) && msg.ValueKind == JsonValueKind.String ? msg.GetString() : null;
+            throw new InvalidDataException(string.IsNullOrWhiteSpace(reason)
+                ? $"Baidu speech recognition failed (code {code})."
+                : $"Baidu speech recognition failed (code {code}: {reason}).");
         }
-        var type = root.TryGetProperty("type", out var kind) ? kind.GetString() : null;
-        if (type is not ("MID_TEXT" or "FIN_TEXT") || !root.TryGetProperty("result", out var result) || result.GetString() is not { } text)
+        var type = root.TryGetProperty("type", out var kind) && kind.ValueKind == JsonValueKind.String ? kind.GetString() : null;
+        if (type == "HEARTBEAT")
+        {
+            return null;
+        }
+        if (type is not ("MID_TEXT" or "FIN_TEXT") || !root.TryGetProperty("result", out var result) || result.ValueKind != JsonValueKind.String || result.GetString() is not { } text)
         {
             throw new InvalidDataException("Invalid Baidu speech recognition result.");
         }
