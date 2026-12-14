@@ -1,13 +1,14 @@
-<Project Sdk="Microsoft.NET.Sdk.Razor">
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
-    <Version>11.0.2</Version>
+    <Version>11.0.4</Version>
     <SkillName>bb-hikvision</SkillName>
   </PropertyGroup>
 
   <PropertyGroup>
-    <PackageTags>Bootstrap Blazor WebAssembly wasm UI Components HikVision WebRTC</PackageTags>
+    <PackageTags>Bootstrap Blazor Server UI Components HikVision WebRTC</PackageTags>
     <Description>Bootstrap UI components extensions of HikVision</Description>
+    <PackageReadmeFile>README.HikVision.md</PackageReadmeFile>
   </PropertyGroup>
 
   <ItemGroup>
@@ -15,7 +16,21 @@
   </ItemGroup>
 
   <ItemGroup>
+    <SupportedPlatform Remove="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Microsoft.JSInterop" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Locales\*.json" />
+    <EmbeddedResource Include="Locales\*.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="readme.md" />
+    <None Include="README.HikVision.md" Pack="true" PackagePath="" />
   </ItemGroup>
 
 </Project>

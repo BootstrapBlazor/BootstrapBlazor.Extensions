@@ -37,7 +37,7 @@ public partial class HikVisionWebPlugin
     public string? Password { get; set; }
 
     /// <summary>
-    /// 获得/设置 网络摄像机 登录类型 默认值 <see cref="HikVisionLoginType.Http"/>
+    /// 获得/设置 网络摄像机登录类型。未设置时为枚举默认值；<see cref="Login"/> 方法的默认参数为 <see cref="HikVisionLoginType.Http"/>。
     /// </summary>
     [Parameter]
     public HikVisionLoginType LoginType { get; set; }
@@ -67,7 +67,7 @@ public partial class HikVisionWebPlugin
     public Func<Task>? OnLoginAsync { get; set; }
 
     /// <summary>
-    /// 获得/设置 停止预览后回调方法
+    /// 获得/设置 通道信息回调方法
     /// </summary>
     [Parameter]
     public Func<HikVisionChannel, Task>? OnGetChannelsAsync { get; set; }
@@ -152,14 +152,14 @@ public partial class HikVisionWebPlugin
     }
 
     /// <summary>
-    /// 登录方法
+    /// 使用指定参数登录摄像机；插件未初始化时抛出异常。
     /// </summary>
     /// <param name="ip"></param>
     /// <param name="port"></param>
     /// <param name="userName"></param>
     /// <param name="password"></param>
     /// <param name="loginType"></param>
-    /// <returns></returns>
+    /// <returns>登录成功时为 true，否则为 false；失败信息可通过 LoginErrorCode 和 LoginErrorMessage 查看。</returns>
     public async Task<bool> Login(string ip, int port, string userName, string password, HikVisionLoginType loginType = HikVisionLoginType.Http)
     {
         ThrowIfNotInited();
@@ -356,7 +356,7 @@ public partial class HikVisionWebPlugin
     }
 
     /// <summary>
-    /// 抓图方法并且下载方法
+    /// 通过浏览器下载当前画面。
     /// </summary>
     /// <returns></returns>
     public async Task<bool> CapturePictureAndDownload(string? fileName = null, CancellationToken token = default)
@@ -370,7 +370,7 @@ public partial class HikVisionWebPlugin
     }
 
     /// <summary>
-    /// 抓图方法返回 <see cref="IJSStreamReference"/> 实例
+    /// 通过 WebSDK 发起抓图；返回调用结果，不返回图片流。
     /// </summary>
     /// <returns></returns>
     public async Task<bool> CapturePicture(string? fileName = null, CancellationToken token = default)
@@ -419,7 +419,7 @@ public partial class HikVisionWebPlugin
     /// <summary>
     /// 更改视口数量方法
     /// </summary>
-    /// <param name="iWndType">画面分割类型 1- 1*1，2- 2*2，3- 3*3，4- 4*4 (最大显示数值为4*4分割，数字超过4返回16分割)</param>
+    /// <param name="iWndType">画面分割类型，例如 1、2、3、4、1*2 或 2*1；具体支持情况由 WebSDK 决定。</param>
     /// <returns></returns>
     public async Task<bool> ChangeWindowNum(string iWndType)
     {

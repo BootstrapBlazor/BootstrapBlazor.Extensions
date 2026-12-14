@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 // Maintainer: Argo Zhang(argo@live.ca) Website: https://www.blazor.zone
 
+using System.Diagnostics;
 using System.Formats.Tar;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
@@ -12,9 +13,25 @@ using System.Text.RegularExpressions;
 
 namespace BootstrapBlazor.MediaMtx.Cli;
 
-static class MediaMtxInstaller
+static partial class MediaMtxInstaller
 {
-    private const string Repository = "https://api.github.com/repos/bluenviron/mediamtx";
+    public const string DefaultVersion = "v1.22.0";
+
+    private static (string Repository, Uri DownloadBase) GetSource(string source) => source switch
+    {
+        "github.com" => ("https://api.github.com/repos/bluenviron/mediamtx",
+            new Uri("https://github.com/bluenviron/mediamtx/releases/download/")),
+        "gitcode.com" => ("https://api.gitcode.com/api/v5/repos/LongbowEnterprise/mediamtx",
+            new Uri("https://gitcode.com/LongbowEnterprise/mediamtx/releases/download/")),
+        "gitee.com" => ("https://gitee.com/api/v5/repos/LongbowEnterprise/mediamtx",
+            new Uri("https://gitee.com/LongbowEnterprise/mediamtx/releases/download/")),
+        _ => throw new ArgumentException($"Unsupported source '{source}'. Supported sources: github.com, gitcode.com, gitee.com.")
+    };
+
+    private static readonly JsonSerializerOptions _jsonOptions = new()
+    {
+        WriteIndented = true
+    };
     private static readonly Dictionary<string, string> _platforms = new(StringComparer.Ordinal)
     {
         ["win-x64"] = "windows_amd64.zip",
@@ -25,24 +42,66 @@ static class MediaMtxInstaller
         ["osx-arm64"] = "darwin_arm64.tar.gz"
     };
 
-    public static async Task DeployAsync(string? rid, CancellationToken cancellationToken, bool force = false)
+    public static string NormalizeVersion(string value)
     {
+        var version = value.Trim();
+        if (!version.StartsWith('v'))
+        {
+            version = "v" + version;
+        }
+        if (!VersionRegex().IsMatch(version))
+        {
+            throw new ArgumentException($"Invalid version '{value}'. Expected a MediaMTX release tag such as v1.22.0.");
+        }
+        return version;
+    }
+
+    public static async Task DownloadAllAsync(string source, string tag, string? output, bool copy, bool force, CancellationToken cancellationToken)
+    {
+        foreach (var rid in _platforms.Keys)
+        {
+            try
+            {
+                await DeployAsync(source, tag, rid, null, download: true, copy: false, force: false, skipExistingOutput: false, cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                await Console.Out.WriteLineAsync($"[MediaMTX] Warning - deployment failed for {rid}: {exception.Message}", cancellationToken);
+            }
+        }
+
+        if (copy)
+        {
+            await DeployAsync(source, tag, null, output, download: false, copy: true, force, skipExistingOutput: false, cancellationToken);
+        }
+    }
+
+    public static async Task DeployAsync(string source, string tag, string? rid, string? output, bool download, bool copy,
+        bool force, bool skipExistingOutput, CancellationToken cancellationToken)
+    {
+        var (repository, downloadBase) = GetSource(source);
         rid ??= GetCurrentRid();
         if (!_platforms.TryGetValue(rid, out var platform))
         {
             throw new ArgumentException($"Unsupported RID '{rid}'. Supported RIDs: {string.Join(", ", _platforms.Keys)}.");
         }
-        var outputDirectory = Path.Combine(Directory.GetCurrentDirectory(), "mediamtx-tools", rid);
+        var outputDirectory = copy
+            ? Path.Combine(Path.GetFullPath(output ?? Directory.GetCurrentDirectory()), "mediamtx-tools", rid)
+            : string.Empty;
         var executableName = rid == "win-x64" ? "mediamtx.exe" : "mediamtx";
-        if (!force && File.Exists(Path.Combine(outputDirectory, executableName)) &&
+        if (copy && skipExistingOutput && !force && File.Exists(Path.Combine(outputDirectory, executableName)) &&
             File.Exists(Path.Combine(outputDirectory, "LICENSE.MediaMTX")))
         {
-            await Console.Out.WriteLineAsync($"MediaMTX tools already exist at {outputDirectory}; skipping deployment.");
+            await Console.Out.WriteLineAsync($"MediaMTX tools already exist at {outputDirectory}; skipping deployment.", cancellationToken);
             return;
         }
 
+        tag = NormalizeVersion(tag);
         var cache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BootstrapBlazor", "mediamtx");
-        var tag = "v1.21.4";
         var toolRoot = Path.Combine(Path.GetFullPath(cache), tag);
         Directory.CreateDirectory(toolRoot);
         await using var cacheLock = await AcquireCacheLockAsync(Path.Combine(toolRoot, $"{rid}.lock"), cancellationToken);
@@ -57,37 +116,42 @@ static class MediaMtxInstaller
             await GetHashAsync(license, cancellationToken) == installed.LicenseSha256)
         {
             SetExecutablePermission(executable);
-            await Console.Out.WriteLineAsync($"MediaMTX {tag} for {rid}: verified cached tools at {toolDirectory}");
-            await CopyToolsAsync(toolDirectory, rid, outputDirectory, cancellationToken, force);
+            await Console.Out.WriteLineAsync($"MediaMTX {tag} for {rid}: verified cached tools at {toolDirectory}", cancellationToken);
+            if (copy)
+            {
+                await CopyToolsAsync(toolDirectory, rid, outputDirectory, force, cancellationToken);
+            }
             return;
         }
 
+        if (!download)
+        {
+            throw new InvalidDataException($"MediaMTX cache for {rid} is missing or invalid at {toolDirectory}. Run dotnet bb-mediamtx --download first.");
+        }
+
         using var client = CreateClient();
-        using var releaseStream = await client.GetStreamAsync($"{Repository}/releases/tags/{tag}", cancellationToken);
+        using var releaseStream = await client.GetStreamAsync($"{repository}/releases/tags/{tag}", cancellationToken);
         using var release = await JsonDocument.ParseAsync(releaseStream, cancellationToken: cancellationToken);
         if (release.RootElement.GetProperty("tag_name").GetString() != tag)
         {
-            throw new InvalidDataException("The GitHub release does not match the requested version.");
+            throw new InvalidDataException($"The {source} release does not match the requested version.");
         }
         var assetName = $"mediamtx_{tag}_{platform}";
         var assets = release.RootElement.GetProperty("assets");
         var asset = assets.EnumerateArray().FirstOrDefault(item => item.GetProperty("name").GetString() == assetName);
         if (asset.ValueKind == JsonValueKind.Undefined)
         {
-            throw new InvalidDataException($"Release '{tag}' has no asset for '{rid}' ({assetName}).");
+            throw new InvalidDataException($"Release '{tag}' on {source} has no asset for '{rid}' ({assetName}).");
         }
-        var digest = await GetAssetDigestAsync(client, assets, asset, assetName, cancellationToken);
+        var digest = await GetAssetDigestAsync(client, assets, asset, assetName, downloadBase, cancellationToken);
         var staging = Path.Combine(toolRoot, $".install-{Guid.NewGuid():N}");
         Directory.CreateDirectory(staging);
         try
         {
             var archivePath = Path.Combine(staging, platform.EndsWith(".zip", StringComparison.Ordinal) ? "archive.zip" : "archive.tar.gz");
-            await Console.Out.WriteLineAsync($"Downloading {assetName} from GitHub...");
-            await using (var source = await client.GetStreamAsync(GetAssetUrl(asset), cancellationToken))
-            await using (var destination = File.Create(archivePath))
-            {
-                await source.CopyToAsync(destination, cancellationToken);
-            }
+            var assetUrl = GetAssetUrl(asset, downloadBase);
+            await Console.Out.WriteLineAsync($"Downloading {assetName} from {assetUrl}", cancellationToken);
+            await DownloadAsync(client, assetUrl, archivePath, cancellationToken);
             if (await GetHashAsync(archivePath, cancellationToken) != digest)
             {
                 throw new InvalidDataException($"SHA-256 verification failed for '{assetName}'. No tool files were installed.");
@@ -108,11 +172,14 @@ static class MediaMtxInstaller
             File.Move(stagedExecutable, executable, overwrite: true);
             File.Move(stagedLicense, license, overwrite: true);
             var stagedMarker = Path.Combine(staging, "installation.json");
-            await File.WriteAllTextAsync(stagedMarker, JsonSerializer.Serialize(installation, new JsonSerializerOptions { WriteIndented = true }), cancellationToken);
+            await File.WriteAllTextAsync(stagedMarker, JsonSerializer.Serialize(installation, _jsonOptions), cancellationToken);
             File.Move(stagedMarker, markerPath, overwrite: true);
-            await Console.Out.WriteLineAsync($"Prepared MediaMTX {tag} for {rid}.");
-            await Console.Out.WriteLineAsync($"Tools: {toolDirectory}");
-            await CopyToolsAsync(toolDirectory, rid, outputDirectory, cancellationToken, force);
+            await Console.Out.WriteLineAsync($"Prepared MediaMTX {tag} for {rid}.", cancellationToken);
+            await Console.Out.WriteLineAsync($"Tools: {toolDirectory}", cancellationToken);
+            if (copy)
+            {
+                await CopyToolsAsync(toolDirectory, rid, outputDirectory, force, cancellationToken);
+            }
         }
         finally
         {
@@ -132,7 +199,7 @@ static class MediaMtxInstaller
         }
         catch (JsonException exception)
         {
-            await Console.Error.WriteLineAsync($"Invalid MediaMTX cache record '{markerPath}': {exception.Message}. Tools will be verified and downloaded again.");
+            await Console.Error.WriteLineAsync($"Invalid MediaMTX cache record '{markerPath}': {exception.Message}.", cancellationToken);
             return null;
         }
     }
@@ -144,7 +211,40 @@ static class MediaMtxInstaller
         return client;
     }
 
-    private static async Task CopyToolsAsync(string toolDirectory, string rid, string destinationDirectory, CancellationToken cancellationToken, bool force)
+    private static async Task DownloadAsync(HttpClient client, Uri uri, string archivePath, CancellationToken cancellationToken)
+    {
+        using var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        var total = response.Content.Headers.ContentLength;
+        await using var source = await response.Content.ReadAsStreamAsync(cancellationToken);
+        await using var destination = File.Create(archivePath);
+        var buffer = new byte[81920];
+        long downloaded = 0;
+        var lastPercent = -5;
+        var timer = Stopwatch.StartNew();
+        while (await source.ReadAsync(buffer, cancellationToken) is var count && count > 0)
+        {
+            await destination.WriteAsync(buffer.AsMemory(0, count), cancellationToken);
+            downloaded += count;
+            if (total is > 0)
+            {
+                var percent = (int)Math.Min(100, downloaded * 100.0 / total.Value);
+                if (percent >= lastPercent + 5)
+                {
+                    await Console.Out.WriteLineAsync($"Downloaded {downloaded} / {total} bytes ({percent}%).", cancellationToken);
+                    lastPercent = percent;
+                }
+            }
+            else if (timer.Elapsed >= TimeSpan.FromSeconds(1))
+            {
+                await Console.Out.WriteLineAsync($"Downloaded {downloaded} bytes.", cancellationToken);
+                timer.Restart();
+            }
+        }
+        await Console.Out.WriteLineAsync($"Download complete: {downloaded} bytes.", cancellationToken);
+    }
+
+    private static async Task CopyToolsAsync(string toolDirectory, string rid, string destinationDirectory, bool force, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(destinationDirectory);
         var executableName = rid == "win-x64" ? "mediamtx.exe" : "mediamtx";
@@ -175,7 +275,7 @@ static class MediaMtxInstaller
                 File.Delete(temporary);
             }
         }
-        await Console.Out.WriteLineAsync($"MediaMTX tools copied to {destinationDirectory}");
+        await Console.Out.WriteLineAsync($"MediaMTX tools copied to {destinationDirectory}", cancellationToken);
     }
 
     private static async Task<FileStream> AcquireCacheLockAsync(string path, CancellationToken cancellationToken)
@@ -200,18 +300,19 @@ static class MediaMtxInstaller
         return $"{os}-{RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant()}";
     }
 
-    private static Uri GetAssetUrl(JsonElement asset)
+    private static Uri GetAssetUrl(JsonElement asset, Uri downloadBase)
     {
         var url = asset.GetProperty("browser_download_url").GetString();
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
-            uri.Host != "github.com" || !uri.AbsolutePath.StartsWith("/bluenviron/mediamtx/releases/download/", StringComparison.Ordinal))
+            uri.Host != downloadBase.Host || !uri.AbsolutePath.StartsWith(downloadBase.AbsolutePath, StringComparison.Ordinal))
         {
-            throw new InvalidDataException("The release asset is not a MediaMTX GitHub download.");
+            throw new InvalidDataException($"The release asset is not a MediaMTX download from {downloadBase.Host}.");
         }
         return uri;
     }
 
-    private static async Task<string> GetAssetDigestAsync(HttpClient client, JsonElement assets, JsonElement asset, string assetName, CancellationToken cancellationToken)
+    private static async Task<string> GetAssetDigestAsync(HttpClient client, JsonElement assets, JsonElement asset, string assetName,
+        Uri downloadBase, CancellationToken cancellationToken)
     {
         if (asset.TryGetProperty("digest", out var digest) && digest.GetString() is { } value &&
             value.StartsWith("sha256:", StringComparison.Ordinal))
@@ -224,7 +325,7 @@ static class MediaMtxInstaller
         {
             throw new InvalidDataException($"No SHA-256 checksum is available for '{assetName}'.");
         }
-        var checksums = await client.GetStringAsync(GetAssetUrl(checksumAsset), cancellationToken);
+        var checksums = await client.GetStringAsync(GetAssetUrl(checksumAsset, downloadBase), cancellationToken);
         foreach (var line in checksums.Split('\n'))
         {
             var parts = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
@@ -238,12 +339,18 @@ static class MediaMtxInstaller
 
     private static string ValidateHash(string value)
     {
-        if (!Regex.IsMatch(value, "^[0-9a-fA-F]{64}$", RegexOptions.CultureInvariant))
+        if (!Sha256Regex().IsMatch(value))
         {
             throw new InvalidDataException("The release SHA-256 checksum is invalid.");
         }
         return value.ToLowerInvariant();
     }
+
+    [GeneratedRegex("^[0-9a-fA-F]{64}$", RegexOptions.CultureInvariant)]
+    private static partial Regex Sha256Regex();
+
+    [GeneratedRegex("^v\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$", RegexOptions.CultureInvariant)]
+    private static partial Regex VersionRegex();
 
     private static async Task<string> GetHashAsync(string path, CancellationToken cancellationToken)
     {

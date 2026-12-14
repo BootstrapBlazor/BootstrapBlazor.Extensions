@@ -43,6 +43,7 @@
     <Project Path="src/components/BootstrapBlazor.Live2DDisplay/BootstrapBlazor.Live2DDisplay.csproj" />
     <Project Path="src/components/BootstrapBlazor.Markdown/BootstrapBlazor.Markdown.csproj" />
     <Project Path="src/components/BootstrapBlazor.MaterialDesign/BootstrapBlazor.MaterialDesign.csproj" />
+    <Project Path="src/components/BootstrapBlazor.MediaMtx/BootstrapBlazor.MediaMtx.csproj" />
     <Project Path="src/components/BootstrapBlazor.MeiliSearch/BootstrapBlazor.MeiliSearch.csproj" />
     <Project Path="src/components/BootstrapBlazor.Mermaid/BootstrapBlazor.Mermaid.csproj" />
     <Project Path="src/components/BootstrapBlazor.MindMap/BootstrapBlazor.MindMap.csproj" />
@@ -78,7 +79,6 @@
     <Project Path="src/extensions/BootstrapBlazor.DataAccess.FreeSql/BootstrapBlazor.DataAccess.FreeSql.csproj" />
     <Project Path="src/extensions/BootstrapBlazor.DataAccess.PetaPoco/BootstrapBlazor.DataAccess.PetaPoco.csproj" />
     <Project Path="src/extensions/BootstrapBlazor.DataAccess.SqlSugar/BootstrapBlazor.DataAccess.SqlSugar.csproj" />
-    <Project Path="src/extensions/BootstrapBlazor.MediaMtx/BootstrapBlazor.MediaMtx.csproj" />
     <Project Path="src/extensions/BootstrapBlazor.OpcDa/BootstrapBlazor.OpcDa.csproj" />
     <Project Path="src/extensions/BootstrapBlazor.OpcUa/BootstrapBlazor.OpcUa.csproj" />
     <Project Path="src/extensions/BootstrapBlazor.SignalR.Client/BootstrapBlazor.SignalR.Client.csproj" />

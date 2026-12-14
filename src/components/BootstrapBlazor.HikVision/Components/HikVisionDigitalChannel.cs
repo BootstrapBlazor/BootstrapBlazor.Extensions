@@ -5,7 +5,7 @@
 namespace BootstrapBlazor.Components;
 
 /// <summary>
-/// 模拟通道信息
+/// 数字通道信息
 /// </summary>
 public class HikVisionDigitalChannel()
 {

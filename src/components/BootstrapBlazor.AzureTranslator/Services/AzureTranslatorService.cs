@@ -1,6 +1,6 @@
-﻿// Copyright (c) Argo Zhang (argo@163.com). All rights reserved.
+// Copyright (c) BootstrapBlazor & Argo Zhang (argo@live.ca). All rights reserved.
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
-// Website: https://www.blazor.zone or https://argozhang.github.io/
+// Website: https://www.blazor.zone
 
 using Azure;
 using Azure.AI.Translation.Text;
@@ -9,95 +9,83 @@ using Microsoft.Extensions.Options;
 
 namespace BootstrapBlazor.Components;
 
-/// <summary>
-/// AzureTranslatorService 服务实现类
-/// </summary>
-/// <remarks>
-/// 构造函数
-/// </remarks>
-/// <param name="option"></param>
-/// <param name="logger"></param>
 class AzureTranslatorService(IOptionsMonitor<AzureTranslatorOption> option, ILogger<AzureTranslatorService> logger) : IAzureTranslatorService
 {
-    private readonly IOptionsMonitor<AzureTranslatorOption> _option = option;
+#if NET9_0_OR_GREATER
+    private readonly Lock _clientLock = new();
+#else
+    private readonly object _clientLock = new();
+#endif
 
-    private readonly ILogger<AzureTranslatorService> _logger = logger;
+    private TextTranslationClient? _client;
+    private string? _clientKey;
+    private string? _clientRegion;
 
-    /// <summary>
-    /// 文本翻译方法
-    /// </summary>
-    /// <param name="targetLanguage">目标语言</param>
-    /// <param name="inputText">输入文本</param>
-    /// <param name="sourceLanguage">源语言</param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    public async Task<IReadOnlyList<TranslatedTextItem>> TranslateAsync(string targetLanguage, string inputText, string? sourceLanguage = null, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<TranslatedTextItem>> TranslateAsync(string targetLanguage, string inputText, string? sourceLanguage = null, CancellationToken cancellationToken = default)
+        => TranslateCoreAsync((client, token) => client.TranslateAsync(targetLanguage, inputText, sourceLanguage, token), cancellationToken);
+
+    public Task<IReadOnlyList<TranslatedTextItem>> TranslateAsync(string targetLanguage, IEnumerable<string> content, string? sourceLanguage = null, CancellationToken cancellationToken = default)
+        => TranslateCoreAsync((client, token) => client.TranslateAsync(targetLanguage, content, sourceLanguage, token), cancellationToken);
+
+    public Task<IReadOnlyList<TranslatedTextItem>> TranslateAsync(IEnumerable<string> targetLanguages, IEnumerable<string> content, string? sourceLanguage = null, CancellationToken cancellationToken = default)
+        => TranslateCoreAsync((client, token) =>
+        {
+#if NET6_0 || NET7_0
+            return client.TranslateAsync(targetLanguages, content, sourceLanguage: sourceLanguage, cancellationToken: token);
+#else
+            var targets = targetLanguages.Select(language => new TranslationTarget(language)).ToArray();
+            var inputs = content.Select(text => new TranslateInputItem(text, targets, language: sourceLanguage));
+            return client.TranslateAsync(inputs, token);
+#endif
+        }, cancellationToken);
+
+    private async Task<IReadOnlyList<TranslatedTextItem>> TranslateCoreAsync(
+        Func<TextTranslationClient, CancellationToken, Task<Response<IReadOnlyList<TranslatedTextItem>>>> translate,
+        CancellationToken cancellationToken)
     {
-        var key = _option.CurrentValue.Key;
-        var region = _option.CurrentValue.Region;
-        var client = new TextTranslationClient(new AzureKeyCredential(key), region);
-        IReadOnlyList<TranslatedTextItem>? ret = null;
+        var client = GetClient(out var timeout);
+        using var timeoutSource = timeout > 0 ? CancellationTokenSource.CreateLinkedTokenSource(cancellationToken) : null;
+        timeoutSource?.CancelAfter(timeout);
         try
         {
-            var response = await client.TranslateAsync(targetLanguage, inputText, sourceLanguage, cancellationToken);
-            ret = response.Value;
+            var response = await translate(client, timeoutSource?.Token ?? cancellationToken);
+            return response.Value;
         }
         catch (RequestFailedException ex)
         {
-            _logger.LogError(ex, "TranslateAsync method failed target language: {targetLanguage}, input text: {inputText}", targetLanguage, inputText);
+            logger.LogError(ex, "TranslateAsync request failed with status {Status}", ex.Status);
+            throw;
         }
-        return ret ?? new List<TranslatedTextItem>();
+        catch (OperationCanceledException ex) when (timeoutSource?.IsCancellationRequested == true && !cancellationToken.IsCancellationRequested)
+        {
+            throw new TimeoutException("Azure Translator request timed out.", ex);
+        }
     }
 
-    /// <summary>
-    /// 文本翻译方法
-    /// </summary>
-    /// <param name="targetLanguage">目标语言</param>
-    /// <param name="content">输入文本集合</param>
-    /// <param name="sourceLanguage">源语言</param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    public async Task<IReadOnlyList<TranslatedTextItem>> TranslateAsync(string targetLanguage, IEnumerable<string> content, string? sourceLanguage = null, CancellationToken cancellationToken = default)
+    private TextTranslationClient GetClient(out int timeout)
     {
-        var key = _option.CurrentValue.Key;
-        var region = _option.CurrentValue.Region;
-        var client = new TextTranslationClient(new AzureKeyCredential(key), region);
-        IReadOnlyList<TranslatedTextItem>? ret = null;
-        try
+        lock (_clientLock)
         {
-            var response = await client.TranslateAsync(targetLanguage, content, sourceLanguage, cancellationToken);
-            ret = response.Value;
-        }
-        catch (RequestFailedException ex)
-        {
-            _logger.LogError(ex, "TranslateAsync method failed target language: {targetLanguage}, content: {inputText}", targetLanguage, content);
-        }
-        return ret ?? new List<TranslatedTextItem>();
-    }
+            var op = option.CurrentValue;
+            var key = op.Key;
+            var region = op.Region;
+            timeout = op.Timeout;
+            if (string.IsNullOrWhiteSpace(key))
+            {
+                throw new InvalidOperationException("Azure Translator Key is not configured.");
+            }
+            if (string.IsNullOrWhiteSpace(region))
+            {
+                throw new InvalidOperationException("Azure Translator Location/Region is not configured.");
+            }
+            if (_client is null || _clientKey != key || _clientRegion != region)
+            {
+                _client = new TextTranslationClient(new AzureKeyCredential(key), region);
+                _clientKey = key;
+                _clientRegion = region;
+            }
 
-    /// <summary>
-    /// 文本翻译方法
-    /// </summary>
-    /// <param name="targetLanguages">目标语言集合</param>
-    /// <param name="content">输入文本集合</param>
-    /// <param name="sourceLanguage">源语言</param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    public async Task<IReadOnlyList<TranslatedTextItem>> TranslateAsync(IEnumerable<string> targetLanguages, IEnumerable<string> content, string? sourceLanguage = null, CancellationToken cancellationToken = default)
-    {
-        var key = _option.CurrentValue.Key;
-        var region = _option.CurrentValue.Region;
-        var client = new TextTranslationClient(new AzureKeyCredential(key), region);
-        IReadOnlyList<TranslatedTextItem>? ret = null;
-        try
-        {
-            var response = await client.TranslateAsync(targetLanguages, content, sourceLanguage: sourceLanguage, cancellationToken: cancellationToken);
-            ret = response.Value;
+            return _client;
         }
-        catch (RequestFailedException ex)
-        {
-            _logger.LogError(ex, "TranslateAsync method failed target language: {targetLanguage}, content: {inputText}", targetLanguages, content);
-        }
-        return ret ?? new List<TranslatedTextItem>();
     }
 }
