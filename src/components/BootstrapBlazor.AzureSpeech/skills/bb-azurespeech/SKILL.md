@@ -13,7 +13,7 @@ description: 随 BootstrapBlazor.AzureSpeech NuGet 包提供的 API 参考。需
 
 ## 服务注册与配置
 
-`AddBootstrapBlazorAzureSpeech` 用于注册 `IRecognizerProvider`、`ISynthesizerProvider` 及 `AzureSpeechOption` 配置选项。
+`AddBootstrapBlazorAzureSpeech` 用于注册 `IRecognizerProvider`、`ISynthesizerProvider` 及 `AzureSpeechOption` 配置选项。在 .NET 8 及以上版本中，还会以 `"BootstrapBlazor.AzureSpeech"` 为键同时注册 `IRecognizerProvider` 和 `ISynthesizerProvider` 键控服务，便于与其他语音服务共存切换。
 
 在 `Program.cs` 中注册：
 
