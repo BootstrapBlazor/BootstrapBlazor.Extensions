@@ -1,3 +1,4 @@
+// Header action icon templates: cached per page and cloned per group.
 import Data from '../../BootstrapBlazor/modules/data.js'
 
 const getIcon = (name, hasTitle = true) => {

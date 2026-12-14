@@ -1,10 +1,19 @@
+// Wrapper modules (private to this component):
+//   entry/config/layout/core-compat: composition, layout load/save, JSON helpers, core patches.
+//   group/group-actions: header actions plus panel/floating/edge operations.
+//   panel/panel-state/autohide/icon: content, title/close, visibility bookkeeping, peek, icons.
 import { DockviewComponent } from "./dockview-core.esm.js"
-import { DockviewPanelContent } from "./dockview-content.js"
-import { onAddGroup, addGroupWithPanel, toggleLock, observeFloatingGroupLocationChange, observeOverlayChange, onMaximizedGroupChange, refreshActionStates } from "./dockview-group.js"
-import { onAddPanel, onRemovePanel, getPanelsFromOptions, findContentFromPanels, syncLoadTabs, updateCloseButton } from "./dockview-panel.js"
-import { initDockviewFromConfig, saveConfig } from './dockview-config.js'
-import { syncHiddenSash } from './dockview-extensions.js'
-import './dockview-autohide.js'
+import { DockviewPanelContent } from "./dockview-panel.js"
+import { onAddGroup, addPanelFromOptions, refreshActionStates, createHeaderActionsRenderer } from "./dockview-group.js"
+import { applyGroupLock, observeFloatingGroupLocationChange, observeOverlayChange, onMaximizedGroupChange } from "./dockview-group-actions.js"
+import { getOptionPanels, findPanelByContent, updateCloseButton } from "./dockview-panel.js"
+import { onAddPanel, onRemovePanel, syncLoadTabs, markFirstVisibleElement } from "./dockview-panel-state.js"
+import { initDockviewFromConfig, saveConfig, buildLayout } from './dockview-config.js'
+import { installCoreCompat, syncHiddenSash } from './dockview-core-compat.js'
+import { registerEdgePeekModule } from './dockview-autohide.js'
+
+// Layout listeners are registered once per dockview.
+const layoutEventsInited = new WeakSet()
 
 const viewportSize = () => ({
     width: document.documentElement.clientWidth || window.innerWidth || 0,
@@ -55,7 +64,8 @@ const guardFloatingGroupDrop = event => {
     }
 }
 
-const cerateDockview = (el, options) => {
+const createDockview = (el, options) => {
+    registerEdgePeekModule()
     const theme = options.theme || "dockview-theme-light";
     const template = el.querySelector('template');
 
@@ -79,10 +89,10 @@ const cerateDockview = (el, options) => {
         transformFloatingGroupDrag: keepFloatingInsideViewport,
 
         floatingGroupDragHandle: 'tabbar',
-        createComponent: option => new DockviewPanelContent(option)
+        createComponent: option => new DockviewPanelContent(option),
+        createRightHeaderActionComponent: group => createHeaderActionsRenderer(group)
     });
-    guardCollapsedSaveProportions(dockview);
-    guardMaximizeExit(dockview);
+    installCoreCompat(dockview);
     initDockview(dockview, options, template);
     promoteNestedPopupRoot(el, dockview);
     return dockview;
@@ -106,38 +116,8 @@ const promoteNestedPopupRoot = (el, dockview) => {
     popup.addDisposables({ dispose: () => popup._element?.remove() })
 }
 
-const guardMaximizeExit = dockview => {
-    const gridview = dockview.gridview;
-    if (!gridview) return;
-    const proto = Object.getPrototypeOf(gridview);
-    if (proto.__bbMaximizeExitGuard) return;
-    proto.__bbMaximizeExitGuard = true;
-    const original = proto.exitMaximizedView;
-    proto.exitMaximizedView = function () {
-        const dv = this._maximizedNode?.leaf?.view?.api?.accessor;
-        if (!dv) return original.call(this);
-        const prev = dv.params.maximizing;
-        dv.params.maximizing = true;
-        try { return original.call(this); }
-        finally { dv.params.maximizing = prev; }
-    };
-}
-
-const guardCollapsedSaveProportions = dockview => {
-    const splitview = dockview.gridview?.root?.splitview;
-    if (!splitview) return;
-    const proto = Object.getPrototypeOf(splitview);
-    if (proto.__bbCollapseGuard) return;
-    proto.__bbCollapseGuard = true;
-    const original = proto.saveProportions;
-    proto.saveProportions = function () {
-        if (this.size === 0 && this._proportions) return;
-        original.call(this);
-    };
-}
-
 const postLayoutInit = dockview => {
-    if (dockview._isDisposed) {
+    if (dockview.isDisposed) {
         return
     }
 
@@ -150,8 +130,8 @@ const postLayoutInit = dockview => {
 
     syncHiddenSash(dockview)
 
-    if (!dockview.params.layoutEventsInited) {
-        dockview.params.layoutEventsInited = true
+    if (!layoutEventsInited.has(dockview)) {
+        layoutEventsInited.add(dockview)
         dockview.onDidLayoutFromJSON(() => {
             dockview.groups.forEach(group => markFirstVisibleElement(group))
         })
@@ -162,7 +142,7 @@ const postLayoutInit = dockview => {
             pendingSashSync = true
             requestAnimationFrame(() => {
                 pendingSashSync = false
-                if (!dockview._isDisposed) syncHiddenSash(dockview)
+                if (!dockview.isDisposed) syncHiddenSash(dockview)
             })
         })
     }
@@ -170,7 +150,7 @@ const postLayoutInit = dockview => {
     dockview.params.inited = true;
 
     queueMicrotask(() => {
-        if (dockview._isDisposed) {
+        if (dockview.isDisposed) {
             return
         }
         dockview.params.invisiblePanels?.forEach(p => {
@@ -191,6 +171,8 @@ const postLayoutInit = dockview => {
 }
 
 const initDockview = (dockview, options, template) => {
+    // Wrapper-owned state (`options`/`template`/`invisiblePanels`) and transition gates that
+    // suppress content moves/layout notifications while resetting, maximizing or floating.
     dockview.params = { options, template };
     dockview.init = function (options) {
         initDockviewFromConfig(this, options);
@@ -212,7 +194,7 @@ const initDockview = (dockview, options, template) => {
         dockview.params.options = { ...options, renderer: options.renderer || 'onlyWhenVisible' };
 
         if (oldOptions.lock !== options.lock) {
-            toggleGroupLock(dockview, options);
+            applyGlobalGroupLock(dockview, options);
         }
         if (oldOptions.theme !== options.theme) {
             dockview.switchTheme(options.theme);
@@ -222,7 +204,7 @@ const initDockview = (dockview, options, template) => {
             dockview.reset(dockview.params.options);
         }
         else {
-            toggleComponent(dockview, dockview.params.options);
+            syncPanelsFromOptions(dockview, dockview.params.options);
         }
     }
 
@@ -234,12 +216,12 @@ const initDockview = (dockview, options, template) => {
             dockview.switchTheme(dockview.params.options.theme);
         }
         dockview.params.inited = false;
-        dockview.params.reset = true;
+        dockview.params.resetting = true;
         try {
             dockview.init(dockview.params.options);
         }
         finally {
-            dockview.params.reset = false;
+            dockview.params.resetting = false;
         }
     }
 
@@ -271,7 +253,7 @@ const initDockview = (dockview, options, template) => {
 
     dockview.onWillShowOverlay(guardFloatingGroupDrop)
 
-    dockview.gridview.onDidChange(event => {
+    dockview.gridview.onDidChange(() => {
         dockview._groupSizeChanged?.fire()
         saveConfig(dockview)
     })
@@ -285,7 +267,7 @@ const initDockview = (dockview, options, template) => {
         if (movePanelTimer) return
         movePanelTimer = setTimeout(() => {
             movePanelTimer = null
-            if (dockview._isDisposed) return
+            if (dockview.isDisposed) return
             saveConfig(dockview)
         }, 0)
     })
@@ -297,33 +279,34 @@ const initDockview = (dockview, options, template) => {
     dockview.init(options);
 }
 
-const cleanUndefined = (obj) => Object.fromEntries(
+const stripNullish = (obj) => Object.fromEntries(
     Object.entries(obj).filter(([, v]) => v != null)
 );
 
-const toggleComponent = (dockview, options) => {
-    const optionsPanels = getPanelsFromOptions(options);
+const syncPanelsFromOptions = (dockview, options) => {
+    const optionsPanels = getOptionPanels(options);
     const panels = optionsPanels.filter(p => p.params.visible);
     const localPanels = dockview.panels;
     panels.forEach(p => {
-        const pan = findContentFromPanels(localPanels, p);
+        const pan = findPanelByContent(localPanels, p);
         if (pan === void 0) {
-            const existingPanel = findContentFromPanels(dockview.params.invisiblePanels, p);
+            const existingPanel = findPanelByContent(dockview.params.invisiblePanels, p);
             const panel = existingPanel ?
                 {
                     ...existingPanel,
-                    ...cleanUndefined(p),
-                    params: { ...existingPanel.params, ...cleanUndefined(p.params) }
+                    ...stripNullish(p),
+                    params: { ...existingPanel.params, ...stripNullish(p.params) }
                 } : p;
             const groupPanels = panels.filter(p1 => p1.params.parentId == p.params.parentId);
             let indexOfOptions = groupPanels.findIndex(p => p.params.key == panel?.params.key);
             indexOfOptions = indexOfOptions == -1 ? 0 : indexOfOptions;
-            addGroupWithPanel(dockview, panel, panels, indexOfOptions);
+            addPanelFromOptions(dockview, panel, panels, indexOfOptions);
         }
         else {
             if (pan.title !== p.title) {
                 pan.setTitle(p.title)
             }
+            // DockviewPanel has no params setter; update `_params` directly because toJSON serializes it.
             pan._params = {
                 ...pan.params,
                 ...p.params
@@ -333,9 +316,8 @@ const toggleComponent = (dockview, options) => {
     })
 
     localPanels.forEach(item => {
-        let pan = findContentFromPanels(panels, item);
+        let pan = findPanelByContent(panels, item);
         if (pan === void 0) {
-            item.group.delPanelIndex = item.group.panels.findIndex(p => p.params.key == item.params.key);
             const group = item.group;
 
             const moveToTemplate = optionsPanels.some(p => p.params.key == item.params.key);
@@ -350,28 +332,12 @@ const toggleComponent = (dockview, options) => {
     refreshActionStates(dockview)
 }
 
-const toggleGroupLock = (dockview, options) => {
+const applyGlobalGroupLock = (dockview, options) => {
     dockview.groups.forEach(group => {
-        toggleLock(group, group.header.rightActionsContainer, options.lock)
+        applyGroupLock(group, group.header.rightActionsContainer, options.lock)
     })
 
     refreshActionStates(dockview)
 }
 
-export const markFirstVisibleElement = group => {
-    if (!group) return
-    const viewContainerEle = group.element.parentElement?.parentElement;
-
-    if (!viewContainerEle?.classList.contains('dv-view-container')) return
-    const className = 'first-visible';
-    let firstVisible = null;
-    [...viewContainerEle.children].forEach(ele => {
-        ele.classList.remove(className);
-        if (!firstVisible && ele.classList.contains('dv-view') && ele.classList.contains('visible')) {
-            firstVisible = ele;
-        }
-    })
-    firstVisible?.classList.add(className);
-}
-
-export { cerateDockview };
+export { createDockview, buildLayout };
