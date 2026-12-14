@@ -99,18 +99,6 @@ const initDockviewFromConfig = (dockview, options) => {
         loadLayout(dockview, buildLayoutFromContent(options));
         dockview.params.invisiblePanels = [];
     }
-
-    resizeDockviewToContainer(dockview);
-}
-
-const resizeDockviewToContainer = dockview => {
-    const el = dockview.gridview?.element?.parentElement ?? dockview.element;
-    if (!el) return;
-    const width = el.clientWidth;
-    const height = el.clientHeight;
-    if (!width || !height) return;
-    if (width === dockview.width && height === dockview.height) return;
-    dockview.layout(width, height, true);
 }
 
 
