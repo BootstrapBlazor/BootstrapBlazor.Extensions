@@ -1,14 +1,14 @@
 var $e = Object.defineProperty;
 var Ee = (t, e, n) => e in t ? $e(t, e, { enumerable: !0, configurable: !0, writable: !0, value: n }) : t[e] = n;
 var F = (t, e, n) => Ee(t, typeof e != "symbol" ? e + "" : e, n);
-import { readCmsParts as ie, withSignerCertificate as De, parseCmsInternal as H, certDer as C, certificateFromDer as E } from "./parse-BNZey3Fv.js";
-import { parseDetachedCms as dn } from "./parse-BNZey3Fv.js";
-import { r as Oe, c as Be, v as Pe, d as Ve, a as re, b as Ne } from "./timestamp-YjVubp40.js";
-import { aR as $, b0 as K, t as x, b8 as T, bz as k, bA as b, aS as ae, bB as Ue, bC as Me, bD as Fe, bE as R, bF as je, aW as v, f as L, bG as Le, bH as ze, bI as _e, b5 as Ke, bJ as qe, bK as He, O as We, bL as Ge, b1 as Xe, b2 as Ye } from "./wasm-url-asset-Dc0HnHB_.js";
-import { bM as fn, bN as mn, bO as hn, bP as gn, bQ as pn, bR as wn, bS as vn, bT as yn, bU as kn, bV as bn, bW as An } from "./wasm-url-asset-Dc0HnHB_.js";
+import { readCmsParts as ie, withSignerCertificate as De, parseCmsInternal as H, certDer as C, certificateFromDer as E } from "./parse-D4YJusTG.js";
+import { parseDetachedCms as dn } from "./parse-D4YJusTG.js";
+import { r as Oe, c as Be, v as Pe, d as Ve, a as re, b as Ne } from "./timestamp-aG_07kNe.js";
+import { aR as $, b0 as K, t as x, b8 as T, bz as k, bA as b, aS as ae, bB as Ue, bC as Me, bD as Fe, bE as R, bF as je, aW as v, f as L, bG as Le, bH as ze, bI as _e, b5 as Ke, bJ as qe, bK as He, O as We, bL as Ge, b1 as Xe, b2 as Ye } from "./wasm-url-asset-Dr4HY1J1.js";
+import { bM as fn, bN as mn, bO as hn, bP as gn, bQ as pn, bR as wn, bS as vn, bT as yn, bU as kn, bV as bn, bW as An } from "./wasm-url-asset-Dr4HY1J1.js";
 import { C as P } from "./error-CbfoSMwv.js";
-import { certificateCommonName as M } from "./self-signed-BsJCIg7s.js";
-import { selfSignedCertificate as Tn } from "./self-signed-BsJCIg7s.js";
+import { certificateCommonName as M } from "./self-signed-tHWJ9PKU.js";
+import { selfSignedCertificate as Tn } from "./self-signed-tHWJ9PKU.js";
 import { a as Je, e as Y, r as Qe, c as Ze } from "./splice-DZQMGiQI.js";
 function W(t) {
   return new Uint8Array(t.signature.getValue());
@@ -1569,4 +1569,4 @@ export {
   rn as verifyTimestampToken,
   An as webCryptoSigner
 };
-//# sourceMappingURL=index-Cp6ojw-X.js.map
+//# sourceMappingURL=index-D7Clyru5.js.map
