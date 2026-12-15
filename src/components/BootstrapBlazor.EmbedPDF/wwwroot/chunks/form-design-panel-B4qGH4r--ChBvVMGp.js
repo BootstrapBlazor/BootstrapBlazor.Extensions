@@ -1,5 +1,5 @@
-import { a4 as k, ax as g, a8 as v, h as e, u as C, j as y, av as z, n as _, C as B, ay as K, az as P, aA as I, x as G, aB as W, g as O, r as j, i as V } from "./wasm-url-asset-Dc0HnHB_.js";
-import { u as J } from "./labels-C6_i87Oj-xAdFtKWd.js";
+import { a4 as k, ax as g, a8 as v, h as e, u as C, j as y, av as z, n as _, C as B, ay as K, az as P, aA as I, x as G, aB as W, g as O, r as j, i as V } from "./wasm-url-asset-Dr4HY1J1.js";
+import { u as J } from "./labels-C6_i87Oj-BVmh4tOa.js";
 const M = "border-border bg-surface text-fg w-full rounded-md border px-2 py-1.5 text-sm", U = Object.freeze([]), Y = /* @__PURE__ */ new Set([
   "purpose",
   "format",
@@ -489,4 +489,4 @@ function se({ field: o }) {
 export {
   ie as FormDesignPanel
 };
-//# sourceMappingURL=form-design-panel-B4qGH4r--CLCbLmeD.js.map
+//# sourceMappingURL=form-design-panel-B4qGH4r--ChBvVMGp.js.map
