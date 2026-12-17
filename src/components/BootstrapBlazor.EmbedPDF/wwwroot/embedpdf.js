@@ -1,4 +1,4 @@
-import { bX as t, C as n, bY as s, bZ as o, b_ as c, b$ as r, c0 as i, c1 as T, c2 as m, ax as k, c3 as b, ay as d, c4 as u, Y as S, c5 as l, c6 as f, a5 as p, c7 as E, c8 as y, c9 as g, ca as h, as as A, D as C, cb as I, cc as M, bM as R, bN as w, bO as x, cd as D, ce as L, cf as V, cg as K, bQ as P, bR as Y, bS as v, ch as B, bT as F, bU as N, bV as O, bW as Q } from "./chunks/wasm-url-asset-Dr4HY1J1.js";
+import { bX as t, C as n, bY as s, bZ as o, b_ as c, b$ as r, c0 as i, c1 as T, c2 as m, ax as k, c3 as b, ay as d, c4 as u, Y as S, c5 as l, c6 as f, a5 as p, c7 as y, c8 as E, c9 as g, ca as h, as as A, D as C, cb as I, cc as M, cd as R, bM as w, bN as x, bO as D, ce as L, cf as V, cg as v, ch as K, bQ as P, bR as Y, bS as j, ci as B, bT as F, bU as N, bV as O, cj as Q, bW as U } from "./chunks/wasm-url-asset-B2j7a_Er.js";
 export {
   t as ActionsToken,
   n as AnnotationToken,
@@ -17,28 +17,30 @@ export {
   l as MetadataToken,
   f as PageEditToken,
   p as RedactionToken,
-  E as RenderToken,
-  y as SearchToken,
+  y as RenderToken,
+  E as SearchToken,
   g as SelectionToken,
   h as ShellToken,
   A as SignatureToken,
   C as StageToken,
   I as StampToken,
-  M as createLayout,
-  R as createTestCertificateAuthority,
-  w as createTestSigner,
-  x as createTestTimestampAuthority,
-  D as default,
-  L as defaultCommands,
-  V as defaultIcons,
+  M as clientSync,
+  R as createLayout,
+  w as createTestCertificateAuthority,
+  x as createTestSigner,
+  D as createTestTimestampAuthority,
+  L as default,
+  V as defaultCommands,
+  v as defaultIcons,
   K as defaultLayout,
   P as httpRevocationSource,
   Y as httpTimestampAuthority,
-  v as indexedDbKeyStore,
+  j as indexedDbKeyStore,
   B as initViewer,
   F as memoryKeyStore,
   N as personalSigner,
   O as remoteSigner,
-  Q as webCryptoSigner
+  Q as serverSync,
+  U as webCryptoSigner
 };
 //# sourceMappingURL=embedpdf.js.map
