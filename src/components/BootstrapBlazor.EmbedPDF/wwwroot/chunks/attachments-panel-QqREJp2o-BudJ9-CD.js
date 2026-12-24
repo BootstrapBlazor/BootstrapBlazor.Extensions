@@ -1,4 +1,4 @@
-import { u as k, P as A, ax as F, ay as O, G as j, Q as P, m as z, az as B, s as N, g as L, n as S, h as n, J as E, aA as I, k as M, j as $, U as R } from "./wasm-url-asset-CRJPhqvi.js";
+import { u as k, R as A, az as B, aA as F, J as L, V as P, n as O, aB as z, x as N, h as S, o as j, i as n, L as E, aC as I, l as M, k as R, X as $ } from "./wasm-url-asset-8CA_KhYU.js";
 function q(t, r) {
   const [s, o] = t < 1e3 ? [t, "byte"] : t < 1e6 ? [t / 1e3, "kilobyte"] : [t / 1e6, "megabyte"];
   return new Intl.NumberFormat(r, {
@@ -8,13 +8,13 @@ function q(t, r) {
     maximumFractionDigits: o === "byte" ? 0 : 1
   }).format(s);
 }
-function G(t) {
+function H(t) {
   const r = t.mimeType ?? "";
   return r === "application/pdf" ? "file" : r.startsWith("image/") ? "photo" : "paperclip";
 }
 const v = (t) => t.dataTransfer.types.includes("Files");
-function Q() {
-  const t = k(), r = A(), s = F(), { files: o, selected: x, status: u } = O(), p = j(), i = P("attachment:add"), b = z(), f = B(), d = i.visible && i.enabled, c = N(0), [g, m] = L(!1), l = S(() => {
+function W() {
+  const t = k(), r = A(), s = B(), { files: o, selected: x, status: u } = F(), p = L(), i = P("attachment:add"), b = O(), f = z(), d = i.visible && i.enabled, c = N(0), [g, m] = S(!1), l = j(() => {
     const e = new Map(f.map((a) => [a.ref.objectNumber, a]));
     return (a) => {
       if (a.home.kind !== "page") return null;
@@ -65,7 +65,7 @@ function Q() {
   }), T = o.length === 0 ? u === "idle" || u === "loading" ? y(t("attachments.loading")) : u === "forbidden" || u === "error" ? y(t("attachments.failed")) : y(t("attachments.empty"), !0) : /* @__PURE__ */ n("ul", {
     "aria-label": t("panels.attachments"),
     className: "min-h-0 flex-1 overflow-y-auto p-1",
-    children: o.map((e) => /* @__PURE__ */ n(H, {
+    children: o.map((e) => /* @__PURE__ */ n(J, {
       file: e,
       page: l(e),
       selected: D.has(e.id),
@@ -84,7 +84,7 @@ function Q() {
     })]
   });
 }
-function H({ file: t, page: r, selected: s, pending: o, locale: x, onPick: u, onMenu: p }) {
+function J({ file: t, page: r, selected: s, pending: o, locale: x, onPick: u, onMenu: p }) {
   const i = k(), { touch: b } = E(), f = N(null), d = I(t), c = N(null), g = M({
     label: d,
     labelShown: !0
@@ -104,8 +104,8 @@ function H({ file: t, page: r, selected: s, pending: o, locale: x, onPick: u, on
         type: "button",
         onClick: u,
         className: "flex min-w-0 flex-1 items-center gap-2 rounded px-2 py-1.5 text-start",
-        children: [/* @__PURE__ */ n($, {
-          name: G(t),
+        children: [/* @__PURE__ */ n(R, {
+          name: H(t),
           size: 16,
           className: "text-fg-muted shrink-0"
         }), /* @__PURE__ */ n("span", {
@@ -126,20 +126,20 @@ function H({ file: t, page: r, selected: s, pending: o, locale: x, onPick: u, on
         onClick: (l) => l.stopPropagation(),
         onPointerDownCapture: p,
         className: `shrink-0 ${s || b ? "" : "opacity-0 focus-within:opacity-100 group-hover:opacity-100"}`,
-        children: /* @__PURE__ */ n(J, {})
+        children: /* @__PURE__ */ n(K, {})
       })
     ]
   });
 }
-function J() {
+function K() {
   const t = P("menu:attachment-item");
-  return t.visible ? /* @__PURE__ */ n(R, {
+  return t.visible ? /* @__PURE__ */ n($, {
     cmd: t,
     variant: "icon",
     run: () => void t.run()
   }) : null;
 }
 export {
-  Q as AttachmentsPanel
+  W as AttachmentsPanel
 };
-//# sourceMappingURL=attachments-panel-QqREJp2o-C-A-lHNy.js.map
+//# sourceMappingURL=attachments-panel-QqREJp2o-BudJ9-CD.js.map

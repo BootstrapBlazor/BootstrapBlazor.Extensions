@@ -1,14 +1,14 @@
-import { u as T, ah as j, ao as B, g as i, aF as L, an as R, h as e, _ as w, aG as A } from "./wasm-url-asset-CRJPhqvi.js";
+import { u as j, aj as T, aq as B, h as i, aH as L, ap as R, i as e, a0 as w, aI as A } from "./wasm-url-asset-8CA_KhYU.js";
 import { l as E, v as D } from "./signature-result-CiEN5nQw-3Y00fjuW.js";
 function P(t) {
   if (!A(t)) return null;
   const { details: n, cause: s } = t;
   return n?.authority ? s?.code === "Network" ? "demo.signTimestampUnreachable" : "demo.signTimestampRefused" : null;
 }
-function G() {
-  const t = T(), n = j("signature-sign"), s = B(), [u, K] = i(""), [m, S] = i(""), [g, F] = i("approval"), [r, f] = i(null), [p, x] = i(null), [h, y] = i(null), c = L(), d = n.props?.field, a = n.props?.mark, v = R(a && "assetId" in a ? a.assetId : null);
+function q() {
+  const t = j(), n = T("signature-sign"), s = B(), [u, K] = i(""), [m, S] = i(""), [g, I] = i("approval"), [r, f] = i(null), [p, x] = i(null), [h, y] = i(null), c = L(), d = n.props?.field, a = n.props?.mark, v = R(a && "assetId" in a ? a.assetId : null);
   if (!n.isOpen || !d || !a) return null;
-  const I = {
+  const F = {
     ...u.trim() ? { reason: u.trim() } : {},
     ...m.trim() ? { location: m.trim() } : {}
   }, N = async (l) => {
@@ -18,7 +18,7 @@ function G() {
         const o = await s.sign({
           field: d,
           mark: a,
-          signer: I,
+          signer: F,
           ...g !== "approval" && s.canCertify() ? { certify: { permission: Number(g.slice(-1)) } } : {}
         });
         if (E(s, o)) {
@@ -103,7 +103,7 @@ function G() {
         className: "text-fg-muted mt-3 block text-xs",
         children: [t("demo.signKind"), /* @__PURE__ */ e("select", {
           value: g,
-          onChange: (l) => F(l.target.value),
+          onChange: (l) => I(l.target.value),
           className: b,
           children: [
             /* @__PURE__ */ e("option", {
@@ -159,6 +159,6 @@ function G() {
   });
 }
 export {
-  G as SignDialog
+  q as SignDialog
 };
-//# sourceMappingURL=sign-dialog-BZ-u3DaO-DtoZuQd-.js.map
+//# sourceMappingURL=sign-dialog-BZ-u3DaO-PU7l5OEG.js.map

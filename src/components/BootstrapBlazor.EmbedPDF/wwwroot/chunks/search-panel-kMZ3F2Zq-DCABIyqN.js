@@ -1,4 +1,4 @@
-import { u as m, l as O, m as R, n as P, h as t, g as p, i as b, j as x, o as N, p as I, q as T, v as z, r as w, s as y, w as E, S as K } from "./wasm-url-asset-CRJPhqvi.js";
+import { u as m, m as O, n as R, o as P, i as t, h as p, j as b, k as x, p as N, q as I, s as T, v as z, w as y, x as w, y as E, S as K } from "./wasm-url-asset-8CA_KhYU.js";
 const j = 300, B = (e, s) => e != null && e.text === s.text && !!e.regex == !!s.regex && !!e.matchCase == !!s.matchCase && !!e.wholeWord == !!s.wholeWord;
 function C() {
   const e = I(), s = T(), { query: a } = s, [n, h] = p(() => a?.text ?? ""), [r, f] = p(() => a?.matchCase ?? !1), [i, l] = p(() => a?.wholeWord ?? !1), [c, d] = p(() => a?.regex ?? !1), o = {
@@ -7,7 +7,7 @@ function C() {
     matchCase: r,
     wholeWord: i
   }, k = n && c ? z(o) : { ok: !0 }, g = k.ok && !B(a, o) && !(n === "" && a === null);
-  return w(() => {
+  return y(() => {
     if (!g) return;
     const u = setTimeout(() => e.search(o), j);
     return () => clearTimeout(u);
@@ -37,7 +37,7 @@ function C() {
   };
 }
 function S({ box: e }) {
-  const s = m(), a = y(null);
+  const s = m(), a = w(null);
   return E("search", a, { select: !0 }), /* @__PURE__ */ t("div", {
     className: "relative min-w-0 flex-1",
     children: [
@@ -161,8 +161,8 @@ function L(e) {
   ] });
 }
 function M({ hit: e, index: s, active: a, onClick: n }) {
-  const h = m(), r = y(null);
-  return w(() => {
+  const h = m(), r = w(null);
+  return y(() => {
     a && r.current?.scrollIntoView({
       behavior: "smooth",
       block: "nearest"
@@ -275,4 +275,4 @@ export {
   $ as FindBar,
   q as SearchPanel
 };
-//# sourceMappingURL=search-panel-kMZ3F2Zq-BZHUCbu0.js.map
+//# sourceMappingURL=search-panel-kMZ3F2Zq-DCABIyqN.js.map

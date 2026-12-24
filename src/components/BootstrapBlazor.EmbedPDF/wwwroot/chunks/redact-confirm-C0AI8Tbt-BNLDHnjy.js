@@ -1,19 +1,19 @@
-import { u as b, ah as g, g as p, aF as h, h as e, _ as y } from "./wasm-url-asset-CRJPhqvi.js";
-import { u as x } from "./redaction-BNCzaO4b.js";
+import { u as b, aj as y, h as p, aH as g, i as e, a0 as h } from "./wasm-url-asset-8CA_KhYU.js";
+import { u as x } from "./redaction-C_1Cma5N.js";
 function v() {
-  const t = b(), r = g("redact-confirm"), a = x(), [s, n] = p(!1), [d, c] = p(null), i = h();
+  const t = b(), r = y("redact-confirm"), o = x(), [s, n] = p(!1), [d, c] = p(null), i = g();
   if (!r.isOpen) return null;
-  const o = r.props.refs, m = o ? o.length : a.getPendingCount(), u = a.estimateCollateral(o).count, f = async () => {
+  const a = r.props.refs, m = a ? a.length : o.getPendingCount(), u = o.estimateCollateral(a).count, f = async () => {
     n(!0), c(null);
     try {
-      await (o ? a.apply(o) : a.applyAll()), r.close();
+      await (a ? o.apply(a) : o.applyAll()), r.close();
     } catch (l) {
       c(l instanceof Error ? l.message : String(l));
     } finally {
       n(!1);
     }
   };
-  return /* @__PURE__ */ e(y, {
+  return /* @__PURE__ */ e(h, {
     labelledBy: i,
     onClose: () => {
       s || r.close();
@@ -59,4 +59,4 @@ function v() {
 export {
   v as RedactConfirmModal
 };
-//# sourceMappingURL=redact-confirm-C0AI8Tbt-Bfc_faUq.js.map
+//# sourceMappingURL=redact-confirm-C0AI8Tbt-BNLDHnjy.js.map

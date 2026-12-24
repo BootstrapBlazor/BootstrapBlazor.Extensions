@@ -1,4 +1,4 @@
-import { u as G, aY as we, aZ as ve, a_ as ke, m as Te, Q as ce, a$ as Ce, g as D, n as re, ah as Se, b0 as Me, r as Y, h as g, aF as Re, s as K, b1 as ae, k as De, j as Oe, S as Pe, U as Ke } from "./wasm-url-asset-CRJPhqvi.js";
+import { u as G, a_ as we, a$ as ve, b0 as ke, n as Te, V as ce, b1 as Ce, h as D, o as re, aj as Se, b2 as Me, w as H, i as g, aH as Re, x as K, b3 as ae, l as De, k as Oe, S as Pe, X as Ke } from "./wasm-url-asset-8CA_KhYU.js";
 function ue(e, i) {
   const r = e[i].depth;
   for (let l = i - 1; l >= 0; l -= 1) if (e[l].depth < r) return l;
@@ -85,12 +85,12 @@ function oe(e) {
   };
   return 0.2126 * r(16) + 0.7152 * r(8) + 0.0722 * r(0);
 }
-function Le(e, i) {
+function Xe(e, i) {
   if (!e || !/^#[0-9a-fA-F]{6}$/.test(e)) return null;
   const [r, l] = [oe(e), oe(Ae[i])].sort((o, c) => c - o);
   return (r + 0.05) / (l + 0.05) >= $e ? e : null;
 }
-function Xe(e, i) {
+function Le(e, i) {
   const r = /* @__PURE__ */ new Set();
   let l = -1;
   for (const o of e) {
@@ -122,11 +122,11 @@ function Fe(e, i, r, l) {
     depth: b
   };
 }
-const ie = 8, Ye = 4, _e = 450, le = 28, de = 13, se = 16;
-function He(e) {
-  const { outline: i, rows: r, currentKey: l, selected: o, editable: c, filtering: h, renamingKey: d, onRename: u } = e, f = G(), b = Re(), y = K(null), [p, v] = D(0), [R, N] = D(0), [O, T] = D(null), [L, C] = D(null), [k, P] = D(null), [S, M] = D(!1), _ = K(null);
+const ie = 8, He = 4, _e = 450, le = 28, de = 13, se = 16;
+function Ye(e) {
+  const { outline: i, rows: r, currentKey: l, selected: o, editable: c, filtering: h, renamingKey: d, onRename: u } = e, f = G(), b = Re(), y = K(null), [p, v] = D(0), [R, N] = D(0), [O, T] = D(null), [X, C] = D(null), [k, P] = D(null), [S, M] = D(!1), _ = K(null);
   _.current = k;
-  const H = K(null), B = K(!1), X = new Set(o.map(m)), E = (t) => t === null ? -1 : r.findIndex((n) => m(n.item.ref) === t), j = E(O) >= 0 ? O : l ?? (o[0] ? m(o[0]) : null), Q = E(j);
+  const Y = K(null), B = K(!1), L = new Set(o.map(m)), E = (t) => t === null ? -1 : r.findIndex((n) => m(n.item.ref) === t), j = E(O) >= 0 ? O : l ?? (o[0] ? m(o[0]) : null), V = E(j);
   ae(() => {
     const t = y.current;
     if (!t) return;
@@ -138,11 +138,11 @@ function He(e) {
     if (!n || t < 0) return;
     const s = t * 30;
     s < n.scrollTop ? n.scrollTop = s : s + 30 > n.scrollTop + n.clientHeight && (n.scrollTop = s + 30 - n.clientHeight);
-  }, V = E(l);
-  Y(() => z(V), [V]);
-  const W = E(d);
-  Y(() => z(W), [W]);
-  const Z = Math.max(0, Math.floor(p / 30) - ie), fe = Math.min(r.length, Math.ceil((p + R) / 30) + ie), J = (t) => {
+  }, W = E(l);
+  H(() => z(W), [W]);
+  const J = E(d);
+  H(() => z(J), [J]);
+  const Q = Math.max(0, Math.floor(p / 30) - ie), fe = Math.min(r.length, Math.ceil((p + R) / 30) + ie), Z = (t) => {
     const { item: n } = t;
     !n.target && !n.action || (i.activate(n.ref), e.onPicked());
   }, he = (t, n) => {
@@ -168,7 +168,7 @@ function He(e) {
       }
       case "activate": {
         const n = r[t.row];
-        n && J(n);
+        n && Z(n);
         return;
       }
       case "rename": {
@@ -184,7 +184,7 @@ function He(e) {
   }, pe = (t) => {
     if (t.target !== t.currentTarget) return;
     M(!0);
-    const n = t.key === "Backspace" ? "Delete" : t.key, s = Ee(r, Q, n, { editable: c });
+    const n = t.key === "Backspace" ? "Delete" : t.key, s = Ee(r, V, n, { editable: c });
     !s || h && (s.type === "expand" || s.type === "collapse") || (t.preventDefault(), me(s));
   }, ge = (t, n, s) => {
     if (B.current) {
@@ -193,17 +193,17 @@ function He(e) {
     }
     const a = m(t.item.ref);
     if (T(a), s.metaKey || s.ctrlKey) {
-      i.select(X.has(a) ? o.filter((x) => m(x) !== a) : [...o, t.item.ref]), C(a);
+      i.select(L.has(a) ? o.filter((x) => m(x) !== a) : [...o, t.item.ref]), C(a);
       return;
     }
-    if (s.shiftKey && L !== null && E(L) >= 0) {
-      const x = E(L), [I, F] = x < n ? [x, n] : [n, x];
+    if (s.shiftKey && X !== null && E(X) >= 0) {
+      const x = E(X), [I, F] = x < n ? [x, n] : [n, x];
       i.select(r.slice(I, F + 1).map((w) => w.item.ref));
       return;
     }
-    C(a), i.select([t.item.ref]), J(t);
+    C(a), i.select([t.item.ref]), Z(t);
   }, q = () => {
-    H.current !== null && clearTimeout(H.current), H.current = null;
+    Y.current !== null && clearTimeout(Y.current), Y.current = null;
   }, ee = (t, n, s) => {
     const a = y.current;
     if (!a) return null;
@@ -221,7 +221,7 @@ function He(e) {
     P(a), y.current?.setPointerCapture(t.pointerId);
   }, be = (t, n) => {
     if (!c || h || n.button !== 0 || d !== null || n.target.closest("button, input")) return;
-    const s = m(t.item.ref), a = X.has(s) ? X : /* @__PURE__ */ new Set([s]), x = Xe(r, a), I = r.filter((w) => a.has(m(w.item.ref))).filter((w) => {
+    const s = m(t.item.ref), a = L.has(s) ? L : /* @__PURE__ */ new Set([s]), x = Le(r, a), I = r.filter((w) => a.has(m(w.item.ref))).filter((w) => {
       const A = m(w.item.ref), $ = w.item.parent ? m(w.item.parent) : null;
       return !($ !== null && x.has($) && x.has(A));
     }).map((w) => w.item.ref), F = {
@@ -236,13 +236,13 @@ function He(e) {
     };
     if (P(F), n.pointerType !== "mouse") {
       const { clientX: w, clientY: A } = n;
-      H.current = setTimeout(() => {
+      Y.current = setTimeout(() => {
         const $ = _.current;
         $ && !$.active && te($, w, A);
       }, _e);
     }
   }, U = k?.active === !0;
-  Y(() => {
+  H(() => {
     if (!U) return;
     const t = (n) => n.preventDefault();
     return document.addEventListener("touchmove", t, { passive: !1 }), () => document.removeEventListener("touchmove", t);
@@ -252,7 +252,7 @@ function He(e) {
     if (!n || t.pointerId !== n.pointerId) return;
     const s = Math.hypot(t.clientX - n.startX, t.clientY - n.startY);
     if (!n.active) {
-      if (s <= Ye) return;
+      if (s <= He) return;
       t.pointerType === "mouse" ? te(n, t.clientX, t.clientY) : (q(), P(null));
       return;
     }
@@ -273,15 +273,15 @@ function He(e) {
     }, 0), n && s.drop && s.refs.length > 0 && i.move(s.refs, s.drop.parent, s.drop.position).catch(() => {
     })));
   };
-  Y(() => q, []);
-  const xe = r.slice(Z, fe);
+  H(() => q, []);
+  const xe = r.slice(Q, fe);
   return /* @__PURE__ */ g("div", {
     ref: y,
     role: "tree",
     "aria-label": e.label,
     "aria-multiselectable": !0,
     tabIndex: 0,
-    "aria-activedescendant": Q >= 0 ? `${b}-${j}` : void 0,
+    "aria-activedescendant": V >= 0 ? `${b}-${j}` : void 0,
     onKeyDown: pe,
     onFocus: (t) => t.target === t.currentTarget && M(t.currentTarget.matches(":focus-visible")),
     onBlur: (t) => t.target === t.currentTarget && M(!1),
@@ -296,14 +296,14 @@ function He(e) {
         position: "relative"
       },
       children: [xe.map((t, n) => {
-        const s = Z + n, a = m(t.item.ref);
+        const s = Q + n, a = m(t.item.ref);
         return /* @__PURE__ */ g(Be, {
           id: `${b}-${a}`,
           outline: i,
           row: t,
           index: s,
           current: a === l,
-          selected: X.has(a),
+          selected: L.has(a),
           focused: S && a === j,
           moving: U && k.moving.has(a),
           editable: c,
@@ -318,7 +318,7 @@ function He(e) {
             u(null), T(a), y.current?.focus({ preventScroll: !0 });
           },
           onMenu: () => {
-            T(a), X.has(a) || i.select([t.item.ref]);
+            T(a), L.has(a) || i.select([t.item.ref]);
           }
         }, a);
       }), U && k.drop && /* @__PURE__ */ g("div", {
@@ -337,7 +337,7 @@ function Be(e) {
   const { row: i, outline: r } = e, { item: l, depth: o, hasChildren: c, expanded: h } = i, d = K(null), u = De({
     label: l.title || e.untitled,
     labelShown: !0
-  }, { clipped: (p) => p }), f = !l.target && !l.action, b = Le(l.color, e.mode), y = e.selected ? "bg-accent-light text-fg" : e.current ? "bg-hover text-fg" : "text-fg-secondary hover:bg-hover";
+  }, { clipped: (p) => p }), f = !l.target && !l.action, b = Xe(l.color, e.mode), y = e.selected ? "bg-accent-light text-fg" : e.current ? "bg-hover text-fg" : "text-fg-secondary hover:bg-hover";
   return /* @__PURE__ */ g("div", {
     id: e.id,
     role: "treeitem",
@@ -461,8 +461,8 @@ function Ge() {
     r,
     p,
     l
-  ]), L = ze(o, re(() => new Set(T.map((S) => m(S.item.ref))), [T]), r), C = Se(Me);
-  Y(() => {
+  ]), X = ze(o, re(() => new Set(T.map((S) => m(S.item.ref))), [T]), r), C = Se(Me);
+  H(() => {
     if (!C.isOpen) return;
     const S = C.props;
     if (S.item !== void 0) {
@@ -484,10 +484,10 @@ function Ge() {
       className: "border-border text-fg hover:bg-hover rounded-md border px-3 py-1.5 text-sm",
       children: b.label
     })]
-  }), P = r.length === 0 ? h === "idle" || h === "loading" ? k(e("outline.loading")) : h === "forbidden" || h === "error" ? k(e("outline.failed")) : k(e("outline.empty"), !0) : O && T.length === 0 ? k(e("outline.noMatches")) : /* @__PURE__ */ g(He, {
+  }), P = r.length === 0 ? h === "idle" || h === "loading" ? k(e("outline.loading")) : h === "forbidden" || h === "error" ? k(e("outline.failed")) : k(e("outline.empty"), !0) : O && T.length === 0 ? k(e("outline.noMatches")) : /* @__PURE__ */ g(Ye, {
     outline: i,
     rows: T,
-    currentKey: L,
+    currentKey: X,
     selected: c,
     editable: y,
     filtering: O,
@@ -508,4 +508,4 @@ function Ge() {
 export {
   Ge as OutlinePanel
 };
-//# sourceMappingURL=outline-panel-MiFGFZSI-DnAxvK-l.js.map
+//# sourceMappingURL=outline-panel-MiFGFZSI-wRlHGpZP.js.map

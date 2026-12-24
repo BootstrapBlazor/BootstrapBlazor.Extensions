@@ -1,15 +1,15 @@
-import { u as _, ah as D, ac as U, ap as B, g as s, aF as K, h as t, j as z, _ as G, s as P, r as R, aH as O, aI as H, aJ as F, aK as J, aL as W, aM as Y } from "./wasm-url-asset-CRJPhqvi.js";
+import { u as E, aj as D, ae as U, ar as B, h as s, aH as K, i as t, k as O, a0 as z, x as P, w as R, aJ as G, aK as H, aL as L, aM as J, aN as W, aO as Y } from "./wasm-url-asset-8CA_KhYU.js";
 const $ = [], k = {
   width: 360,
   height: 120
 };
-function L({ value: n, onChange: o, fonts: i }) {
-  const d = _(), [m, h] = s("draw"), [f, b] = s([]), [g, y] = s(""), [u, S] = s(i[0]?.key ?? ""), [I, N] = s(null), v = P(null), c = P(null), [l, M] = s(null);
+function F({ value: n, onChange: o, fonts: i }) {
+  const d = E(), [m, h] = s("draw"), [f, b] = s([]), [g, y] = s(""), [u, S] = s(i[0]?.key ?? ""), [C, N] = s(null), v = P(null), c = P(null), [l, M] = s(null);
   R(() => {
     const e = m === "type" ? i.find((r) => r.key === u) : void 0;
     if (!e) return;
     let a = !0;
-    return O(e).then((r) => a && M(r), (r) => console.error("[embedpdf] loading the signature font failed:", r)), () => {
+    return G(e).then((r) => a && M(r), (r) => console.error("[embedpdf] loading the signature font failed:", r)), () => {
       a = !1;
     };
   }, [
@@ -24,8 +24,8 @@ function L({ value: n, onChange: o, fonts: i }) {
     const r = e.getContext("2d");
     if (r) {
       r.setTransform(a, 0, 0, a, 0, 0), r.clearRect(0, 0, k.width, k.height), r.lineCap = "round", r.lineJoin = "round", r.lineWidth = 2.5, r.strokeStyle = getComputedStyle(e).color || "#000";
-      for (const E of f)
-        r.beginPath(), E.forEach((A, j) => j === 0 ? r.moveTo(A.x, A.y) : r.lineTo(A.x, A.y)), r.stroke();
+      for (const _ of f)
+        r.beginPath(), _.forEach((A, j) => j === 0 ? r.moveTo(A.x, A.y) : r.lineTo(A.x, A.y)), r.stroke();
     }
   }, [f, m]);
   const w = (e) => {
@@ -34,7 +34,7 @@ function L({ value: n, onChange: o, fonts: i }) {
       x: e.clientX - a.left,
       y: e.clientY - a.top
     };
-  }, C = (e) => {
+  }, I = (e) => {
     b(e), o(e.length ? {
       kind: "ink",
       strokes: e,
@@ -86,7 +86,7 @@ function L({ value: n, onChange: o, fonts: i }) {
         n ? /* @__PURE__ */ t("button", {
           type: "button",
           onClick: () => {
-            C([]), y(""), N(null), o(null);
+            I([]), y(""), N(null), o(null);
           },
           className: "text-fg-muted hover:text-fg text-xs",
           children: d("demo.makerClear")
@@ -111,7 +111,7 @@ function L({ value: n, onChange: o, fonts: i }) {
         const e = c.current;
         c.current = null, b((a) => {
           const r = [...a.slice(0, -1), e];
-          return C(r), r;
+          return I(r), r;
         });
       }
     }) : m === "type" ? /* @__PURE__ */ t("div", {
@@ -139,7 +139,7 @@ function L({ value: n, onChange: o, fonts: i }) {
       })]
     }) : /* @__PURE__ */ t("label", {
       className: "border-border-subtle text-fg-muted hover:bg-hover flex h-24 cursor-pointer items-center justify-center rounded-md border border-dashed text-sm",
-      children: [I ?? d("demo.makerUploadHint"), /* @__PURE__ */ t("input", {
+      children: [C ?? d("demo.makerUploadHint"), /* @__PURE__ */ t("input", {
         type: "file",
         accept: "image/png,image/jpeg,application/pdf",
         className: "hidden",
@@ -152,14 +152,14 @@ function L({ value: n, onChange: o, fonts: i }) {
   });
 }
 function q() {
-  const n = _(), o = D("signature-maker"), i = U(), d = B(), [m, h] = s(""), [f, b] = s(null), [g, y] = s(null), [u, S] = s(!1), [I, N] = s(null), v = K(), c = o.props?.libraryId, l = c ? i.getLibrary(c) : null, M = (d.kinds ?? ["signature", "initials"]).includes("initials"), [w] = s(() => Y(d.fonts));
+  const n = E(), o = D("signature-maker"), i = U(), d = B(), [m, h] = s(""), [f, b] = s(null), [g, y] = s(null), [u, S] = s(!1), [C, N] = s(null), v = K(), c = o.props?.libraryId, l = c ? i.getLibrary(c) : null, M = (d.kinds ?? ["signature", "initials"]).includes("initials"), [w] = s(() => Y(d.fonts));
   if (!o.isOpen) return null;
-  const C = l ? g != null : m.trim().length > 0 && f != null, T = async () => {
+  const I = l ? g != null : m.trim().length > 0 && f != null, T = async () => {
     S(!0), N(null);
     try {
       if (l) await i.createAsset({
         libraryId: l.id,
-        name: F,
+        name: L,
         label: n("demo.initialsLabel"),
         mark: g
       });
@@ -172,7 +172,7 @@ function q() {
           mark: f
         }), g && await i.createAsset({
           libraryId: x,
-          name: F,
+          name: L,
           label: n("demo.initialsLabel"),
           mark: g
         });
@@ -184,7 +184,7 @@ function q() {
       S(!1);
     }
   };
-  return /* @__PURE__ */ t(G, {
+  return /* @__PURE__ */ t(z, {
     labelledBy: v,
     onClose: () => {
       u || o.close();
@@ -202,7 +202,7 @@ function q() {
           onClick: o.close,
           className: "text-fg-muted hover:bg-hover grid h-7 w-7 place-items-center rounded-md",
           "aria-label": n("demo.cancel"),
-          children: /* @__PURE__ */ t(z, {
+          children: /* @__PURE__ */ t(O, {
             name: "x",
             size: 16
           })
@@ -222,7 +222,7 @@ function q() {
         children: [/* @__PURE__ */ t("p", {
           className: "text-fg mb-1 text-xs font-semibold uppercase tracking-wide",
           children: n("demo.signatureLabel")
-        }), /* @__PURE__ */ t(L, {
+        }), /* @__PURE__ */ t(F, {
           value: f,
           onChange: b,
           fonts: w
@@ -236,15 +236,15 @@ function q() {
             className: "text-fg-muted ms-1 font-normal normal-case tracking-normal",
             children: n("demo.makerOptional")
           })]
-        }), /* @__PURE__ */ t(L, {
+        }), /* @__PURE__ */ t(F, {
           value: g,
           onChange: y,
           fonts: w
         })]
       }) : null,
-      I ? /* @__PURE__ */ t("p", {
+      C ? /* @__PURE__ */ t("p", {
         className: "mt-2 text-sm text-red-600",
-        children: I
+        children: C
       }) : null,
       /* @__PURE__ */ t("div", {
         className: "mt-4 flex justify-end gap-2",
@@ -256,7 +256,7 @@ function q() {
           children: n("demo.cancel")
         }), /* @__PURE__ */ t("button", {
           type: "button",
-          disabled: u || !C,
+          disabled: u || !I,
           onClick: () => void T(),
           className: "bg-accent text-on-accent rounded-md px-3 py-1.5 text-sm disabled:opacity-60",
           children: n(u ? "demo.makerSaving" : "demo.makerSave")
@@ -268,4 +268,4 @@ function q() {
 export {
   q as SignatureMakerModal
 };
-//# sourceMappingURL=signature-maker-Lp7uuutB-DJfh8k50.js.map
+//# sourceMappingURL=signature-maker-Lp7uuutB-LCuZeHIk.js.map

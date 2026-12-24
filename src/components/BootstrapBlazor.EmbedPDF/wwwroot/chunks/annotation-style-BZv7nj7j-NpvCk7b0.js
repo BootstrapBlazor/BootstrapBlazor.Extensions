@@ -1,5 +1,5 @@
-import { u as y, d as G, G as Z, a0 as H, a1 as U, e as O, a2 as V, x as B, a3 as _, h as t, j as p, a4 as X, a5 as j, a6 as Y, g as L, r as D, F as J, i as W, a7 as Q, a8 as I, a9 as ee, aa as te, W as ne, s as le, ab as ae } from "./wasm-url-asset-CRJPhqvi.js";
-import { u as x } from "./labels-C6_i87Oj-BjiaOxCe.js";
+import { u as y, e as G, J as Z, a2 as H, a3 as J, g as O, a4 as U, z as B, a5 as _, i as t, k as p, a6 as V, a7 as j, a8 as X, h as L, w as D, H as Y, j as W, a9 as Q, aa as I, ab as ee, ac as te, W as ne, x as le, ad as ae } from "./wasm-url-asset-8CA_KhYU.js";
+import { u as x } from "./labels-C6_i87Oj-BHcLjNsG.js";
 const re = [
   "#000000",
   "#5f6368",
@@ -623,7 +623,7 @@ function Ne({ spec: e, values: a, mixed: n, onChange: r, onChangeEach: o }) {
           children: e.options.map((l) => /* @__PURE__ */ t(C, {
             title: s(l),
             active: !n && d === l.value,
-            onClick: () => o((m) => X(m, Number(l.value))),
+            onClick: () => o((m) => V(m, Number(l.value))),
             children: /* @__PURE__ */ t("span", {
               className: "text-xs tabular-nums",
               children: s(l)
@@ -698,7 +698,7 @@ const Le = {
   underline: (e) => ({ decoration: e ? ["underline"] : [] })
 };
 function Te() {
-  const e = y(), a = G(), n = Z(), r = H() ?? void 0, o = U((u) => u.activeToolId) ?? "pointer", i = O(), s = O(o), d = V(o), l = B((u) => u.selected), m = _(() => n.resolveCommand(`tool:${o}`, r)?.label ?? null, Object.is), f = i.properties.length > 0, { properties: k, values: v, mixed: c } = f ? i : s, h = k.filter((u) => u.control !== "flag" && u.control !== "text"), g = (u) => f ? a.selection.update(u) : a.tools.updateDefaults(o, u), E = (u) => f ? a.selection.update((N) => u(N)) : a.tools.updateDefaults(o, u(d)), w = (u, N) => {
+  const e = y(), a = G(), n = Z(), r = H() ?? void 0, o = J((u) => u.activeToolId) ?? "pointer", i = O(), s = O(o), d = U(o), l = B((u) => u.selected), m = _(() => n.resolveCommand(`tool:${o}`, r)?.label ?? null, Object.is), f = i.properties.length > 0, { properties: k, values: v, mixed: c } = f ? i : s, h = k.filter((u) => u.control !== "flag" && u.control !== "text"), g = (u) => f ? a.selection.update(u) : a.tools.updateDefaults(o, u), E = (u) => f ? a.selection.update((N) => u(N)) : a.tools.updateDefaults(o, u(d)), w = (u, N) => {
     if (f) return void a.text.toggleFormat(u);
     const q = d.richText?.body;
     a.tools.updateDefaults(o, { richText: { body: {
@@ -730,8 +730,8 @@ function Te() {
   });
 }
 function Se() {
-  const e = y(), a = j(Y), n = B((l) => l.selected), r = n.length === 1 && n[0].subtype === "redact" ? n[0] : null, [o, i] = L(null);
-  if (D(() => i(null), [r?.ref && J(r.ref)]), !a || !r || r.subtype !== "redact") return null;
+  const e = y(), a = j(X), n = B((l) => l.selected), r = n.length === 1 && n[0].subtype === "redact" ? n[0] : null, [o, i] = L(null);
+  if (D(() => i(null), [r?.ref && Y(r.ref)]), !a || !r || r.subtype !== "redact") return null;
   const s = o ?? r.overlayText ?? "", d = () => {
     o !== null && (a.updateLabel(r.ref, { overlayText: o.length > 0 ? o : null }), i(null));
   };
@@ -765,4 +765,4 @@ function Se() {
 export {
   Te as AnnotationStylePanel
 };
-//# sourceMappingURL=annotation-style-BZv7nj7j-cGiUENmO.js.map
+//# sourceMappingURL=annotation-style-BZv7nj7j-NpvCk7b0.js.map

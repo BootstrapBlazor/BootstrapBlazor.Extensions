@@ -1,8 +1,8 @@
-import { u as E, ac as T, ao as C, ap as V, aq as w, ar as v, a1 as R, ah as z, g as y, as as j, r as A, ai as $, h as e, j as h, i as N, Y as D, at as q, au as S, am as F, an as H, av as O, aw as B } from "./wasm-url-asset-CRJPhqvi.js";
-import { l as M, v as _ } from "./signature-result-CiEN5nQw-3Y00fjuW.js";
+import { u as E, ae as T, aq as w, ar as P, as as V, at as v, a3 as R, aj as z, h as y, au as j, w as A, ak as $, i as e, k as h, j as N, _ as D, av as q, aw as S, ao as F, ap as H, ax as O, ay as _ } from "./wasm-url-asset-8CA_KhYU.js";
+import { l as B, v as M } from "./signature-result-CiEN5nQw-3Y00fjuW.js";
 const K = (n) => n.kind === "fqn" ? n.name : `#${n.objectNumber}`;
 function J() {
-  const n = E(), i = T(), o = C(), m = V(), l = w(), r = v((s) => s.target), f = v((s) => s.busy), { activeToolId: d } = R(), c = z("signature-maker"), [b, p] = y(null), [u, a] = y(null), [k, I] = y(null);
+  const n = E(), i = T(), o = w(), m = P(), l = V(), r = v((s) => s.target), f = v((s) => s.busy), { activeToolId: d } = R(), c = z("signature-maker"), [b, p] = y(null), [u, a] = y(null), [k, I] = y(null);
   j((s) => s.onInvalidationPredicted, (s) => I(o.getSignature(s.field)?.fieldName ?? K(s.field))), j((s) => s.onValidated, (s) => {
     s.verdicts.some((g) => g.invalidationPredicted) || I(null);
   }), A(() => {
@@ -13,7 +13,7 @@ function J() {
   const t = (s) => {
     if (a(null), r) {
       o.placeMark({ assetId: s.id }, { field: r }).then((g) => {
-        g.status === "signed" && M(o, g.result) && (console.error("[embedpdf] verification information not added:", _(g.result)), a(n("demo.signedWithoutValidationInfo")));
+        g.status === "signed" && B(o, g.result) && (console.error("[embedpdf] verification information not added:", M(g.result)), a(n("demo.signedWithoutValidationInfo")));
       }).catch((g) => {
         console.error("[embedpdf] placing the mark failed:", g), a(n("demo.signError"));
       });
@@ -22,7 +22,7 @@ function J() {
     p(s.id), i.armAsset(s.id).catch((g) => {
       console.error("[embedpdf] arm mark failed:", g), p(null), a(n("demo.stampsArmError"));
     });
-  }, x = (m.libraries ?? "many") === "many" || l.length === 0, P = (m.kinds ?? ["signature", "initials"]).includes("initials");
+  }, x = (m.libraries ?? "many") === "many" || l.length === 0, C = (m.kinds ?? ["signature", "initials"]).includes("initials");
   return /* @__PURE__ */ e("div", {
     className: "flex min-h-0 flex-1 flex-col",
     children: [
@@ -43,14 +43,14 @@ function J() {
           children: l.map((s) => /* @__PURE__ */ e(U, {
             row: s,
             armedId: b,
-            wantsInitials: P,
+            wantsInitials: C,
             onPick: t,
             onAddInitials: () => c.open({
               exclusive: "modal",
               props: { libraryId: s.libraryId }
             })
           }, s.libraryId))
-        }), /* @__PURE__ */ e(Y, {})]
+        }), /* @__PURE__ */ e(W, {})]
       }),
       k && /* @__PURE__ */ e("div", {
         className: "border-border-subtle shrink-0 border-t px-3 py-2 text-xs text-amber-700",
@@ -170,8 +170,8 @@ function L({ asset: n, label: i, armed: o, onPick: m }) {
     })
   });
 }
-function Y() {
-  const n = E(), i = C(), o = D(q, (t) => t.getSnapshot()), m = v((t) => t.signatures), l = v((t) => t.target), r = v((t) => t.verdictsPending), f = v((t) => t.validationFailed), [d, c] = y(!1), b = o?.signatures ?? [], p = (t) => r ? null : m.find((x) => x.index === t.index)?.verdict ?? null, u = (t) => n(t ? O[S(t)] : f && !d ? "demo.signaturesValidationFailed" : r || d ? "demo.signaturesValidating" : "demo.signaturesSigned"), a = (t) => t ? B[S(t)] : "text-fg-muted", k = (t) => !!l && (l.kind === "fqn" ? l.name === t.fieldName : l.objectNumber === (t.field.kind === "objectNumber" ? t.field.objectNumber : -1)), I = () => {
+function W() {
+  const n = E(), i = w(), o = D(q, (t) => t.getSnapshot()), m = v((t) => t.signatures), l = v((t) => t.target), r = v((t) => t.verdictsPending), f = v((t) => t.validationFailed), [d, c] = y(!1), b = o?.signatures ?? [], p = (t) => r ? null : m.find((x) => x.index === t.index)?.verdict ?? null, u = (t) => n(t ? O[S(t)] : f && !d ? "demo.signaturesValidationFailed" : r || d ? "demo.signaturesValidating" : "demo.signaturesSigned"), a = (t) => t ? _[S(t)] : "text-fg-muted", k = (t) => !!l && (l.kind === "fqn" ? l.name === t.fieldName : l.objectNumber === (t.field.kind === "objectNumber" ? t.field.objectNumber : -1)), I = () => {
     c(!0), i.validate().catch((t) => console.error("[embedpdf] signature validation failed:", t)).finally(() => c(!1));
   };
   return /* @__PURE__ */ e("div", {
@@ -223,4 +223,4 @@ function Y() {
 export {
   J as SignaturesPanel
 };
-//# sourceMappingURL=signatures-panel-PJS7N2zn-NuvJmIlI.js.map
+//# sourceMappingURL=signatures-panel-PJS7N2zn-DSbP1A8e.js.map

@@ -1,6 +1,5 @@
-import { T as c, I as u, M as f, t as o, O as d, A as h, a as g, f as p, b as w, C as I } from "./wasm-url-asset-CRJPhqvi.js";
-import { c as v, r as A } from "./splice-CgmX2oGH.js";
-function y(e) {
+import { T as c, I as u, M as f, t as o, O as d, A as h, a as g, f as p, b as w, c as I, r as v, C as A } from "./wasm-url-asset-8CA_KhYU.js";
+function E(e) {
   const s = new c({
     version: 1,
     messageImprint: new f({
@@ -25,16 +24,16 @@ const R = {
   17: "addInfoNotAvailable",
   25: "systemFailure"
 };
-function B(e) {
+function y(e) {
   let s, l;
   try {
     const a = p(o(e));
     if (a.offset === -1) throw new Error("not valid BER");
     s = new w({ schema: a.result });
-    const t = v(e, A(e, 0, e.byteLength));
+    const t = I(e, v(e, 0, e.byteLength));
     l = t[1] ? e.slice(t[1].start, t[1].end) : null;
   } catch (a) {
-    throw new I(
+    throw new A(
       "malformed",
       `the reply is not a timestamp response: ${a.message}`
     );
@@ -50,7 +49,7 @@ function B(e) {
   return { granted: r === 0 || r === 1, status: r, failInfo: n, statusText: m, token: l };
 }
 export {
-  y as buildTimestampRequest,
-  B as readTimestampResponse
+  E as buildTimestampRequest,
+  y as readTimestampResponse
 };
-//# sourceMappingURL=timestamp-protocol-BsLS_vvK.js.map
+//# sourceMappingURL=timestamp-protocol-a0JwBdxq.js.map

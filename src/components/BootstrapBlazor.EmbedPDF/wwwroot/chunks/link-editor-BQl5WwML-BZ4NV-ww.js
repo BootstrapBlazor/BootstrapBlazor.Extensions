@@ -1,4 +1,4 @@
-import { u as h, c as x, d as v, e as y, g as d, h as e, i as N, j as E, k as w, S as C } from "./wasm-url-asset-CRJPhqvi.js";
+import { u as h, d as x, e as v, g as y, h as d, i as e, j as N, k as E, l as w, S as C } from "./wasm-url-asset-8CA_KhYU.js";
 function b({ active: r, title: t, onClick: l, children: i }) {
   const o = w({ label: t });
   return /* @__PURE__ */ e(C, { children: [/* @__PURE__ */ e("button", {
@@ -10,9 +10,9 @@ function b({ active: r, title: t, onClick: l, children: i }) {
   }), o.element] });
 }
 function T({ onClose: r }) {
-  const t = h(), l = x(), i = v(), o = y().values.link ?? null, [a, c] = d(o?.kind === "goto" ? "page" : "uri"), [u, k] = d(o?.kind === "uri" ? o.uri : ""), [p, f] = d("1"), s = () => {
+  const t = h(), l = x(), i = v(), o = y().values.link ?? null, [a, u] = d(o?.kind === "goto" ? "page" : "uri"), [c, k] = d(o?.kind === "uri" ? o.uri : ""), [p, f] = d("1"), s = () => {
     if (a === "uri") {
-      const m = u.trim();
+      const m = c.trim();
       if (!m) return;
       i.selection.updateLink({
         kind: "uri",
@@ -52,12 +52,12 @@ function T({ onClose: r }) {
         children: [/* @__PURE__ */ e(b, {
           title: t("linkEditor.toUrl"),
           active: a === "uri",
-          onClick: () => c("uri"),
+          onClick: () => u("uri"),
           children: t("linkEditor.url")
         }), /* @__PURE__ */ e(b, {
           title: t("linkEditor.toPage"),
           active: a === "page",
-          onClick: () => c("page"),
+          onClick: () => u("page"),
           children: t("linkEditor.page")
         })]
       }),
@@ -66,7 +66,7 @@ function T({ onClose: r }) {
         className: g,
         placeholder: t("linkEditor.urlPlaceholder"),
         autoFocus: !0,
-        value: u,
+        value: c,
         onChange: (n) => k(n.target.value),
         onKeyDown: (n) => n.key === "Enter" && s()
       }) : /* @__PURE__ */ e("input", {
@@ -91,4 +91,4 @@ function T({ onClose: r }) {
 export {
   T as LinkEditorCard
 };
-//# sourceMappingURL=link-editor-BQl5WwML-D4iSZ-QE.js.map
+//# sourceMappingURL=link-editor-BQl5WwML-BZ4NV-ww.js.map

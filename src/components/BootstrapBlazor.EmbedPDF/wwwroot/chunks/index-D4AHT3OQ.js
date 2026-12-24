@@ -1,4 +1,4 @@
-import { bw as m, bx as w } from "./wasm-url-asset-CRJPhqvi.js";
+import { bC as m, bD as w } from "./wasm-url-asset-8CA_KhYU.js";
 async function x(e) {
   let t = p(await e), [s, r, { QuickJSWASMModule: n }] = await Promise.all([t.importModuleLoader().then(p), t.importFFI(), import("./module-6F3E5H7Y-CZSA4oPd.js").then(p)]), o = await s();
   o.type = "sync";
@@ -157,11 +157,11 @@ class l {
     return u;
   }
 }
-async function N(e = {}) {
+async function F(e = {}) {
   return l.create(await M(), e);
 }
 export {
   l as QuickJsSandbox,
-  N as createQuickJsSandbox
+  F as createQuickJsSandbox
 };
-//# sourceMappingURL=index-BWYVhS5w.js.map
+//# sourceMappingURL=index-D4AHT3OQ.js.map

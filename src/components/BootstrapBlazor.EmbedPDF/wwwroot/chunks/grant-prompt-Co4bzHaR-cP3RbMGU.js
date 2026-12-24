@@ -1,4 +1,4 @@
-import { a0 as k, aU as L, h as e, aV as T, aS as v, u as x, aF as y, g as p, _ as U, j as E } from "./wasm-url-asset-CRJPhqvi.js";
+import { a2 as k, aW as L, i as e, aX as T, aU as v, u as x, aH as y, h as p, a0 as U, k as E } from "./wasm-url-asset-8CA_KhYU.js";
 const N = [
   "displayName",
   "email",
@@ -102,11 +102,11 @@ function B() {
     className: "bg-app flex h-full w-full items-center justify-center overflow-auto p-8",
     children: /* @__PURE__ */ e("div", {
       className: "bg-surface border-border w-full max-w-sm rounded-xl border p-6 shadow-lg",
-      children: a.kind === "passphrase" ? /* @__PURE__ */ e(V, {
+      children: a.kind === "passphrase" ? /* @__PURE__ */ e(O, {
         docId: t,
         name: n.name,
         passphraseProvided: a.passphraseProvided
-      }) : /* @__PURE__ */ e(_, {
+      }) : /* @__PURE__ */ e(V, {
         docId: t,
         name: n.name,
         request: a.request
@@ -114,7 +114,7 @@ function B() {
     })
   });
 }
-function F({ title: t, name: n }) {
+function z({ title: t, name: n }) {
   return /* @__PURE__ */ e("div", {
     className: "flex flex-col items-center text-center",
     children: [
@@ -137,14 +137,14 @@ function F({ title: t, name: n }) {
     ]
   });
 }
-function V({ docId: t, name: n, passphraseProvided: a }) {
+function O({ docId: t, name: n, passphraseProvided: a }) {
   const { retry: l, close: c } = v(), s = x(), r = y(), [d, o] = p("");
   return /* @__PURE__ */ e("form", {
     onSubmit: (i) => {
       i.preventDefault(), d && l(t, { passphrase: d }).catch(() => o(""));
     },
     children: [
-      /* @__PURE__ */ e(F, {
+      /* @__PURE__ */ e(z, {
         title: s("grantPrompt.passphraseTitle"),
         name: n
       }),
@@ -185,7 +185,7 @@ function V({ docId: t, name: n, passphraseProvided: a }) {
     ]
   });
 }
-function _({ docId: t, name: n, request: a }) {
+function V({ docId: t, name: n, request: a }) {
   const { retry: l, close: c } = v(), s = x(), [r, d] = p({}), [o, m] = p(!1), i = o ? h(r) : a.invalid;
   return /* @__PURE__ */ e("form", {
     onSubmit: (f) => {
@@ -194,7 +194,7 @@ function _({ docId: t, name: n, request: a }) {
     },
     noValidate: !0,
     children: [
-      /* @__PURE__ */ e(F, {
+      /* @__PURE__ */ e(z, {
         title: s("grantPrompt.openTitle"),
         name: n
       }),
@@ -230,7 +230,7 @@ function M() {
   if (!t || !n) return null;
   const f = o ? h(r) : n.invalid, C = () => {
     i || l(t);
-  }, z = async (g) => {
+  }, F = async (g) => {
     if (g.preventDefault(), m(!0), !(i || !b(n, r) || h(r).length > 0)) {
       u(!0);
       try {
@@ -247,7 +247,7 @@ function M() {
     onClose: C,
     className: "bg-surface border-border w-full max-w-sm rounded-xl border p-6 shadow-lg",
     children: /* @__PURE__ */ e("form", {
-      onSubmit: (g) => void z(g),
+      onSubmit: (g) => void F(g),
       noValidate: !0,
       children: [
         /* @__PURE__ */ e("h3", {
@@ -288,4 +288,4 @@ export {
   B as GrantPrompt,
   M as VisitorIdentityDialog
 };
-//# sourceMappingURL=grant-prompt-Co4bzHaR-Q_6UYorT.js.map
+//# sourceMappingURL=grant-prompt-Co4bzHaR-cP3RbMGU.js.map

@@ -1,5 +1,5 @@
-import { ah as O, aR as _, h as n, u as q, aF as P, aS as z, a0 as G, az as J, aT as Q, g as N, s as w, r as j, S as E, _ as H } from "./wasm-url-asset-CRJPhqvi.js";
-function K(t, e) {
+import { aj as O, aT as q, i as n, u as G, aH as C, aU as H, a2 as J, aB as Q, aV as U, h as N, x as P, w as j, S as V, a0 as _ } from "./wasm-url-asset-8CA_KhYU.js";
+function z(t, e) {
   const s = t.split(/[,，、،]/).map((a) => a.trim()).filter((a) => a !== "");
   if (s.length === 0) return null;
   const l = /* @__PURE__ */ new Set();
@@ -12,31 +12,31 @@ function K(t, e) {
   }
   return [...l].sort((a, o) => a - o);
 }
-function U(t, e, s, l) {
+function E(t, e, s, l) {
   if (t !== "all") {
     if (t === "current") {
       const a = e[s];
       return a ? [a.ref] : null;
     }
-    return K(l, e.length)?.map((a) => e[a - 1].ref) ?? null;
+    return z(l, e.length)?.map((a) => e[a - 1].ref) ?? null;
   }
 }
-function F(t) {
+function L(t) {
   t.current?.cancel.abort(), t.current?.prepared?.destroy(), t.current = null;
 }
 function Y() {
-  const t = O(_);
-  return t.isOpen ? /* @__PURE__ */ n(V, { onClose: t.close }) : null;
+  const t = O(q);
+  return t.isOpen ? /* @__PURE__ */ n(K, { onClose: t.close }) : null;
 }
-function V({ onClose: t }) {
-  const e = q(), s = P(), l = P(), a = P(), o = z(), d = G(), u = J(), m = Q((i) => i.currentPageIndex), [p, b] = N("all"), [y, L] = N(""), [R, T] = N(!0), [r, g] = N({ kind: "choosing" }), v = w(null), S = w(null), D = w(null), x = o.getPrintQuality(d ?? void 0), f = U(p, u, m, y);
-  j(() => () => F(v), []);
+function K({ onClose: t }) {
+  const e = G(), s = C(), l = C(), a = C(), o = H(), d = J(), u = Q(), m = U((i) => i.currentPageIndex), [p, b] = N("all"), [y, T] = N(""), [R, $] = N(!0), [r, g] = N({ kind: "choosing" }), v = P(null), D = P(null), S = P(null), x = o.getPrintQuality(d ?? void 0), f = E(p, u, m, y);
+  j(() => () => L(v), []);
   const A = (i) => {
     g({ kind: "printing" }), i.print().then(t, (h) => {
       console.warn("[embedpdf] print failed", h), g({ kind: "failed" });
     });
-  }, $ = (i) => {
-    F(v);
+  }, F = (i) => {
+    L(v);
     const h = {
       cancel: new AbortController(),
       prepared: null
@@ -65,13 +65,13 @@ function V({ onClose: t }) {
     });
   };
   j(() => {
-    r.kind === "preparing" && r.progress === null && S.current?.focus(), r.kind === "ready" && D.current?.focus();
+    r.kind === "preparing" && r.progress === null && D.current?.focus(), r.kind === "ready" && S.current?.focus();
   }, [r]);
-  const C = r.kind === "choosing" || r.kind === "failed", M = r.kind === "preparing" ? r.progress && r.progress.pagesRendered > 0 ? e("print.preparingPage", { params: {
+  const w = r.kind === "choosing" || r.kind === "failed", M = r.kind === "preparing" ? r.progress && r.progress.pagesRendered > 0 ? e("print.preparingPage", { params: {
     page: Math.min(r.progress.pagesRendered + 1, r.progress.pageCount),
     total: r.progress.pageCount
   } }) : e("print.preparing") : r.kind === "ready" ? e("print.ready") : r.kind === "failed" ? e("print.failed") : null, B = x?.kind !== "images" ? null : x.dpi < 300 ? e("print.lowResolution", { params: { dpi: x.dpi } }) : e("print.images", { params: { dpi: x.dpi } });
-  return /* @__PURE__ */ n(H, {
+  return /* @__PURE__ */ n(_, {
     labelledBy: s,
     onClose: () => {
       r.kind !== "printing" && t();
@@ -79,7 +79,7 @@ function V({ onClose: t }) {
     className: "border-border bg-surface w-96 rounded-lg border p-4 shadow-xl",
     children: /* @__PURE__ */ n("form", {
       onSubmit: (i) => {
-        i.preventDefault(), r.kind === "ready" ? A(r.prepared) : C && f !== null && $(f);
+        i.preventDefault(), r.kind === "ready" ? A(r.prepared) : w && f !== null && F(f);
       },
       children: [
         /* @__PURE__ */ n("h2", {
@@ -87,7 +87,7 @@ function V({ onClose: t }) {
           className: "text-fg text-base font-semibold",
           children: e("print.title")
         }),
-        C ? /* @__PURE__ */ n(E, { children: [
+        w ? /* @__PURE__ */ n(V, { children: [
           /* @__PURE__ */ n("fieldset", {
             className: "mt-3",
             children: [/* @__PURE__ */ n("legend", {
@@ -125,7 +125,7 @@ function V({ onClose: t }) {
                     placeholder: e("print.rangePlaceholder"),
                     value: y,
                     onFocus: () => b("range"),
-                    onChange: (i) => L(i.target.value),
+                    onChange: (i) => T(i.target.value),
                     className: "border-border bg-surface text-fg focus:border-accent focus:ring-accent min-w-0 flex-1 rounded-md border px-1.5 py-1 text-sm tabular-nums outline-none focus:ring-1 aria-[invalid=true]:border-red-600"
                   })]
                 }),
@@ -142,7 +142,7 @@ function V({ onClose: t }) {
               type: "checkbox",
               className: "accent-accent",
               checked: R,
-              onChange: (i) => T(i.target.checked)
+              onChange: (i) => $(i.target.checked)
             }), /* @__PURE__ */ n("span", {
               className: "text-fg",
               children: e("print.annotations")
@@ -164,16 +164,16 @@ function V({ onClose: t }) {
         /* @__PURE__ */ n("div", {
           className: "mt-3 flex justify-end gap-2",
           children: [/* @__PURE__ */ n("button", {
-            ref: S,
+            ref: D,
             type: "button",
             disabled: r.kind === "printing",
             onClick: t,
             className: "border-border text-fg hover:bg-hover rounded-md border px-3 py-1.5 text-sm",
             children: e("print.cancel")
           }), /* @__PURE__ */ n("button", {
-            ref: D,
+            ref: S,
             type: "submit",
-            disabled: C ? f === null : r.kind !== "ready",
+            disabled: w ? f === null : r.kind !== "ready",
             className: "bg-accent text-on-accent hover:bg-accent-hover rounded-md px-3 py-1.5 text-sm disabled:opacity-60",
             children: e("print.print")
           })]
@@ -209,4 +209,4 @@ function I({ name: t, checked: e, onChoose: s, label: l, controls: a }) {
 export {
   Y as PrintDialog
 };
-//# sourceMappingURL=print-dialog-Dcy7vbFZ-D5Yp7I60.js.map
+//# sourceMappingURL=print-dialog-Dcy7vbFZ-B25pXJvO.js.map
