@@ -1,4 +1,4 @@
-import { u as G, P as W, ah as J, ao as H, ar as S, g as f, a5 as X, r as Z, au as z, aN as ee, h as t, j as te, aw as ne, aO as ae, aP as ie, av as se, aQ as de, aG as oe, am as re, aB as le } from "./wasm-url-asset-CRJPhqvi.js";
+import { u as G, R as W, aj as J, aq as H, at as S, h as f, a7 as X, w as Z, aw as z, aP as ee, i as t, k as te, ay as ne, aQ as ae, aR as ie, ax as se, aS as de, aI as oe, ao as re, aD as le } from "./wasm-url-asset-8CA_KhYU.js";
 const ce = (e) => e ? se[z(e)] : "demo.verdictIndeterminate", me = (e, i) => {
   const s = new Date(e);
   return Number.isNaN(s.getTime()) ? e : s.toLocaleDateString(i, {
@@ -38,27 +38,27 @@ const ce = (e) => e ? se[z(e)] : "demo.verdictIndeterminate", me = (e, i) => {
   untrusted: "demo.longTermUntrusted",
   "no-answer": "demo.longTermNoAnswer",
   revoked: "demo.longTermRevoked"
-}, we = (e) => oe(e) && e.cause?.code === "Network" ? "demo.longTermAddUnreachable" : "demo.longTermAddFailed", L = (e, i) => {
+}, we = (e) => oe(e) && e.cause?.code === "Network" ? "demo.longTermAddUnreachable" : "demo.longTermAddFailed", P = (e, i) => {
   const s = new Date(e);
   return Number.isNaN(s.getTime()) ? e : s.toLocaleString(i);
 }, _ = (e) => e === "valid" ? "text-green-600" : e === "invalid" ? "text-red-600" : e === "valid-untrusted" ? "text-amber-600" : "text-fg-muted";
 function Ae() {
   const e = G(), i = W(), s = J("signature-inspector"), d = H(), A = S((a) => a.status);
   S((a) => a.signatures);
-  const g = S((a) => a.verdictsPending), p = S((a) => a.validationFailed), [h, x] = f(!1), [B, $] = f(null), [C, O] = f(!1), [V, q] = f(null), m = s.props?.field, o = m ? d.getSignature(m) : null, n = m && !g ? d.getVerdict(m) : null, b = o?.widget ?? null, Q = X(le), v = (b && Q?.getWidget(b)?.rect) ?? null, F = v && v.width > 0 && v.height > 0 ? v : null, j = () => {
+  const g = S((a) => a.verdictsPending), p = S((a) => a.validationFailed), [h, x] = f(!1), [$, B] = f(null), [C, q] = f(!1), [O, V] = f(null), m = s.props?.field, o = m ? d.getSignature(m) : null, n = m && !g ? d.getVerdict(m) : null, b = o?.widget ?? null, Q = X(le), v = (b && Q?.getWidget(b)?.rect) ?? null, F = v && v.width > 0 && v.height > 0 ? v : null, j = () => {
     x(!0), d.validate().catch((a) => console.error("[embedpdf] signature validation failed:", a)).finally(() => x(!1));
   };
   if (Z(() => {
     !s.isOpen || !o?.signed || d.listVerdicts() || d.hasPendingVerdicts() || d.hasValidationFailed() || j();
   }, [s.isOpen, o?.index]), !s.isOpen || !m || !o || A !== "ready") return null;
   const r = n?.longTerm ?? null, k = r?.missing[0] ?? null, U = r ? r.enabled ? r.expiresAt ? e("demo.longTermUntil", { params: { date: me(r.expiresAt, i) } }) : null : k ? e(Ne[k.reason], { params: { name: k.certificate ?? e("demo.longTermUnnamed") } }) : null : null, M = () => {
-    O(!0), q(null), d.addValidationInfo(m).catch((a) => {
-      console.error("[embedpdf] adding verification information failed:", a), q(e(we(a)));
-    }).finally(() => O(!1));
-  }, y = n ? z(n) : null, K = h || g && !p, E = n?.trust === "trusted" ? n.path : null, N = !!E && B === o.index, I = (a, c) => {
+    q(!0), V(null), d.addValidationInfo(m).catch((a) => {
+      console.error("[embedpdf] adding verification information failed:", a), V(e(we(a)));
+    }).finally(() => q(!1));
+  }, y = n ? z(n) : null, D = h || g && !p, E = n?.trust === "trusted" ? n.path : null, N = !!E && $ === o.index, I = (a, c) => {
     const T = xe(a, c);
     return T ? e(T) : "—";
-  }, w = n?.modifications.verdict ?? null, R = n?.qualification ?? null, P = R?.signature === "qualified" && R.kind ? fe[R.kind] : null, u = n?.timestamp ?? null, Y = ee(o, u), l = (a, c, T = "text-fg") => /* @__PURE__ */ t("div", {
+  }, w = n?.modifications.verdict ?? null, R = n?.qualification ?? null, K = R?.signature === "qualified" && R.kind ? fe[R.kind] : null, u = n?.timestamp ?? null, Y = ee(o, u), l = (a, c, T = "text-fg") => /* @__PURE__ */ t("div", {
     className: "flex items-baseline justify-between gap-3 text-xs",
     children: [/* @__PURE__ */ t("span", {
       className: "text-fg-muted",
@@ -67,7 +67,7 @@ function Ae() {
       className: `text-end ${T}`,
       children: c
     })]
-  }), D = /* @__PURE__ */ t("div", {
+  }), L = /* @__PURE__ */ t("div", {
     className: "border-border bg-elevated w-72 rounded-lg border p-3 text-sm shadow-xl",
     children: [
       /* @__PURE__ */ t("div", {
@@ -88,8 +88,8 @@ function Ae() {
       }),
       /* @__PURE__ */ t("p", {
         className: `mt-1 text-sm font-medium ${y ? ne[y] : "text-fg-muted"}`,
-        ...y && !K ? { "data-epdf-signature-headline": y } : {},
-        children: e(K ? "demo.signaturesValidating" : p ? "demo.signaturesValidationFailed" : ce(n))
+        ...y && !D ? { "data-epdf-signature-headline": y } : {},
+        children: e(D ? "demo.signaturesValidating" : p ? "demo.signaturesValidationFailed" : ce(n))
       }),
       /* @__PURE__ */ t("div", {
         className: "mt-2 flex flex-col gap-1",
@@ -107,7 +107,7 @@ function Ae() {
           }, a)),
           o.signer.reason ? l(e("demo.inspectReason"), o.signer.reason) : null,
           o.signer.location ? l(e("demo.inspectLocation"), o.signer.location) : null,
-          o.signer.signedAt ? l(e("demo.inspectTime"), L(o.signer.signedAt, i)) : null,
+          o.signer.signedAt ? l(e("demo.inspectTime"), P(o.signer.signedAt, i)) : null,
           u ? /* @__PURE__ */ t("div", {
             className: "flex items-baseline justify-between gap-3 text-xs",
             children: [/* @__PURE__ */ t("span", {
@@ -118,7 +118,7 @@ function Ae() {
               children: [
                 /* @__PURE__ */ t("span", {
                   className: _(u.summary),
-                  children: u.stampedAt ? L(u.stampedAt, i) : "—"
+                  children: u.stampedAt ? P(u.stampedAt, i) : "—"
                 }),
                 Y ? /* @__PURE__ */ t("span", {
                   className: "text-fg-muted block",
@@ -157,10 +157,10 @@ function Ae() {
               }) : null]
             })]
           }),
-          P ? /* @__PURE__ */ t("p", {
+          K ? /* @__PURE__ */ t("p", {
             className: "text-end text-xs text-green-600",
             "data-signature-qualified": n.qualification.kind,
-            children: e(P)
+            children: e(K)
           }) : null,
           (n?.trustGaps ?? []).map((a, c) => /* @__PURE__ */ t("p", {
             className: "text-xs text-amber-600",
@@ -172,7 +172,7 @@ function Ae() {
             children: [/* @__PURE__ */ t("button", {
               type: "button",
               "aria-expanded": N,
-              onClick: () => $(N ? null : o.index),
+              onClick: () => B(N ? null : o.index),
               className: "text-accent hover:underline",
               children: e(N ? "demo.inspectHideCertificates" : "demo.inspectShowCertificates")
             }), N ? /* @__PURE__ */ t("ol", {
@@ -214,9 +214,9 @@ function Ae() {
           onClick: M,
           className: "border-border text-fg hover:bg-hover w-full rounded-md border px-2 py-1 text-xs disabled:opacity-60",
           children: e(C ? "demo.longTermAdding" : "demo.longTermAdd")
-        }), V ? /* @__PURE__ */ t("p", {
+        }), O ? /* @__PURE__ */ t("p", {
           className: "mt-1 text-xs text-red-600",
-          children: V
+          children: O
         }) : null]
       }) : null,
       /* @__PURE__ */ t("div", {
@@ -238,10 +238,10 @@ function Ae() {
     },
     placement: "bottom",
     gap: 8,
-    children: D
+    children: L
   }) : /* @__PURE__ */ t("div", {
     className: "absolute end-4 top-4 z-40",
-    children: D
+    children: L
   });
 }
 function Te({ field: e }) {
@@ -268,4 +268,4 @@ function Te({ field: e }) {
 export {
   Ae as SignatureInspector
 };
-//# sourceMappingURL=signature-inspector-yw4iI31Z-AnXi7qiI.js.map
+//# sourceMappingURL=signature-inspector-yw4iI31Z-DHtIbZy3.js.map

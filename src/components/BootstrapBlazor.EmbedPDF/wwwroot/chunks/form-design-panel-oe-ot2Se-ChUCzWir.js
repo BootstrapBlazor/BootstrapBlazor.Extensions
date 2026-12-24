@@ -1,41 +1,41 @@
-import { a5 as k, aB as g, a9 as v, h as e, u as C, j as y, az as z, n as _, D as B, aC as K, aD as P, aE as I, x as G, aF as W, g as O, r as j, i as V } from "./wasm-url-asset-CRJPhqvi.js";
-import { u as J } from "./labels-C6_i87Oj-BjiaOxCe.js";
-const E = "border-border bg-surface text-fg w-full rounded-md border px-2 py-1.5 text-sm", U = Object.freeze([]), Y = /* @__PURE__ */ new Set([
+import { a7 as k, aD as g, ab as v, i as e, u as O, k as y, aB as z, o as _, F as B, aE as G, aF as K, aG as I, z as P, aH as W, h as S, w as j, j as V } from "./wasm-url-asset-8CA_KhYU.js";
+import { u as J } from "./labels-C6_i87Oj-BHcLjNsG.js";
+const E = "border-border bg-surface text-fg w-full rounded-md border px-2 py-1.5 text-sm", H = Object.freeze([]), U = /* @__PURE__ */ new Set([
   "purpose",
   "format",
   "assignment"
-]), q = (o) => !Y.has(o.key);
-function H({ field: o }) {
-  const t = k(g), r = v(g, (s) => s.getFieldSettings(o.ref), null), c = v(g, (s) => s.listGroups(), U);
-  if (!t || !r || !t.canDesign()) return null;
-  const a = (s) => void t.update(o.ref, s).catch(() => {
+]), Y = (o) => !U.has(o.key);
+function q({ field: o }) {
+  const t = k(g), a = v(g, (s) => s.getFieldSettings(o.ref), null), c = v(g, (s) => s.listGroups(), H);
+  if (!t || !a || !t.canDesign()) return null;
+  const r = (s) => void t.update(o.ref, s).catch(() => {
   }), i = (s) => c.find((n) => n.id === s)?.label ?? s;
-  return /* @__PURE__ */ e("div", { children: r.properties.filter(q).map((s) => /* @__PURE__ */ e(Q, {
+  return /* @__PURE__ */ e("div", { children: a.properties.filter(Y).map((s) => /* @__PURE__ */ e(Q, {
     fieldKey: JSON.stringify(o.ref),
     spec: s,
-    value: r.values[s.key],
-    onChange: (n) => a({ [s.key]: n }),
+    value: a.values[s.key],
+    onChange: (n) => r({ [s.key]: n }),
     ...s.key === "groupId" ? { optionLabel: i } : {}
   }, `${s.key}:${s.control}`)) });
 }
-function Q({ fieldKey: o, spec: t, value: r, onChange: c, optionLabel: a = (i) => i }) {
-  const i = C(), s = J();
+function Q({ fieldKey: o, spec: t, value: a, onChange: c, optionLabel: r = (i) => i }) {
+  const i = O(), s = J();
   switch (t.control) {
     case "flag":
       return /* @__PURE__ */ e("label", {
         className: "text-fg mb-2 flex items-center gap-2 text-sm",
         children: [/* @__PURE__ */ e("input", {
           type: "checkbox",
-          checked: r === !0,
+          checked: a === !0,
           onChange: (n) => c(n.target.checked)
         }), s(t)]
       });
     case "text": {
       const n = "trimmed" in t;
-      return /* @__PURE__ */ e(w, {
+      return /* @__PURE__ */ e(D, {
         label: s(t),
-        children: /* @__PURE__ */ e(S, {
-          value: typeof r == "string" ? r : "",
+        children: /* @__PURE__ */ e(C, {
+          value: typeof a == "string" ? a : "",
           ..."maxLength" in t ? { maxLength: t.maxLength } : {},
           ...n ? { fit: (l) => l.trim() } : {},
           onCommit: (l) => c(n && l === "" ? null : l)
@@ -43,45 +43,45 @@ function Q({ fieldKey: o, spec: t, value: r, onChange: c, optionLabel: a = (i) =
       });
     }
     case "number":
-      return /* @__PURE__ */ e(w, {
+      return /* @__PURE__ */ e(D, {
         label: s(t),
-        children: /* @__PURE__ */ e(S, {
+        children: /* @__PURE__ */ e(C, {
           type: "number",
           min: t.min,
           placeholder: i("demo.fieldNone"),
-          value: typeof r == "number" ? String(r) : "",
+          value: typeof a == "number" ? String(a) : "",
           onCommit: (n) => c(n === "" ? null : Math.max(t.min, Number(n)))
         }, o)
       });
     case "choice":
-      return t.free ? /* @__PURE__ */ e(w, {
+      return t.free ? /* @__PURE__ */ e(D, {
         label: s(t),
-        children: [/* @__PURE__ */ e(S, {
+        children: [/* @__PURE__ */ e(C, {
           list: `${o}-choices`,
-          value: typeof r == "string" ? r : "",
+          value: typeof a == "string" ? a : "",
           onCommit: c
         }, o), /* @__PURE__ */ e("datalist", {
           id: `${o}-choices`,
           children: t.options.map((n) => /* @__PURE__ */ e("option", { value: n }, n))
         })]
-      }) : /* @__PURE__ */ e(w, {
+      }) : /* @__PURE__ */ e(D, {
         label: s(t),
         children: /* @__PURE__ */ e("select", {
           className: E,
-          value: typeof r == "string" ? r : "",
+          value: typeof a == "string" ? a : "",
           onChange: (n) => c(n.target.value === "" ? null : n.target.value),
           children: [/* @__PURE__ */ e("option", {
             value: "",
             children: i("demo.fieldNone")
           }), t.options.map((n) => /* @__PURE__ */ e("option", {
             value: n,
-            children: a(n)
+            children: r(n)
           }, n))]
         })
       });
     case "choices": {
-      const n = new Set(Array.isArray(r) ? r : []);
-      return /* @__PURE__ */ e(w, {
+      const n = new Set(Array.isArray(a) ? a : []);
+      return /* @__PURE__ */ e(D, {
         label: s(t),
         children: t.options.map((l) => /* @__PURE__ */ e("label", {
           className: "text-fg mb-1 flex items-center gap-2 text-sm",
@@ -94,16 +94,16 @@ function Q({ fieldKey: o, spec: t, value: r, onChange: c, optionLabel: a = (i) =
       });
     }
     case "options":
-      return /* @__PURE__ */ e(w, {
+      return /* @__PURE__ */ e(D, {
         label: s(t),
         children: /* @__PURE__ */ e(X, {
-          options: Array.isArray(r) ? r : [],
+          options: Array.isArray(a) ? a : [],
           onCommit: c
         }, o)
       });
   }
 }
-function w({ label: o, children: t }) {
+function D({ label: o, children: t }) {
   return /* @__PURE__ */ e("section", {
     className: "mb-3",
     children: [/* @__PURE__ */ e("span", {
@@ -112,55 +112,55 @@ function w({ label: o, children: t }) {
     }), t]
   });
 }
-function S({ value: o, onCommit: t, fit: r, ...c }) {
-  const [a, i] = O(null);
+function C({ value: o, onCommit: t, fit: a, ...c }) {
+  const [r, i] = S(null);
   j(() => i(null), [o]);
   const s = () => {
-    if (a === null) return;
-    const n = r ? r(a) : a;
+    if (r === null) return;
+    const n = a ? a(r) : r;
     if (n === o) {
-      r && i(null);
+      a && i(null);
       return;
     }
-    r && i(n), t(n);
+    a && i(n), t(n);
   };
   return /* @__PURE__ */ e("input", {
     ...c,
     className: E,
-    value: a ?? o,
+    value: r ?? o,
     onChange: (n) => i(n.target.value),
     onBlur: s,
     onKeyDown: (n) => n.key === "Enter" && s()
   });
 }
 function X({ options: o, onCommit: t }) {
-  const r = C(), c = o.map((i) => ({
+  const a = O(), c = o.map((i) => ({
     label: i.label,
     value: i.value
-  })), a = (i, s) => t(s === null ? c.filter((n, l) => l !== i) : c.map((n, l) => l === i ? s : n));
+  })), r = (i, s) => t(s === null ? c.filter((n, l) => l !== i) : c.map((n, l) => l === i ? s : n));
   return /* @__PURE__ */ e("div", { children: [c.map((i, s) => /* @__PURE__ */ e("div", {
     className: "mb-1 flex gap-1",
     children: [
-      /* @__PURE__ */ e(S, {
-        "aria-label": r("demo.fieldOptionLabel"),
+      /* @__PURE__ */ e(C, {
+        "aria-label": a("demo.fieldOptionLabel"),
         value: i.label,
-        onCommit: (n) => a(s, {
+        onCommit: (n) => r(s, {
           ...i,
           label: n
         })
       }),
-      /* @__PURE__ */ e(S, {
-        "aria-label": r("demo.fieldOptionValue"),
+      /* @__PURE__ */ e(C, {
+        "aria-label": a("demo.fieldOptionValue"),
         value: i.value,
-        onCommit: (n) => a(s, {
+        onCommit: (n) => r(s, {
           ...i,
           value: n
         })
       }),
       /* @__PURE__ */ e(V, {
-        label: r("demo.fieldOptionRemove"),
+        label: a("demo.fieldOptionRemove"),
         className: "text-fg-muted hover:text-fg px-1",
-        onClick: () => a(s, null),
+        onClick: () => r(s, null),
         children: "×"
       })
     ]
@@ -174,7 +174,7 @@ function X({ options: o, onCommit: t }) {
         value: i
       }]);
     },
-    children: r("demo.fieldOptionAdd")
+    children: a("demo.fieldOptionAdd")
   })] });
 }
 const M = {
@@ -208,15 +208,15 @@ const M = {
   }
 }, Z = [], ee = [], F = (o) => o.ref.kind === "objectNumber" ? o.ref.objectNumber : -1;
 function A() {
-  const o = k(B), t = k(K), r = P(), c = v(g, (a) => a.isDesigning(), !1);
+  const o = k(B), t = k(G), a = K(), c = v(g, (r) => r.isDesigning(), !1);
   return {
-    select(a) {
-      c || t?.activateTool(I), o?.selection.select([a.ref]), r.reveal(a.page, { rect: a.rect });
+    select(r) {
+      c || t?.activateTool(I), o?.selection.select([r.ref]), a.reveal(r.page, { rect: r.rect });
     },
     /** Several widgets as the selection (a group just copied), so one drag moves them all. */
-    selectAll(a) {
-      const [i] = a;
-      i && (c || t?.activateTool(I), o?.selection.select(a.map((s) => s.ref)), r.reveal(i.page, { rect: i.rect }));
+    selectAll(r) {
+      const [i] = r;
+      i && (c || t?.activateTool(I), o?.selection.select(r.map((s) => s.ref)), a.reveal(i.page, { rect: i.rect }));
     },
     clear() {
       o?.selection.select([]);
@@ -225,12 +225,12 @@ function A() {
 }
 const L = 10;
 function ie() {
-  const o = k(g), t = v(g, (r) => r.getSelectedField(), null);
+  const o = k(g), t = v(g, (a) => a.getSelectedField(), null);
   return o ? t ? /* @__PURE__ */ e(ne, { field: t }) : /* @__PURE__ */ e(te, {}) : null;
 }
 function te() {
-  const o = C(), t = A(), r = z(), c = k(g), a = v(g, (s) => s.list(), Z), i = _(() => {
-    const s = new Map(r.map((m) => [m.ref.objectNumber, m.index])), n = a.flatMap((m) => {
+  const o = O(), t = A(), a = z(), c = k(g), r = v(g, (s) => s.list(), Z), i = _(() => {
+    const s = new Map(a.map((m) => [m.ref.objectNumber, m.index])), n = r.flatMap((m) => {
       const u = c?.getWidgets(m.ref)[0], d = u ? s.get(u.page.objectNumber) : void 0;
       return u && d !== void 0 ? [{
         field: m,
@@ -243,9 +243,9 @@ function te() {
     for (const m of n) l.set(m.index, [...l.get(m.index) ?? [], m]);
     return [...l];
   }, [
-    a,
+    r,
     c,
-    r
+    a
   ]);
   return i.length === 0 ? /* @__PURE__ */ e("div", {
     className: "flex flex-col items-center gap-3 px-4 py-10 text-center",
@@ -294,13 +294,13 @@ function te() {
   });
 }
 function ne({ field: o }) {
-  const t = C(), r = A(), c = M[o.kind];
+  const t = O(), a = A(), c = M[o.kind];
   return /* @__PURE__ */ e("div", {
     className: "min-h-0 flex-1 overflow-y-auto p-4",
     children: [
       /* @__PURE__ */ e("button", {
         type: "button",
-        onClick: r.clear,
+        onClick: a.clear,
         className: "text-accent mb-3 flex items-center gap-1 text-sm",
         children: [/* @__PURE__ */ e(y, {
           name: "chevronLeft",
@@ -322,7 +322,7 @@ function ne({ field: o }) {
         className: "text-fg-muted mb-3 text-[11px] font-semibold uppercase tracking-wide",
         children: t("demo.fieldSettingsTitle")
       }),
-      /* @__PURE__ */ e(H, { field: o }),
+      /* @__PURE__ */ e(q, { field: o }),
       (o.kind === "radio" || o.kind === "checkbox") && /* @__PURE__ */ e(se, { field: o }),
       /* @__PURE__ */ e(oe, { field: o })
     ]
@@ -330,15 +330,15 @@ function ne({ field: o }) {
 }
 const $ = "border-border bg-surface text-fg w-full rounded-md border px-2 py-1.5 text-sm";
 function oe({ field: o }) {
-  const t = C(), r = W(), c = k(g), a = z().length, i = v(g, (b) => b.canRepeat(o.ref), !1), [s, n] = O("1"), [l, m] = O(String(a)), [u, d] = O(!1), [p, x] = O(null);
+  const t = O(), a = W(), c = k(g), r = z().length, i = v(g, (b) => b.canRepeat(o.ref), !1), [s, n] = S("1"), [l, m] = S(String(r)), [u, d] = S(!1), [p, x] = S(null);
   if (j(() => {
-    n("1"), m(String(a)), x(null);
-  }, [JSON.stringify(o.ref), a]), !c || !i || a < 2) return null;
-  const f = Number(s), h = Number(l), N = Number.isInteger(f) && Number.isInteger(h) && f >= 1 && h <= a && f <= h, D = async () => {
+    n("1"), m(String(r)), x(null);
+  }, [JSON.stringify(o.ref), r]), !c || !i || r < 2) return null;
+  const f = Number(s), h = Number(l), N = Number.isInteger(f) && Number.isInteger(h) && f >= 1 && h <= r && f <= h, w = async () => {
     if (!(!N || u)) {
       d(!0), x(null);
       try {
-        await c.repeat(o.ref, { pages: f === 1 && h === a ? "all" : Array.from({ length: h - f + 1 }, (b, T) => f - 1 + T) }), x({
+        await c.repeat(o.ref, { pages: f === 1 && h === r ? "all" : Array.from({ length: h - f + 1 }, (b, T) => f - 1 + T) }), x({
           kind: "done",
           from: f,
           to: h
@@ -365,47 +365,47 @@ function oe({ field: o }) {
       /* @__PURE__ */ e("div", {
         className: "mb-2 flex gap-2",
         children: [/* @__PURE__ */ e("label", {
-          htmlFor: `${r}-from`,
+          htmlFor: `${a}-from`,
           className: "min-w-0 flex-1",
           children: [/* @__PURE__ */ e("span", {
             className: "text-fg mb-1 block text-sm font-medium",
             children: t("formDesign.repeatFrom")
           }), /* @__PURE__ */ e("input", {
-            id: `${r}-from`,
+            id: `${a}-from`,
             type: "number",
             inputMode: "numeric",
             min: 1,
-            max: a,
+            max: r,
             step: 1,
             className: $,
             value: s,
             onChange: (b) => n(b.target.value),
-            onKeyDown: (b) => b.key === "Enter" && void D()
+            onKeyDown: (b) => b.key === "Enter" && void w()
           })]
         }), /* @__PURE__ */ e("label", {
-          htmlFor: `${r}-to`,
+          htmlFor: `${a}-to`,
           className: "min-w-0 flex-1",
           children: [/* @__PURE__ */ e("span", {
             className: "text-fg mb-1 block text-sm font-medium",
             children: t("formDesign.repeatTo")
           }), /* @__PURE__ */ e("input", {
-            id: `${r}-to`,
+            id: `${a}-to`,
             type: "number",
             inputMode: "numeric",
             min: 1,
-            max: a,
+            max: r,
             step: 1,
             className: $,
             value: l,
             onChange: (b) => m(b.target.value),
-            onKeyDown: (b) => b.key === "Enter" && void D()
+            onKeyDown: (b) => b.key === "Enter" && void w()
           })]
         })]
       }),
       /* @__PURE__ */ e("button", {
         type: "button",
         disabled: !N || u,
-        onClick: () => void D(),
+        onClick: () => void w(),
         className: "text-accent flex items-center gap-1 text-sm disabled:cursor-not-allowed disabled:opacity-50",
         children: [/* @__PURE__ */ e(y, {
           name: "duplicate",
@@ -421,20 +421,20 @@ function oe({ field: o }) {
   });
 }
 function se({ field: o }) {
-  const t = C(), r = A(), c = k(g), a = v(g, (d) => d.getWidgets(o.ref), ee), i = G((d) => d.selected), s = (d) => i.some((p) => p.ref.kind === "objectNumber" && p.ref.objectNumber === F(d)), n = o.kind === "radio", l = z(), m = async () => {
+  const t = O(), a = A(), c = k(g), r = v(g, (d) => d.getWidgets(o.ref), ee), i = P((d) => d.selected), s = (d) => i.some((p) => p.ref.kind === "objectNumber" && p.ref.objectNumber === F(d)), n = o.kind === "radio", l = z(), m = async () => {
     if (!c) return;
     const { widget: d } = await c.addWidget(o.ref);
-    r.select(d);
+    a.select(d);
   }, u = async () => {
     if (!c) return;
-    const d = new Map(l.map((f) => [f.ref.objectNumber, f.size])), p = (f, h) => a.some((N) => {
-      const D = d.get(N.page.objectNumber);
-      return !!D && N.rect[f] + N.rect[h] + L > D[h];
-    }) && a.every((N) => N.rect[f] - L >= 0) ? -10 : L, { widgets: x } = await c.duplicate([o.ref], { offset: {
+    const d = new Map(l.map((f) => [f.ref.objectNumber, f.size])), p = (f, h) => r.some((N) => {
+      const w = d.get(N.page.objectNumber);
+      return !!w && N.rect[f] + N.rect[h] + L > w[h];
+    }) && r.every((N) => N.rect[f] - L >= 0) ? -10 : L, { widgets: x } = await c.duplicate([o.ref], { offset: {
       x: p("x", "width"),
       y: p("y", "height")
     } });
-    r.selectAll(x);
+    a.selectAll(x);
   };
   return /* @__PURE__ */ e("section", {
     className: "border-border-subtle mt-4 border-t pt-4",
@@ -445,12 +445,12 @@ function se({ field: o }) {
       }),
       /* @__PURE__ */ e("ul", {
         className: "mb-2 flex flex-col",
-        children: a.map((d, p) => {
+        children: r.map((d, p) => {
           const x = o.widgets.find((f) => f.objectNumber === F(d));
           return /* @__PURE__ */ e("li", { children: /* @__PURE__ */ e("button", {
             type: "button",
             "aria-pressed": s(d),
-            onClick: () => r.select(d),
+            onClick: () => a.select(d),
             className: `hover:bg-hover flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm ${s(d) ? "bg-selected text-accent" : "text-fg"}`,
             children: [/* @__PURE__ */ e(y, {
               name: n ? "formRadio" : "formCheckbox",
@@ -489,4 +489,4 @@ function se({ field: o }) {
 export {
   ie as FormDesignPanel
 };
-//# sourceMappingURL=form-design-panel-oe-ot2Se-B4_OoWqx.js.map
+//# sourceMappingURL=form-design-panel-oe-ot2Se-ChUCzWir.js.map

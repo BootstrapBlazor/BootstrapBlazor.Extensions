@@ -1,7 +1,7 @@
-import { u as M, V as O, X as R, Y as f, Z as T, s as J, g as m, r as L, h as t, _ as V, $, B as j, D, x as F, E as X } from "./wasm-url-asset-CRJPhqvi.js";
-const b = "border-border bg-surface text-fg w-full rounded-md border px-2 py-1.5 text-sm disabled:opacity-50", w = "border-border text-fg hover:bg-hover rounded-md border px-3 py-1.5 text-sm disabled:opacity-50", Y = () => f(X, (a) => a.getCurrentPage());
-function _() {
-  const a = M(), c = Y(), n = O(), i = R((e) => e.busy), A = f(T, (e) => e.canCalibrate()), o = $(c), u = j(D), y = F((e) => e.selected), h = f(D, (e) => e.selection.getSelected().filter((s) => (s.subtype === "polygon" || s.subtype === "polyline") && s.captionCenter && e.canUpdate(s.ref) && !s.lockedContents), (e, s) => e.length === s.length && e.every((q, B) => q === s[B])), v = f(T, (e) => u.selection.getSelected().map((s) => e.getReadout(s.ref)).filter((s) => !("unavailable" in s)), (e, s) => JSON.stringify(e) === JSON.stringify(s)), d = R((e) => e.lastReports), [N, x] = m(!1), [C, k] = m(!0), [p, P] = m(null), l = !c || i || !A || !o?.ready, r = o?.measure?.subtype === "rectilinear" ? o.measure : null, S = N ? "all" : c, U = { recalculate: C }, g = async (e) => {
+import { u as D, Y as O, Z as R, _ as f, $ as T, x as J, h as m, w as L, i as t, a0 as $, a1 as j, E as z, F as M, z as B, G } from "./wasm-url-asset-8CA_KhYU.js";
+const b = "border-border bg-surface text-fg w-full rounded-md border px-2 py-1.5 text-sm disabled:opacity-50", w = "border-border text-fg hover:bg-hover rounded-md border px-3 py-1.5 text-sm disabled:opacity-50", V = () => f(G, (a) => a.getCurrentPage());
+function Z() {
+  const a = D(), c = V(), n = O(), i = R((e) => e.busy), A = f(T, (e) => e.canCalibrate()), o = j(c), u = z(M), y = B((e) => e.selected), h = f(M, (e) => e.selection.getSelected().filter((s) => (s.subtype === "polygon" || s.subtype === "polyline") && s.captionCenter && e.canUpdate(s.ref) && !s.lockedContents), (e, s) => e.length === s.length && e.every((q, F) => q === s[F])), v = f(T, (e) => u.selection.getSelected().map((s) => e.getReadout(s.ref)).filter((s) => !("unavailable" in s)), (e, s) => JSON.stringify(e) === JSON.stringify(s)), d = R((e) => e.lastReports), [N, x] = m(!1), [C, k] = m(!0), [p, P] = m(null), l = !c || i || !A || !o?.ready, r = o?.measure?.subtype === "rectilinear" ? o.measure : null, S = N ? "all" : c, U = { recalculate: C }, g = async (e) => {
     P(null);
     try {
       await e();
@@ -168,8 +168,8 @@ function _() {
     ]
   });
 }
-function z() {
-  const a = M(), c = O(), { busy: n, calibrationRequest: i } = R(), A = f(T, (l) => l.canCalibrate()), o = J(null), [u, y] = m(""), [h, v] = m("m"), [d, N] = m(!1), [x, C] = m(!0), [k, p] = m(null);
+function _() {
+  const a = D(), c = O(), { busy: n, calibrationRequest: i } = R(), A = f(T, (l) => l.canCalibrate()), o = J(null), [u, y] = m(""), [h, v] = m("m"), [d, N] = m(!1), [x, C] = m(!0), [k, p] = m(null);
   if (L(() => {
     y(""), p(null), o.current?.focus();
   }, [i]), !i) return null;
@@ -192,7 +192,7 @@ function z() {
       p(l instanceof Error ? l.message : String(l));
     }
   };
-  return /* @__PURE__ */ t(V, {
+  return /* @__PURE__ */ t($, {
     labelledBy: "measurement-calibration-title",
     onClose: () => {
       n || c.dismissCalibration();
@@ -271,7 +271,7 @@ function z() {
   });
 }
 export {
-  z as CalibrationDialog,
-  _ as MeasurementSection
+  _ as CalibrationDialog,
+  Z as MeasurementSection
 };
-//# sourceMappingURL=measurement-6M_KEsFK-DZ6L8Ygr.js.map
+//# sourceMappingURL=measurement-6M_KEsFK-ClwsiAN-.js.map

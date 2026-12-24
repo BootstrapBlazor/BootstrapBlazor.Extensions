@@ -1,4 +1,4 @@
-import { u as v, x as I, y as w, z as _, B as R, D as W, E as Y, n as D, s as P, F as A, r as H, h as t, G as $, H as j, j as T, J as G, g as q, K as U, L as J, W as E, i as K, o as Q, N as V, P as X, R as Z, Q as ee, U as te } from "./wasm-url-asset-CRJPhqvi.js";
+import { u as v, z as I, B as E, D as _, E as R, F as W, G as Y, o as D, x as P, H as w, w as H, i as t, J as $, K as j, k as T, L as G, h as q, N as U, P as V, W as A, j as K, p as J, Q, R as X, U as Z, V as ee, X as te } from "./wasm-url-asset-8CA_KhYU.js";
 const ne = {
   text: {
     icon: "message",
@@ -133,7 +133,7 @@ function ie(e) {
 }
 function O({ dto: e, className: n }) {
   const a = ce(X()), l = ie(e.modifiedAt ?? e.createdAt);
-  return l ? /* @__PURE__ */ t(E, {
+  return l ? /* @__PURE__ */ t(A, {
     content: { label: a.full(l) },
     children: (i) => /* @__PURE__ */ t("time", {
       ...i,
@@ -148,16 +148,16 @@ function me() {
   return j((n) => n.disabledCategories), !e.isCategoryDisabled("comments.writing");
 }
 function ge() {
-  const e = v(), n = me(), a = I((o) => o.status), l = w(), i = _(), m = R(W), d = R(Y), p = I((o) => o.selected), b = D(() => p.map((o) => o.ref), [p]), h = P(null), s = P({}), x = D(() => {
+  const e = v(), n = me(), a = I((o) => o.status), l = E(), i = _(), m = R(W), d = R(Y), p = I((o) => o.selected), b = D(() => p.map((o) => o.ref), [p]), h = P(null), s = P({}), y = D(() => {
     for (const o of b) {
       const r = l.getThread(o);
-      if (r) return A(r.root.ref);
+      if (r) return w(r.root.ref);
     }
     return null;
   }, [b, l]);
   H(() => {
-    if (!x || !h.current) return;
-    const o = s.current[x];
+    if (!y || !h.current) return;
+    const o = s.current[y];
     if (!o) return;
     const r = h.current, u = o.getBoundingClientRect(), f = r.getBoundingClientRect();
     if (u.top >= f.top && u.bottom <= f.bottom) return;
@@ -166,8 +166,8 @@ function ge() {
       top: g,
       behavior: "smooth"
     });
-  }, [x]);
-  const y = (o) => m.selection.select([o.root.ref]), C = (o) => {
+  }, [y]);
+  const x = (o) => m.selection.select([o.root.ref]), C = (o) => {
     m.selection.select([o.root.ref]), !(o.pageIndex < 0) && d?.reveal(o.pageIndex, {
       rect: o.root.rect,
       align: {
@@ -176,7 +176,7 @@ function ge() {
       },
       behavior: "smooth"
     });
-  }, N = D(() => {
+  }, k = D(() => {
     const o = /* @__PURE__ */ new Map();
     for (const r of i) {
       const u = o.get(r.pageIndex);
@@ -207,7 +207,7 @@ function ge() {
     className: "min-h-0 flex-1 overflow-y-auto",
     children: /* @__PURE__ */ t("div", {
       className: "flex flex-col gap-5 p-3",
-      children: N.map(([o, r]) => {
+      children: k.map(([o, r]) => {
         const u = r.reduce((f, g) => f + fe(g), 0);
         return /* @__PURE__ */ t("div", {
           className: "flex flex-col gap-2",
@@ -226,15 +226,15 @@ function ge() {
           }), /* @__PURE__ */ t("ul", {
             className: "flex flex-col gap-2",
             children: r.map((f) => {
-              const g = A(f.root.ref);
+              const g = w(f.root.ref);
               return /* @__PURE__ */ t(de, {
                 view: f,
                 writing: n,
-                selected: x === g,
+                selected: y === g,
                 onSelect: () => C(f),
-                onPick: () => y(f),
-                cardRef: (k) => {
-                  s.current[g] = k;
+                onPick: () => x(f),
+                cardRef: (N) => {
+                  s.current[g] = N;
                 }
               }, g);
             })
@@ -262,13 +262,13 @@ function S({ icon: e, text: n, children: a }) {
   });
 }
 function de({ view: e, writing: n, selected: a, onSelect: l, onPick: i, cardRef: m }) {
-  const d = v(), p = w(), { touch: b } = G(), h = P(null), [s, x] = q(""), y = e.root.ref, C = U(e), N = !C && p.canSetText(y), o = {
-    canDeleteThread: n && p.canDeleteThread(y),
-    canSetStatus: n && C && p.canSetStatus(y),
-    canWrite: n && (N || p.canReply(y))
-  }, r = o.canSetStatus || o.canDeleteThread, u = ae(e.root), f = J(e), g = f === "completed", k = () => {
+  const d = v(), p = E(), { touch: b } = G(), h = P(null), [s, y] = q(""), x = e.root.ref, C = U(e), k = !C && p.canSetText(x), o = {
+    canDeleteThread: n && p.canDeleteThread(x),
+    canSetStatus: n && C && p.canSetStatus(x),
+    canWrite: n && (k || p.canReply(x))
+  }, r = o.canSetStatus || o.canDeleteThread, u = ae(e.root), f = V(e), g = f === "completed", N = () => {
     const c = s.trim();
-    c && (x(""), N ? p.setText(y, c) : p.reply(y, c));
+    c && (y(""), k ? p.setText(x, c) : p.reply(x, c));
   };
   return /* @__PURE__ */ t("li", {
     ref: m,
@@ -283,7 +283,7 @@ function de({ view: e, writing: n, selected: a, onSelect: l, onPick: i, cardRef:
         /* @__PURE__ */ t("div", {
           className: "flex items-start gap-2.5",
           children: [
-            /* @__PURE__ */ t(E, {
+            /* @__PURE__ */ t(A, {
               content: { label: d(u.labelKey, { fallback: u.label }) },
               children: (c) => /* @__PURE__ */ t("div", {
                 ...c,
@@ -304,7 +304,7 @@ function de({ view: e, writing: n, selected: a, onSelect: l, onPick: i, cardRef:
                 children: e.root.author ?? d("comments.anonymous")
               }), /* @__PURE__ */ t("div", {
                 className: "text-fg-muted flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs",
-                children: [/* @__PURE__ */ t(O, { dto: e.root }), f !== "none" && /* @__PURE__ */ t(E, {
+                children: [/* @__PURE__ */ t(O, { dto: e.root }), f !== "none" && /* @__PURE__ */ t(A, {
                   content: e.review.lastChange?.by ? { label: `${L(d, f)} · ${e.review.lastChange.by}` } : null,
                   children: (c) => /* @__PURE__ */ t("span", {
                     ...c,
@@ -320,9 +320,9 @@ function de({ view: e, writing: n, selected: a, onSelect: l, onPick: i, cardRef:
               children: [o.canSetStatus && /* @__PURE__ */ t(K, {
                 label: d("comments.markCompleted"),
                 "aria-pressed": g,
-                part: V(g),
-                onClick: () => void p.setStatus(y, g ? "none" : "completed"),
-                className: Q(g),
+                part: Q(g),
+                onClick: () => void p.setStatus(x, g ? "none" : "completed"),
+                className: J(g),
                 children: /* @__PURE__ */ t(T, {
                   name: "circleCheck",
                   size: 20
@@ -346,7 +346,7 @@ function de({ view: e, writing: n, selected: a, onSelect: l, onPick: i, cardRef:
           children: e.replies.map((c) => /* @__PURE__ */ t(pe, {
             dto: c,
             writing: n
-          }, A(c.ref)))
+          }, w(c.ref)))
         }),
         o.canWrite && (a || s) && /* @__PURE__ */ t("div", {
           className: `flex items-center gap-1.5 ${C ? "border-border-subtle border-t pt-2" : ""}`,
@@ -355,12 +355,12 @@ function de({ view: e, writing: n, selected: a, onSelect: l, onPick: i, cardRef:
             type: "text",
             value: s,
             placeholder: d(C ? "comments.replyPlaceholder" : "comments.addPlaceholder"),
-            onChange: (c) => x(c.target.value),
-            onKeyDown: (c) => c.key === "Enter" && k(),
+            onChange: (c) => y(c.target.value),
+            onKeyDown: (c) => c.key === "Enter" && N(),
             className: "border-border bg-surface text-fg focus:border-accent h-8 w-full min-w-0 flex-1 rounded-md border px-2.5 text-sm outline-none"
           }), /* @__PURE__ */ t(K, {
             label: d(C ? "comments.reply" : "commands.comment"),
-            onClick: k,
+            onClick: N,
             disabled: !s.trim(),
             className: "bg-accent text-on-accent grid h-8 w-8 shrink-0 place-items-center rounded-md disabled:opacity-40",
             children: /* @__PURE__ */ t(T, {
@@ -403,7 +403,7 @@ function pe({ dto: e, writing: n }) {
   });
 }
 function M({ annotationRef: e, text: n, deletable: a, writing: l }) {
-  const i = v(), m = w(), d = {
+  const i = v(), m = E(), d = {
     canEditText: l && m.canSetText(e),
     canDelete: l && m.canDelete(e)
   }, [p, b] = q(null);
@@ -467,4 +467,4 @@ function fe(e) {
 export {
   ge as CommentsPanel
 };
-//# sourceMappingURL=comments-panel-BsRfEpST-fvsHnutw.js.map
+//# sourceMappingURL=comments-panel-BsRfEpST-DTXpHol0.js.map

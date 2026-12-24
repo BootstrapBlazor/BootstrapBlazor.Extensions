@@ -1,5 +1,5 @@
-import { ah as D, aW as K, a5 as R, h as t, u as G, c as W, aF as z, g as o, _ as U, aX as M } from "./wasm-url-asset-CRJPhqvi.js";
-const X = [
+import { aj as D, aY as K, a7 as R, i as t, u as G, d as z, aH as U, h as o, a0 as W, aZ as Y } from "./wasm-url-asset-8CA_KhYU.js";
+const M = [
   "#000000",
   "#c92a2a",
   "#e8590c",
@@ -12,14 +12,14 @@ const X = [
   "PrevPage",
   "FirstPage",
   "LastPage"
-], Y = {
+], Z = {
   NextPage: "commands.page.next",
   PrevPage: "commands.page.previous",
   FirstPage: "commands.page.first",
   LastPage: "commands.page.last"
 };
 function Q() {
-  const d = D(K), r = R(M), i = d.props.item, l = r && i !== void 0 ? r.get({
+  const d = D(K), r = R(Y), i = d.props.item, l = r && i !== void 0 ? r.get({
     kind: "objectNumber",
     objectNumber: i
   }) : null;
@@ -31,7 +31,7 @@ function Q() {
   }, i);
 }
 function q({ outline: d, item: r, hasChildren: i, onClose: l }) {
-  const n = G(), P = W(), C = z(), a = r.target, E = (e) => P.documents.getPage(e)?.index ?? 0, [u, T] = o(r.title), [s, g] = o(r.color), [m, I] = o(r.bold), [b, F] = o(r.italic), [f, _] = o(r.open), [c, H] = o(() => a ? a.kind === "goto" ? "page" : a.kind === "uri" ? "uri" : a.kind === "named" && y.includes(a.name) ? "named" : "kept" : "none"), [O, L] = o(() => String(a?.kind === "goto" ? E(a.destination.page) + 1 : 1)), h = a?.kind === "goto" && (a.destination.kind === "fit" || a.destination.kind === "fitH") ? a.destination.kind : "kept", [k, V] = o(h), [w, $] = o(a?.kind === "uri" ? a.uri : ""), [x, j] = o(a?.kind === "named" && y.includes(a.name) ? a.name : "NextPage"), A = () => {
+  const n = G(), P = z(), C = U(), a = r.target, E = (e) => P.documents.getPage(e)?.index ?? 0, [u, T] = o(r.title), [s, g] = o(r.color), [m, I] = o(r.bold), [b, H] = o(r.italic), [f, j] = o(r.open), [c, F] = o(() => a ? a.kind === "goto" ? "page" : a.kind === "uri" ? "uri" : a.kind === "named" && y.includes(a.name) ? "named" : "kept" : "none"), [O, L] = o(() => String(a?.kind === "goto" ? E(a.destination.page) + 1 : 1)), h = a?.kind === "goto" && (a.destination.kind === "fit" || a.destination.kind === "fitH") ? a.destination.kind : "kept", [k, V] = o(h), [w, _] = o(a?.kind === "uri" ? a.uri : ""), [x, $] = o(a?.kind === "named" && y.includes(a.name) ? a.name : "NextPage"), A = () => {
     switch (c) {
       case "none":
         return a ? null : void 0;
@@ -77,7 +77,7 @@ function q({ outline: d, item: r, hasChildren: i, onClose: l }) {
     S !== void 0 && (e.target = S), Object.keys(e).length > 0 && d.update(r.ref, e).catch(() => {
     }), l();
   }, p = "border-border bg-surface text-fg focus:border-accent w-full rounded border px-2.5 py-1.5 text-sm outline-none", v = "text-fg-secondary mb-1 block text-xs font-medium", N = "text-fg-secondary flex items-center gap-2 text-sm";
-  return /* @__PURE__ */ t(U, {
+  return /* @__PURE__ */ t(W, {
     labelledBy: C,
     onClose: l,
     className: "border-border bg-surface w-96 max-w-[calc(100vw-2rem)] rounded-lg border p-4 shadow-xl",
@@ -115,7 +115,7 @@ function q({ outline: d, item: r, hasChildren: i, onClose: l }) {
               className: `border-border text-fg rounded border px-2 py-0.5 text-xs ${s === null ? "ring-accent ring-2" : ""}`,
               children: n("outline.properties.noColor")
             }),
-            X.map((e) => /* @__PURE__ */ t("button", {
+            M.map((e) => /* @__PURE__ */ t("button", {
               type: "button",
               "aria-label": e,
               "aria-pressed": s === e,
@@ -149,7 +149,7 @@ function q({ outline: d, item: r, hasChildren: i, onClose: l }) {
             children: [/* @__PURE__ */ t("input", {
               type: "checkbox",
               checked: b,
-              onChange: (e) => F(e.target.checked)
+              onChange: (e) => H(e.target.checked)
             }), /* @__PURE__ */ t("span", {
               className: "italic",
               children: n("outline.properties.italic")
@@ -162,7 +162,7 @@ function q({ outline: d, item: r, hasChildren: i, onClose: l }) {
             type: "checkbox",
             disabled: !i,
             checked: i && f,
-            onChange: (e) => _(e.target.checked)
+            onChange: (e) => j(e.target.checked)
           }), n("outline.properties.open")]
         }),
         /* @__PURE__ */ t("fieldset", {
@@ -174,7 +174,7 @@ function q({ outline: d, item: r, hasChildren: i, onClose: l }) {
             }),
             /* @__PURE__ */ t("select", {
               value: c,
-              onChange: (e) => H(e.target.value),
+              onChange: (e) => F(e.target.value),
               className: p,
               children: [
                 /* @__PURE__ */ t("option", {
@@ -237,17 +237,17 @@ function q({ outline: d, item: r, hasChildren: i, onClose: l }) {
               type: "url",
               value: w,
               placeholder: n("linkEditor.urlPlaceholder"),
-              onChange: (e) => $(e.target.value),
+              onChange: (e) => _(e.target.value),
               className: p
             }),
             c === "named" && /* @__PURE__ */ t("select", {
               value: x,
               "aria-label": n("outline.properties.targetNamed"),
-              onChange: (e) => j(e.target.value),
+              onChange: (e) => $(e.target.value),
               className: p,
               children: y.map((e) => /* @__PURE__ */ t("option", {
                 value: e,
-                children: n(Y[e])
+                children: n(Z[e])
               }, e))
             }),
             c === "kept" && /* @__PURE__ */ t("p", {
@@ -276,4 +276,4 @@ function q({ outline: d, item: r, hasChildren: i, onClose: l }) {
 export {
   Q as OutlinePropertiesDialog
 };
-//# sourceMappingURL=outline-properties-Cfd6ZXIS-BigQJCps.js.map
+//# sourceMappingURL=outline-properties-Cfd6ZXIS-V8sNLPU9.js.map
