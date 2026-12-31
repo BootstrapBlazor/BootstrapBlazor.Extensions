@@ -6,7 +6,7 @@ using Microsoft.Extensions.Options;
 using System.Globalization;
 using System.Text.Json;
 
-namespace BootstrapBlazor.Components;
+namespace BootstrapBlazor.Components.Services.Internal;
 
 sealed class SynthesisClient(IOptionsMonitor<BaiduSpeechOption> options, IHttpClientFactory factory) : IDisposable
 {

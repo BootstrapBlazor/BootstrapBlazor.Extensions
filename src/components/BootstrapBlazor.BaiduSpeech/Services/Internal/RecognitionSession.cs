@@ -8,7 +8,7 @@ using System.Net.WebSockets;
 using System.Text.Json;
 using System.Threading.Channels;
 
-namespace BootstrapBlazor.Components;
+namespace BootstrapBlazor.Components.Services.Internal;
 
 sealed class RecognitionSession : IDisposable
 {

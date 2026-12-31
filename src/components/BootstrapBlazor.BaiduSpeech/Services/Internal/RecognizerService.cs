@@ -9,7 +9,7 @@ using System.Net.WebSockets;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 
-namespace BootstrapBlazor.Components;
+namespace BootstrapBlazor.Components.Services.Internal;
 
 sealed class RecognizerService(IOptionsMonitor<BaiduSpeechOption> options, IJSRuntime runtime, ILogger logger) : IRecognizerService
 {

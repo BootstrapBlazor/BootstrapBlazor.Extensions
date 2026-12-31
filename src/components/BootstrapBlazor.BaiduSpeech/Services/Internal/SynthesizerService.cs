@@ -5,7 +5,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 
-namespace BootstrapBlazor.Components;
+namespace BootstrapBlazor.Components.Services.Internal;
 
 sealed class SynthesizerService(SynthesisClient client, IJSRuntime runtime, ILogger logger) : ISynthesizerService
 {
