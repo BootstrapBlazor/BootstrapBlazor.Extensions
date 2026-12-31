@@ -13,8 +13,8 @@ namespace Microsoft.Extensions.DependencyInjection;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// <para lang="zh">注册 Azure 语音识别和合成服务。</para>
-    /// <para lang="en">Registers Azure speech recognition and synthesis services.</para>
+    /// <para lang="zh">注册 Azure 语音识别和合成服务（在 .NET 8 及以上版本中同时注册键为 <c>BootstrapBlazor.AzureSpeech</c> 的键控服务）。</para>
+    /// <para lang="en">Registers Azure speech recognition and synthesis services (also registers keyed services with key <c>BootstrapBlazor.AzureSpeech</c> on .NET 8 and later).</para>
     /// <para><version>11.1.0</version></para>
     /// </summary>
     /// <param name="services"><para lang="zh">服务集合。</para><para lang="en">The service collection.</para></param>
@@ -27,6 +27,10 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<IRecognizerProvider, RecognizerProvider>();
         services.AddScoped<ISynthesizerProvider, SynthesizerProvider>();
+#if NET8_0_OR_GREATER
+        services.AddKeyedScoped<IRecognizerProvider, RecognizerProvider>("BootstrapBlazor.AzureSpeech");
+        services.AddKeyedScoped<ISynthesizerProvider, SynthesizerProvider>("BootstrapBlazor.AzureSpeech");
+#endif
 
         services.AddOptionsMonitor<AzureSpeechOption>();
 
