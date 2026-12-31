@@ -17,6 +17,8 @@ description: 随 BootstrapBlazor.BaiduSpeech NuGet 包提供的 API 参考。需
 builder.Services.AddBootstrapBlazorBaiduSpeech();
 ```
 
+在 .NET 8 及以上版本中，除默认注册外，还会以 `"BootstrapBlazor.BaiduSpeech"` 为键注册 `IRecognizerProvider` 和 `ISynthesizerProvider` 键控服务，便于与其他语音服务共存切换。
+
 通过服务端配置节 `BaiduSpeechOption` 或注册委托提供参数。每次操作读取当前配置，应用凭据变更后重新获取合成令牌。
 
 - `AppId`、`ApiKey`：百度语音应用的数字 AppID 和 API Key。识别需开通[实时语音识别](https://cloud.baidu.com/doc/qianfan-api/s/Cmwbl4de5)。
