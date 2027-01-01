@@ -13,7 +13,9 @@ sealed class RecognizerProvider(IOptions<AzureSpeechOption> options,
     IJSRuntime runtime,
     IHttpClientFactory factory,
     IMemoryCache cache,
-    ILogger<RecognizerService> logger) : IRecognizerProvider
+    ILogger<AzureSpeech.Internal.RecognizerService> logger) : IRecognizerProvider
 {
-    public IRecognizerService CreateRecognizer() => new RecognizerService(options, runtime, factory, cache, logger);
+    public IRecognizerService CreateRecognizer() => new AzureSpeech.Internal.RecognizerService(options, runtime, factory, cache, logger);
+
+    public Task InvokeAsync(RecognizerOption option) => Task.CompletedTask;
 }
