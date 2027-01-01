@@ -13,7 +13,9 @@ sealed class SynthesizerProvider(IOptions<AzureSpeechOption> options,
     IJSRuntime runtime,
     IHttpClientFactory factory,
     IMemoryCache cache,
-    ILogger<SynthesizerService> logger) : ISynthesizerProvider
+    ILogger<AzureSpeech.Internal.SynthesizerService> logger) : ISynthesizerProvider
 {
-    public ISynthesizerService CreateSynthesizer() => new SynthesizerService(options, runtime, factory, cache, logger);
+    public ISynthesizerService CreateSynthesizer() => new AzureSpeech.Internal.SynthesizerService(options, runtime, factory, cache, logger);
+
+    public Task InvokeAsync(SynthesizerOption option) => Task.CompletedTask;
 }
