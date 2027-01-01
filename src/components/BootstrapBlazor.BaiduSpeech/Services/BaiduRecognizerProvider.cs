@@ -61,7 +61,7 @@ public class BaiduRecognizerProvider : IRecognizerProvider, IAsyncDisposable
                 Module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", moduleName);
             }
             Interop ??= DotNetObjectReference.Create(this);
-            await Module.InvokeVoidAsync(Option.MethodName, Interop, nameof(RecognizeCallback), Option.AutoRecoginzerElapsedMilliseconds);
+            await Module.InvokeVoidAsync(Option.MethodName, Interop, nameof(RecognizeCallback), Option.AutoRecognizerElapsedMilliseconds);
         }
     }
 

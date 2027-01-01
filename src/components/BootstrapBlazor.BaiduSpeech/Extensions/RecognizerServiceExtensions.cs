@@ -1,6 +1,6 @@
-﻿// Copyright (c) Argo Zhang (argo@163.com). All rights reserved.
+// Copyright (c) BootstrapBlazor & Argo Zhang (argo@live.ca). All rights reserved.
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
-// Website: https://www.blazor.zone or https://argozhang.github.io/
+// Website: https://www.blazor.zone
 
 namespace BootstrapBlazor.Components;
 
@@ -26,7 +26,7 @@ public static class RecognizerServiceExtensions
         // 设置自动识别时间
         if (autoRecoginzerElapsedMilliseconds.HasValue)
         {
-            option.AutoRecoginzerElapsedMilliseconds = autoRecoginzerElapsedMilliseconds.Value;
+            option.AutoRecognizerElapsedMilliseconds = autoRecoginzerElapsedMilliseconds.Value;
         }
         await service.InvokeAsync(option);
     }
@@ -48,7 +48,7 @@ public static class RecognizerServiceExtensions
         // 设置自动识别时间
         if (autoRecoginzerElapsedMilliseconds.HasValue)
         {
-            option.AutoRecoginzerElapsedMilliseconds = autoRecoginzerElapsedMilliseconds.Value;
+            option.AutoRecognizerElapsedMilliseconds = autoRecoginzerElapsedMilliseconds.Value;
         }
         await provider.InvokeAsync(option);
     }
