@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="BootstrapBlazor" Version="11.2.2" />
+    <PackageReference Include="BootstrapBlazor" Version="11.3.0" />
   </ItemGroup>
 
 </Project>
